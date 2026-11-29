@@ -1,0 +1,1670 @@
+[
+ {
+  "name": "cam_snapzoom_settle",
+  "kind": "camera_zoom",
+  "frames": [
+   178,
+   190
+  ],
+  "t": 7.42,
+  "note": "incoming whip side 7.42s: snap zoom after cut, settles",
+  "fit": {
+   "model": "ease_in",
+   "k": 2.1,
+   "rmse": 0.1083,
+   "frames": 13,
+   "overshoot_pct": 18.1,
+   "settle_frames": 13,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.2259,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.2661,
+     "k": 1.2
+    },
+    "ease_in": {
+     "rmse": 0.1083,
+     "k": 2.1
+    },
+    "ease_inout": {
+     "rmse": 0.2148,
+     "k": 1.7
+    },
+    "spring": {
+     "rmse": 0.286,
+     "k": [
+      0.95,
+      4.0
+     ]
+    }
+   }
+  },
+  "total": 11.593519014121402,
+  "unit": "% zoom",
+  "peak_speed_per_frame": 0.017255769107147177,
+  "peak_at": 0.6363636363636364,
+  "positions": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.013,
+   0.029,
+   0.046,
+   0.062,
+   0.077,
+   0.093,
+   0.11
+  ]
+ },
+ {
+  "name": "cam_punchin_noblur",
+  "kind": "camera_zoom",
+  "frames": [
+   290,
+   297
+  ],
+  "t": 12.08,
+  "note": "punch-in bust->ECU eyes, no blur 12.1s",
+  "fit": {
+   "model": "ease_inout",
+   "k": 2.2,
+   "rmse": 0.0413,
+   "frames": 8,
+   "overshoot_pct": 6.8,
+   "settle_frames": 8,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.1061,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.0979,
+     "k": 1.2
+    },
+    "ease_in": {
+     "rmse": 0.1207,
+     "k": 1.2
+    },
+    "ease_inout": {
+     "rmse": 0.0413,
+     "k": 2.2
+    },
+    "spring": {
+     "rmse": 0.0961,
+     "k": [
+      0.85,
+      4.0
+     ]
+    }
+   }
+  },
+  "total": 129.03428501434723,
+  "unit": "% zoom",
+  "peak_speed_per_frame": 0.19517699045737247,
+  "peak_at": 0.5,
+  "positions": [
+   0.0,
+   0.01,
+   0.138,
+   0.332,
+   0.527,
+   0.676,
+   0.776,
+   0.829
+  ]
+ },
+ {
+  "name": "cam_long_push",
+  "kind": "camera_zoom",
+  "frames": [
+   185,
+   228
+  ],
+  "t": 7.71,
+  "note": "held CU long push 7.7-9.5s (2x)",
+  "fit": {
+   "model": "linear",
+   "k": null,
+   "rmse": 0.0165,
+   "frames": 44,
+   "overshoot_pct": 2.2,
+   "settle_frames": 40,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.0165,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.0618,
+     "k": 1.2
+    },
+    "ease_in": {
+     "rmse": 0.0368,
+     "k": 1.2
+    },
+    "ease_inout": {
+     "rmse": 0.0248,
+     "k": 1.2
+    },
+    "spring": {
+     "rmse": 0.0843,
+     "k": [
+      0.95,
+      4.0
+     ]
+    }
+   }
+  },
+  "total": 112.00572374699189,
+  "unit": "% zoom",
+  "peak_speed_per_frame": 0.022420031496129256,
+  "peak_at": 0.9523809523809523,
+  "positions": [
+   0.0,
+   0.017,
+   0.034,
+   0.048,
+   0.064,
+   0.081,
+   0.096,
+   0.111,
+   0.128,
+   0.145,
+   0.159,
+   0.174,
+   0.192,
+   0.208,
+   0.224,
+   0.239,
+   0.256,
+   0.273,
+   0.289,
+   0.306,
+   0.324,
+   0.342,
+   0.36,
+   0.377,
+   0.396,
+   0.415,
+   0.433,
+   0.449,
+   0.468,
+   0.486,
+   0.503,
+   0.521,
+   0.54,
+   0.559,
+   0.578,
+   0.596,
+   0.616,
+   0.637,
+   0.657,
+   0.678,
+   0.699,
+   0.721,
+   0.735,
+   0.751
+  ]
+ },
+ {
+  "name": "cam_pullback_reveal",
+  "kind": "camera_zoom",
+  "frames": [
+   1227,
+   1242
+  ],
+  "t": 51.12,
+  "note": "MCU -> crowd+pit reveal 51.1s",
+  "fit": {
+   "model": "ease_inout",
+   "k": 1.8,
+   "rmse": 0.0122,
+   "frames": 16,
+   "overshoot_pct": 3.5,
+   "settle_frames": 13,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.0756,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.0812,
+     "k": 1.2
+    },
+    "ease_in": {
+     "rmse": 0.0856,
+     "k": 1.2
+    },
+    "ease_inout": {
+     "rmse": 0.0122,
+     "k": 1.8
+    },
+    "spring": {
+     "rmse": 0.0872,
+     "k": [
+      0.95,
+      4.0
+     ]
+    }
+   }
+  },
+  "total": -91.3869265471557,
+  "unit": "% zoom",
+  "peak_speed_per_frame": 0.2706266839277929,
+  "peak_at": 0.5,
+  "positions": [
+   0.0,
+   -0.027,
+   -0.098,
+   -0.207,
+   -0.384,
+   -0.599,
+   -0.837,
+   -1.078,
+   -1.349,
+   -1.587,
+   -1.797,
+   -1.977,
+   -2.13,
+   -2.25,
+   -2.369,
+   -2.452
+  ]
+ },
+ {
+  "name": "cam_crane_pullout",
+  "kind": "camera_zoom",
+  "frames": [
+   1771,
+   1792
+  ],
+  "t": 73.79,
+  "note": "ECU -> wide pit 73.8s",
+  "fit": {
+   "model": "spring",
+   "k": [
+    0.85,
+    4.0
+   ],
+   "rmse": 0.0279,
+   "frames": 22,
+   "overshoot_pct": 2.1,
+   "settle_frames": 18,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.0893,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.0408,
+     "k": 1.3
+    },
+    "ease_in": {
+     "rmse": 0.1297,
+     "k": 1.2
+    },
+    "ease_inout": {
+     "rmse": 0.0766,
+     "k": 1.4
+    },
+    "spring": {
+     "rmse": 0.0279,
+     "k": [
+      0.85,
+      4.0
+     ]
+    }
+   }
+  },
+  "total": -85.93383138858005,
+  "unit": "% zoom",
+  "peak_speed_per_frame": 0.15525388465536605,
+  "peak_at": 0.4,
+  "positions": [
+   0.0,
+   -0.061,
+   -0.143,
+   -0.233,
+   -0.343,
+   -0.458,
+   -0.586,
+   -0.722,
+   -0.838,
+   -0.993,
+   -1.146,
+   -1.268,
+   -1.378,
+   -1.476,
+   -1.56,
+   -1.641,
+   -1.701,
+   -1.766,
+   -1.828,
+   -1.877,
+   -1.921,
+   -1.961
+  ]
+ },
+ {
+  "name": "cam_pushin_easeout",
+  "kind": "camera_zoom",
+  "frames": [
+   1949,
+   1958
+  ],
+  "t": 81.21,
+  "note": "wide low angle -> ECU ruler 81.2s",
+  "fit": {
+   "model": "spring",
+   "k": [
+    0.8,
+    5.0
+   ],
+   "rmse": 0.0126,
+   "frames": 10,
+   "overshoot_pct": 0.1,
+   "settle_frames": 6,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.2015,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.0442,
+     "k": 2.1
+    },
+    "ease_in": {
+     "rmse": 0.2461,
+     "k": 1.2
+    },
+    "ease_inout": {
+     "rmse": 0.1992,
+     "k": 1.3
+    },
+    "spring": {
+     "rmse": 0.0126,
+     "k": [
+      0.8,
+      5.0
+     ]
+    }
+   }
+  },
+  "total": 487.6017588172908,
+  "unit": "% zoom",
+  "peak_speed_per_frame": 0.4043256130506888,
+  "peak_at": 0.25,
+  "positions": [
+   0.0,
+   0.258,
+   0.601,
+   1.005,
+   1.324,
+   1.542,
+   1.688,
+   1.769,
+   1.77,
+   1.771
+  ]
+ },
+ {
+  "name": "cam_snap_push_ots",
+  "kind": "camera_zoom",
+  "frames": [
+   559,
+   567
+  ],
+  "t": 23.29,
+  "note": "OTS -> ruler 23.3s",
+  "fit": {
+   "model": "spring",
+   "k": [
+    0.8,
+    4.0
+   ],
+   "rmse": 0.045,
+   "frames": 9,
+   "overshoot_pct": 0.4,
+   "settle_frames": 6,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.1154,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.0686,
+     "k": 1.4
+    },
+    "ease_in": {
+     "rmse": 0.1495,
+     "k": 1.2
+    },
+    "ease_inout": {
+     "rmse": 0.0862,
+     "k": 1.9
+    },
+    "spring": {
+     "rmse": 0.045,
+     "k": [
+      0.8,
+      4.0
+     ]
+    }
+   }
+  },
+  "total": 105.13051401564839,
+  "unit": "% zoom",
+  "peak_speed_per_frame": 0.1558408985408074,
+  "peak_at": 0.42857142857142855,
+  "positions": [
+   0.0,
+   0.062,
+   0.161,
+   0.297,
+   0.453,
+   0.59,
+   0.686,
+   0.716,
+   0.718
+  ]
+ },
+ {
+  "name": "cam_push_ecu_reaction",
+  "kind": "camera_zoom",
+  "frames": [
+   1576,
+   1590
+  ],
+  "t": 65.67,
+  "note": "full figure -> face 65.7s",
+  "fit": {
+   "model": "ease_out",
+   "k": 3.0,
+   "rmse": 0.0196,
+   "frames": 15,
+   "overshoot_pct": 1.7,
+   "settle_frames": 10,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.267,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.0196,
+     "k": 3.0
+    },
+    "ease_in": {
+     "rmse": 0.3146,
+     "k": 1.2
+    },
+    "ease_inout": {
+     "rmse": 0.2717,
+     "k": 1.2
+    },
+    "spring": {
+     "rmse": 0.0367,
+     "k": [
+      0.95,
+      8.0
+     ]
+    }
+   }
+  },
+  "total": 564.1540431903004,
+  "unit": "% zoom",
+  "peak_speed_per_frame": 0.3942636094274925,
+  "peak_at": 0.15384615384615385,
+  "positions": [
+   0.0,
+   0.303,
+   0.648,
+   1.043,
+   1.221,
+   1.382,
+   1.529,
+   1.631,
+   1.697,
+   1.744,
+   1.782,
+   1.814,
+   1.842,
+   1.862,
+   1.893
+  ]
+ },
+ {
+  "name": "cam_pullout_after_take",
+  "kind": "camera_zoom",
+  "frames": [
+   1618,
+   1634
+  ],
+  "t": 67.42,
+  "note": "ECU -> MW after double take 67.2s",
+  "fit": {
+   "model": "ease_out",
+   "k": 1.3,
+   "rmse": 0.0285,
+   "frames": 17,
+   "overshoot_pct": 3.9,
+   "settle_frames": 14,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.069,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.0285,
+     "k": 1.3
+    },
+    "ease_in": {
+     "rmse": 0.1106,
+     "k": 1.2
+    },
+    "ease_inout": {
+     "rmse": 0.0613,
+     "k": 1.3
+    },
+    "spring": {
+     "rmse": 0.0365,
+     "k": [
+      0.9,
+      4.0
+     ]
+    }
+   }
+  },
+  "total": -72.65727423863359,
+  "unit": "% zoom",
+  "peak_speed_per_frame": 0.1083767767398458,
+  "peak_at": 0.2,
+  "positions": [
+   0.0,
+   -0.053,
+   -0.127,
+   -0.228,
+   -0.337,
+   -0.445,
+   -0.548,
+   -0.648,
+   -0.738,
+   -0.824,
+   -0.906,
+   -0.984,
+   -1.058,
+   -1.127,
+   -1.19,
+   -1.249,
+   -1.297
+  ]
+ },
+ {
+  "name": "cam_push_back_down",
+  "kind": "camera_zoom",
+  "frames": [
+   1830,
+   1846
+  ],
+  "t": 76.25,
+  "note": "balcony OTS -> pit MS 76.3s",
+  "fit": {
+   "model": "spring",
+   "k": [
+    0.65,
+    4.0
+   ],
+   "rmse": 0.0595,
+   "frames": 17,
+   "overshoot_pct": 0.1,
+   "settle_frames": 10,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.1923,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.1115,
+     "k": 1.7
+    },
+    "ease_in": {
+     "rmse": 0.2287,
+     "k": 1.2
+    },
+    "ease_inout": {
+     "rmse": 0.1632,
+     "k": 2.3
+    },
+    "spring": {
+     "rmse": 0.0595,
+     "k": [
+      0.65,
+      4.0
+     ]
+    }
+   }
+  },
+  "total": 593.3708865513206,
+  "unit": "% zoom",
+  "peak_speed_per_frame": 0.31267871554994464,
+  "peak_at": 0.4666666666666667,
+  "positions": [
+   0.0,
+   0.043,
+   0.117,
+   0.222,
+   0.403,
+   0.668,
+   0.956,
+   1.243,
+   1.555,
+   1.772,
+   1.911,
+   1.924,
+   1.927,
+   1.929,
+   1.932,
+   1.934,
+   1.936
+  ]
+ },
+ {
+  "name": "cam_tilt_reveal",
+  "kind": "camera_ty",
+  "frames": [
+   642,
+   653
+  ],
+  "t": 26.75,
+  "note": "tilt/pull from chest to face 26.8s",
+  "fit": {
+   "model": "ease_inout",
+   "k": 1.5,
+   "rmse": 0.0591,
+   "frames": 12,
+   "overshoot_pct": 8.7,
+   "settle_frames": 12,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.082,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.1089,
+     "k": 1.2
+    },
+    "ease_in": {
+     "rmse": 0.0664,
+     "k": 1.2
+    },
+    "ease_inout": {
+     "rmse": 0.0591,
+     "k": 1.5
+    },
+    "spring": {
+     "rmse": 0.1221,
+     "k": [
+      0.95,
+      4.0
+     ]
+    }
+   }
+  },
+  "total": 48.107296604663134,
+  "unit": "%H",
+  "peak_speed_per_frame": 7.5178680419921875,
+  "peak_at": 0.5,
+  "positions": [
+   0.0,
+   -0.002,
+   1.212,
+   6.643,
+   12.229,
+   17.704,
+   25.222,
+   25.219,
+   32.358,
+   38.22,
+   44.265,
+   48.107
+  ]
+ },
+ {
+  "name": "cam_walk_track",
+  "kind": "camera_tx",
+  "frames": [
+   684,
+   700
+  ],
+  "t": 28.5,
+  "note": "camera tracks a walk 28.5s",
+  "fit": {
+   "model": "ease_out",
+   "k": 1.4,
+   "rmse": 0.0332,
+   "frames": 17,
+   "overshoot_pct": 6.7,
+   "settle_frames": 17,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.094,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.0332,
+     "k": 1.4
+    },
+    "ease_in": {
+     "rmse": 0.137,
+     "k": 1.2
+    },
+    "ease_inout": {
+     "rmse": 0.0881,
+     "k": 1.3
+    },
+    "spring": {
+     "rmse": 0.0444,
+     "k": [
+      0.85,
+      4.0
+     ]
+    }
+   }
+  },
+  "total": -20.7953508408973,
+  "unit": "%H",
+  "peak_speed_per_frame": 2.4499893188476562,
+  "peak_at": 0.5333333333333333,
+  "positions": [
+   0.0,
+   -1.585,
+   -3.045,
+   -4.503,
+   -5.957,
+   -7.312,
+   -8.61,
+   -10.034,
+   -11.37,
+   -13.82,
+   -15.159,
+   -16.549,
+   -17.75,
+   -17.748,
+   -18.757,
+   -19.489,
+   -20.795
+  ]
+ },
+ {
+  "name": "hand_finger_exit",
+  "kind": "track",
+  "frames": [
+   450,
+   472
+  ],
+  "t": 18.75,
+  "note": "hand sinks out 18.8s",
+  "fit": {
+   "model": "ease_in",
+   "k": 6.0,
+   "rmse": 0.2021,
+   "frames": 23,
+   "overshoot_pct": 0.0,
+   "settle_frames": 20,
+   "anticipation_pct": 9.4,
+   "all": {
+    "linear": {
+     "rmse": 0.5198,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.5645,
+     "k": 1.2
+    },
+    "ease_in": {
+     "rmse": 0.2021,
+     "k": 6.0
+    },
+    "ease_inout": {
+     "rmse": 0.528,
+     "k": 1.2
+    },
+    "spring": {
+     "rmse": 0.576,
+     "k": [
+      0.95,
+      4.0
+     ]
+    }
+   }
+  },
+  "unit": "%H",
+  "total": -38.09798577648386,
+  "aspect_ratio_range_vs_first": [
+   0.23,
+   2.05
+  ],
+  "arc_deviation_pct_of_chord": 43.114505407629686,
+  "tracked_frames_share": 1.0,
+  "peak_speed_per_frame": 41.601606251267874,
+  "peak_at": 0.9047619047619048,
+  "positions": [
+   86.194,
+   86.506,
+   87.421,
+   89.013,
+   89.773,
+   90.83,
+   93.225,
+   81.307,
+   86.487,
+   86.204,
+   86.313,
+   86.737,
+   87.309,
+   88.016,
+   88.679,
+   88.9,
+   89.049,
+   89.206,
+   89.948,
+   89.693,
+   48.091,
+   48.086,
+   48.096
+  ]
+ },
+ {
+  "name": "dog_leap_arc",
+  "kind": "track",
+  "frames": [
+   33,
+   46
+  ],
+  "t": 1.38,
+  "note": "dog leaps toward lens 1.4s",
+  "fit": {
+   "model": "linear",
+   "k": null,
+   "rmse": 0.0675,
+   "frames": 14,
+   "overshoot_pct": 4.4,
+   "settle_frames": 12,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.0675,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.07,
+     "k": 1.2
+    },
+    "ease_in": {
+     "rmse": 0.0995,
+     "k": 1.2
+    },
+    "ease_inout": {
+     "rmse": 0.0846,
+     "k": 1.2
+    },
+    "spring": {
+     "rmse": 0.0996,
+     "k": [
+      0.95,
+      4.0
+     ]
+    }
+   }
+  },
+  "unit": "%H",
+  "total": 136.26854480979043,
+  "aspect_ratio_range_vs_first": [
+   0.75,
+   2.7
+  ],
+  "arc_deviation_pct_of_chord": 139.65422862591996,
+  "tracked_frames_share": 1.0,
+  "peak_speed_per_frame": 26.58219999314072,
+  "peak_at": 0.08333333333333333,
+  "positions": [
+   0.0,
+   12.047,
+   38.63,
+   43.701,
+   48.57,
+   59.121,
+   70.755,
+   71.835,
+   73.396,
+   80.812,
+   96.238,
+   110.827,
+   130.535,
+   136.269
+  ]
+ },
+ {
+  "name": "arm_point_swing",
+  "kind": "track",
+  "frames": [
+   1638,
+   1647
+  ],
+  "t": 68.25,
+  "note": "ruler points down 68.3s",
+  "fit": {
+   "model": "spring",
+   "k": [
+    0.7,
+    5.0
+   ],
+   "rmse": 0.1308,
+   "frames": 10,
+   "overshoot_pct": 0.9,
+   "settle_frames": 4,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.2787,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.1745,
+     "k": 2.2
+    },
+    "ease_in": {
+     "rmse": 0.3143,
+     "k": 1.2
+    },
+    "ease_inout": {
+     "rmse": 0.2695,
+     "k": 1.7
+    },
+    "spring": {
+     "rmse": 0.1308,
+     "k": [
+      0.7,
+      5.0
+     ]
+    }
+   }
+  },
+  "unit": "%H",
+  "total": 53.23722247899653,
+  "aspect_ratio_range_vs_first": [
+   0.97,
+   2.75
+  ],
+  "arc_deviation_pct_of_chord": -43.29446149807099,
+  "tracked_frames_share": 1.0,
+  "peak_speed_per_frame": 36.52673825251623,
+  "peak_at": 0.25,
+  "positions": [
+   0.0,
+   0.559,
+   0.773,
+   37.299,
+   50.159,
+   51.124,
+   51.795,
+   52.291,
+   52.766,
+   53.237
+  ]
+ },
+ {
+  "name": "dog_head_enter",
+  "kind": "track",
+  "frames": [
+   1888,
+   1897
+  ],
+  "t": 78.67,
+  "note": "dog muzzle rises into frame 78.7s",
+  "fit": {
+   "model": "ease_inout",
+   "k": 3.4,
+   "rmse": 0.0804,
+   "frames": 10,
+   "overshoot_pct": 3.8,
+   "settle_frames": 8,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.1605,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.1517,
+     "k": 1.2
+    },
+    "ease_in": {
+     "rmse": 0.1716,
+     "k": 1.2
+    },
+    "ease_inout": {
+     "rmse": 0.0804,
+     "k": 3.4
+    },
+    "spring": {
+     "rmse": 0.1384,
+     "k": [
+      0.85,
+      4.0
+     ]
+    }
+   }
+  },
+  "unit": "%H",
+  "total": 13.389334763071224,
+  "aspect_ratio_range_vs_first": [
+   1.0,
+   1.76
+  ],
+  "arc_deviation_pct_of_chord": -21.82790775203057,
+  "tracked_frames_share": 1.0,
+  "peak_speed_per_frame": 5.552076205951827,
+  "peak_at": 0.375,
+  "positions": [
+   0.0,
+   0.249,
+   0.615,
+   0.916,
+   6.468,
+   10.768,
+   11.065,
+   11.792,
+   12.903,
+   13.389
+  ]
+ },
+ {
+  "name": "hero_pulled_up",
+  "kind": "track",
+  "frames": [
+   1998,
+   2008
+  ],
+  "t": 83.25,
+  "note": "hero lifted by ruler 83.2s (beard)",
+  "fit": {
+   "model": "ease_out",
+   "k": 2.1,
+   "rmse": 0.0257,
+   "frames": 11,
+   "overshoot_pct": 3.3,
+   "settle_frames": 7,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.1908,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.0257,
+     "k": 2.1
+    },
+    "ease_in": {
+     "rmse": 0.2369,
+     "k": 1.2
+    },
+    "ease_inout": {
+     "rmse": 0.191,
+     "k": 1.2
+    },
+    "spring": {
+     "rmse": 0.0377,
+     "k": [
+      0.95,
+      6.0
+     ]
+    }
+   }
+  },
+  "unit": "%H",
+  "total": 42.351211207215194,
+  "aspect_ratio_range_vs_first": [
+   0.79,
+   1.0
+  ],
+  "arc_deviation_pct_of_chord": 7.981590535234578,
+  "tracked_frames_share": 1.0,
+  "peak_speed_per_frame": 9.563187069990633,
+  "peak_at": 0.1111111111111111,
+  "positions": [
+   0.0,
+   6.101,
+   15.664,
+   20.938,
+   27.984,
+   30.6,
+   34.962,
+   39.276,
+   40.764,
+   40.986,
+   42.351
+  ]
+ },
+ {
+  "name": "keeper_reach",
+  "kind": "track",
+  "frames": [
+   891,
+   898
+  ],
+  "t": 37.12,
+  "note": "keeper reaches for bag 37.1s",
+  "fit": {
+   "model": "ease_inout",
+   "k": 6.0,
+   "rmse": 0.1258,
+   "frames": 8,
+   "overshoot_pct": 6.2,
+   "settle_frames": 8,
+   "anticipation_pct": 4.6,
+   "all": {
+    "linear": {
+     "rmse": 0.2682,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.2797,
+     "k": 1.2
+    },
+    "ease_in": {
+     "rmse": 0.249,
+     "k": 1.4
+    },
+    "ease_inout": {
+     "rmse": 0.1258,
+     "k": 6.0
+    },
+    "spring": {
+     "rmse": 0.2759,
+     "k": [
+      0.95,
+      4.0
+     ]
+    }
+   }
+  },
+  "unit": "%H",
+  "total": -3.7783649087423044,
+  "aspect_ratio_range_vs_first": [
+   0.62,
+   1.0
+  ],
+  "arc_deviation_pct_of_chord": -37.35644625975892,
+  "tracked_frames_share": 1.0,
+  "peak_speed_per_frame": 2.809979534896776,
+  "peak_at": 0.5,
+  "positions": [
+   44.325,
+   44.535,
+   45.242,
+   44.077,
+   41.267,
+   39.704,
+   39.416,
+   40.547
+  ]
+ },
+ {
+  "name": "head_turn_profile",
+  "kind": "track",
+  "frames": [
+   2096,
+   2108
+  ],
+  "t": 87.33,
+  "note": "hero turns head 87.3s",
+  "fit": {
+   "model": "ease_in",
+   "k": 1.7,
+   "rmse": 0.1227,
+   "frames": 13,
+   "overshoot_pct": 6.4,
+   "settle_frames": 12,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.1869,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.2198,
+     "k": 1.2
+    },
+    "ease_in": {
+     "rmse": 0.1227,
+     "k": 1.7
+    },
+    "ease_inout": {
+     "rmse": 0.1586,
+     "k": 2.1
+    },
+    "spring": {
+     "rmse": 0.2358,
+     "k": [
+      0.95,
+      4.0
+     ]
+    }
+   }
+  },
+  "unit": "%H",
+  "total": -4.24807887698141,
+  "aspect_ratio_range_vs_first": [
+   0.88,
+   1.0
+  ],
+  "arc_deviation_pct_of_chord": -11.09109955855035,
+  "tracked_frames_share": 1.0,
+  "peak_speed_per_frame": 1.0361379977630705,
+  "peak_at": 0.7272727272727273,
+  "positions": [
+   24.349,
+   24.312,
+   24.283,
+   24.235,
+   24.159,
+   23.942,
+   23.323,
+   22.731,
+   21.833,
+   20.797,
+   19.901,
+   19.616,
+   20.101
+  ]
+ },
+ {
+  "name": "whip_out_tx_1304",
+  "kind": "camera_tx",
+  "frames": [
+   1290,
+   1300
+  ],
+  "t": 53.75,
+  "note": "whip pan outgoing acceleration 54.1s",
+  "fit": {
+   "model": "ease_in",
+   "k": 2.8,
+   "rmse": 0.1976,
+   "frames": 11,
+   "overshoot_pct": 0.0,
+   "settle_frames": 8,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.3366,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.3748,
+     "k": 1.2
+    },
+    "ease_in": {
+     "rmse": 0.1976,
+     "k": 2.8
+    },
+    "ease_inout": {
+     "rmse": 0.3363,
+     "k": 1.2
+    },
+    "spring": {
+     "rmse": 0.3945,
+     "k": [
+      0.95,
+      4.0
+     ]
+    }
+   }
+  },
+  "total": -0.545996640343219,
+  "unit": "%H",
+  "peak_speed_per_frame": 0.513484537601471,
+  "peak_at": 0.7777777777777778,
+  "positions": [
+   0.0,
+   -0.005,
+   -0.009,
+   -0.011,
+   -0.016,
+   -0.017,
+   -0.024,
+   -0.033,
+   -0.546,
+   -0.546,
+   -0.546
+  ]
+ },
+ {
+  "name": "whip_in_tx_1305",
+  "kind": "camera_tx",
+  "frames": [
+   1305,
+   1314
+  ],
+  "t": 54.38,
+  "note": "whip pan incoming deceleration 54.4s",
+  "fit": {
+   "model": "ease_out",
+   "k": 1.9,
+   "rmse": 0.0304,
+   "frames": 10,
+   "overshoot_pct": 7.5,
+   "settle_frames": 10,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.1648,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.0304,
+     "k": 1.9
+    },
+    "ease_in": {
+     "rmse": 0.2112,
+     "k": 1.2
+    },
+    "ease_inout": {
+     "rmse": 0.1681,
+     "k": 1.2
+    },
+    "spring": {
+     "rmse": 0.0601,
+     "k": [
+      0.9,
+      5.0
+     ]
+    }
+   }
+  },
+  "total": -47.45092487335205,
+  "unit": "%H",
+  "peak_speed_per_frame": 10.468862533569336,
+  "peak_at": 0.0,
+  "positions": [
+   0.0,
+   -10.469,
+   -17.94,
+   -24.233,
+   -29.873,
+   -34.1,
+   -37.577,
+   -40.805,
+   -44.122,
+   -47.451
+  ]
+ },
+ {
+  "name": "whip_out_ty_1574",
+  "kind": "camera_ty",
+  "frames": [
+   1562,
+   1571
+  ],
+  "t": 65.08,
+  "note": "vertical whip outgoing 65.3s",
+  "fit": {
+   "model": "ease_in",
+   "k": 2.9,
+   "rmse": 0.2399,
+   "frames": 10,
+   "overshoot_pct": 0.0,
+   "settle_frames": 7,
+   "anticipation_pct": 9.3,
+   "all": {
+    "linear": {
+     "rmse": 0.3799,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.4165,
+     "k": 1.2
+    },
+    "ease_in": {
+     "rmse": 0.2399,
+     "k": 2.9
+    },
+    "ease_inout": {
+     "rmse": 0.3762,
+     "k": 1.4
+    },
+    "spring": {
+     "rmse": 0.4356,
+     "k": [
+      0.95,
+      4.0
+     ]
+    }
+   }
+  },
+  "total": 0.6772524836560478,
+  "unit": "%H",
+  "peak_speed_per_frame": 0.7107423543930054,
+  "peak_at": 0.75,
+  "positions": [
+   0.0,
+   -0.009,
+   -0.007,
+   -0.063,
+   -0.036,
+   -0.035,
+   -0.033,
+   0.677,
+   0.677,
+   0.677
+  ]
+ },
+ {
+  "name": "whip_in_zoom_1576",
+  "kind": "camera_zoom",
+  "frames": [
+   1576,
+   1586
+  ],
+  "t": 65.67,
+  "note": "vertical whip incoming push 65.7s",
+  "fit": {
+   "model": "ease_out",
+   "k": 2.3,
+   "rmse": 0.0206,
+   "frames": 11,
+   "overshoot_pct": 2.2,
+   "settle_frames": 8,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.2072,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.0206,
+     "k": 2.3
+    },
+    "ease_in": {
+     "rmse": 0.2537,
+     "k": 1.2
+    },
+    "ease_inout": {
+     "rmse": 0.2091,
+     "k": 1.2
+    },
+    "spring": {
+     "rmse": 0.0269,
+     "k": [
+      0.95,
+      6.0
+     ]
+    }
+   }
+  },
+  "total": 493.8839880752266,
+  "unit": "% zoom",
+  "peak_speed_per_frame": 0.3942636094274925,
+  "peak_at": 0.2222222222222222,
+  "positions": [
+   0.0,
+   0.303,
+   0.648,
+   1.043,
+   1.221,
+   1.382,
+   1.529,
+   1.631,
+   1.697,
+   1.744,
+   1.782
+  ]
+ },
+ {
+  "name": "whip_out_372",
+  "kind": "camera_tx",
+  "frames": [
+   360,
+   370
+  ],
+  "t": 15.0,
+  "note": "whip outgoing 15.4s",
+  "fit": {
+   "model": "spring",
+   "k": [
+    0.85,
+    4.0
+   ],
+   "rmse": 0.2067,
+   "frames": 11,
+   "overshoot_pct": 0.0,
+   "settle_frames": 9,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.2375,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.2271,
+     "k": 1.3
+    },
+    "ease_in": {
+     "rmse": 0.2512,
+     "k": 1.2
+    },
+    "ease_inout": {
+     "rmse": 0.2291,
+     "k": 1.5
+    },
+    "spring": {
+     "rmse": 0.2067,
+     "k": [
+      0.85,
+      4.0
+     ]
+    }
+   }
+  },
+  "total": -0.04662820347584784,
+  "unit": "%H",
+  "peak_speed_per_frame": 0.03766762465238571,
+  "peak_at": 0.2222222222222222,
+  "positions": [
+   0.0,
+   0.005,
+   0.015,
+   -0.022,
+   -0.032,
+   -0.037,
+   -0.04,
+   -0.026,
+   -0.04,
+   -0.047,
+   -0.047
+  ]
+ },
+ {
+  "name": "whip_in_380",
+  "kind": "camera_tx",
+  "frames": [
+   380,
+   392
+  ],
+  "t": 15.83,
+  "note": "whip incoming 15.8s",
+  "fit": {
+   "model": "spring",
+   "k": [
+    0.65,
+    30.0
+   ],
+   "rmse": 0.0253,
+   "frames": 13,
+   "overshoot_pct": 0.2,
+   "settle_frames": 2,
+   "anticipation_pct": 0.0,
+   "all": {
+    "linear": {
+     "rmse": 0.4996,
+     "k": null
+    },
+    "ease_out": {
+     "rmse": 0.1738,
+     "k": 6.0
+    },
+    "ease_in": {
+     "rmse": 0.5434,
+     "k": 1.2
+    },
+    "ease_inout": {
+     "rmse": 0.5102,
+     "k": 1.2
+    },
+    "spring": {
+     "rmse": 0.0253,
+     "k": [
+      0.65,
+      30.0
+     ]
+    }
+   }
+  },
+  "total": -2.2505647228099406,
+  "unit": "%H",
+  "peak_speed_per_frame": 2.0826518535614014,
+  "peak_at": 0.0,
+  "positions": [
+   0.0,
+   -2.083,
+   -2.177,
+   -2.195,
+   -2.205,
+   -2.221,
+   -2.214,
+   -2.237,
+   -2.249,
+   -2.246,
+   -2.235,
+   -2.246,
+   -2.251
+  ]
+ }
+]

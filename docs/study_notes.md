@@ -454,3 +454,89 @@ Analysis cache: 360×640. Flow analysis: 180×320 (px/frame ÷ 3.2 = % of frame 
   are plain hard cuts. Median transition span 7 frames (0.29 s).
 - On top of cuts, nearly every shot has ≥1 big camera move (push-in, pull-out, crane, truck); continuous moves
   link many story beats without a cut (e.g. 51.2–52.0 pull-back reveal, 73.9–76.3 crane out-and-back).
+
+## 26. Measurements batch 1 (docs/measure/*.json; tools: camera_residual.py, drawing_rate.py, camera.py, palette.py, captions.py)
+### Drawing rate (drawing_rate.json)
+- After removing camera motion: of frames with drawn motion, 66% change on 1s, 31% on 2s, 3% on 3s, 0.5% holds.
+  Interpretation (checked on sheets): CHARACTER ACTING (talking mouths, gestures, licks, dog gallop, walk in the final
+  shot) is on 2s (shots 24–28, 30, 34: 44–100% on 2s). The camera, lighting cycles, fire flicker, blur, and FAST
+  big actions (dog leap 1.4–2.0 s, fall 57.7–58.0, whips) are on 1s. Shots that are mostly camera move read as 1s.
+  → Rule: characters on 2s, everything the camera does on 1s; switch a character to 1s only for fast actions (<10 frames).
+### Camera (camera.json; per-frame similarity fit, 3-frame median)
+- Frames: still 8%, slow drift 39%, fast move 53%. The camera essentially never stops.
+- Drift zoom rate p25/50/75 = 2.6 / 4.8 / 8.2 % per second; 66% of drifts are push-ins (34% pull-outs).
+  Drift pan p50 0.63 %H/s.
+- Fast moves: 59 in 90 s (6.5 per 10 s); duration p10/50/90 = 3 / 14 / 40 frames. Kinds: push 27, pull 14, pan 12,
+  tilt 5, roll 1. Peak speed at the middle (median position 0.5) → symmetric ease-in-out is the default move shape.
+- Verified: 7.7→9.4 s push is a 2.0× zoom in 40 frames — "slow" pushes are big (≈ +1.8%/frame).
+### Palette (palette.json, k=24, caption band excluded)
+- Top: #3a67b4 13.8% (wall blue), #064ca8 8.8% (night sky cobalt), #eb7b7e 6.7% (coral stone/skin), #355992 6.6%,
+  #e0b5c2 5.3% (pale pink turban/light), #316f81 4.2% (teal robe), #5f6073 (chain-mail grey), #1c4c6d (shadow robe),
+  #ef5d42 (red-orange costume), #938f77 / #cfc286 (dog khaki), #0d263e (deep navy pit), #8194b7 / #aec2c9 (beard
+  lilac-grey), #e77352 (orange), #05180d 3.1% = OUTLINE (near-black green), #42425a (dog muzzle purple-grey),
+  #c58651, #c87e8a / #bc5d77 (rose skin), #f3a848 / #ebc34b (gold/mustard), #6f583d, #763734.
+- Top band (sky/background): #3866b0 33%, #064da9 26%, pale pink 12%, navy 11%, coral 10%, gold 7.5%.
+- Near-black (max channel <50) share 3.6%; mean saturation 0.56; mean value 0.66 → saturated, mid-bright, cool.
+### Captions (captions.json)
+- On screen 86% of the time (the rest = pauses + 1-frame gaps between chunks).
+- 102 chunks; words per chunk median 2 (hist 1:14, 2:41, 3:33, 4:7, 5+:3); chars p10/50/90 = 5/11/16.
+- Chunk duration p10/50/90 = 0.29 / 0.71 / 1.17 s; by words: 1→0.40 s, 2→0.67, 3→0.79, 4→1.08 s.
+- Position: centre y = 0.787 H (fixed, never moves), centred x; text height (fill) 3.3% H; width p10/50/90 =
+  31 / 50 / 65 % W (never > ~86%: one line only, never wraps).
+- Fill RGB ≈ (212,181,0) = #d4b500 mustard (full-res crops look #e0b81e-ish); thick near-black outline (~0.45% W);
+  soft dark shadow. Lower-case except sentence starts + proper nouns; punctuation kept (period, comma, ?).
+  Numbers: "10" → "ten" (spelled); "30", "100", "11" digits.
+- Entrance: 1 empty frame, then fade-in over 3 frames (≈⅓, ⅔, 1; measured alpha noisy but monotonic over 2–3
+  frames); no scale, no slide, no per-word highlight. Exit: instant cut (no fade-out).
+- Lead: first faint frame is median 2.9 frames (p10 −0.6, p90 6.4) before the chunk's first word start →
+  full opacity lands ≈ on the word start.
+- Tail: when speech continues, the chunk is replaced ~at the next chunk's start (tail median −0.03 s vs last word
+  end); when a pause >0.3 s follows, the chunk stays median +0.28 s (p90 0.52 s) after its last word, then clears.
+
+## 27. Measurements batch 2 (motion_sync.json, easing.json, layout.json, hook_loop_blur.json)
+### Motion energy
+- Something moves in 97.3% of frame pairs (MAD>1). Longest true still holds: 9, 7, 5, 4, 3 frames (all on punch
+  lines / gesture landings: #439–447, #1605–1612). Holds are rare and short.
+- Mean optical-flow speed p25/50/75/95 = 0.14 / 0.39 / 1.09 / 2.3 %H per frame; fast elements (p90 pixel) median
+  0.94 %H/frame, p95 4.9 %H/frame (whips).
+### Sync (31 sentences; 76 visual events = 33 cuts + camera-move starts merged within 4 frames)
+- 0.84 visual events per second; per sentence p10/50/90 = 1 / 2 / 4.
+- 86% of sentence starts have a visual event within ±12 frames; median event is 2.3 frames BEFORE the sentence
+  start. Cuts land median 1.9 frames before the nearest word start (p10 −8.3, p90 +5).
+- Cuts relative to sentence starts: median −6.6 frames → the transition happens in the pause and the new shot is
+  settled when the sentence begins. 90% of pauses >0.4 s contain a visual event (29 events / 32 pauses); motion
+  during pauses (MAD 13.8) is HIGHER than average (11.6): pauses are where the camera whips, never dead air.
+- Word-triggered motion: flat ±12 frames (11–13 MAD) — motion doesn't pulse per word; it changes per phrase.
+### Easing (easing.json; plots in ref_stills/easing/)
+- Camera drift: LINEAR constant-rate zoom (cam_long_push 44 f, +112%, linear rmse 0.017).
+- Camera moves between framings: ease-in-out k≈1.5–2.2 (pullback_reveal 16 f k1.8; punch-in 8 f k2.2 +129%;
+  tilt_reveal 12 f k1.5; crane_pullout 22 f S-curve; push_back_down 17 f S-curve).
+- Landing moves (push to ECU, whip arrivals): ease-out k≈2–3 (push_ecu_reaction 15 f k3.0 ×6.6; pushin 10 f k≈2.5
+  ×5.9; whip_in_tx 10 f k1.9; whip_in_zoom 11 f k2.3; pullout_after_take 17 f k1.3).
+- Whip departures: ease-in (accelerating) for 4–6 frames into full streak blur (tracker loses it on blur).
+- Overshoot: ≤4% everywhere (noise level) → NO springy overshoot; moves settle dead.
+- Characters: hero_pulled_up ease-out k2.1 11 f (arc 8% of chord); keeper_reach ease-in-out 8 f with 4.6%
+  anticipation; dog_head_enter ease-in-out k3.4 10 f on an arc (22% of chord); head_turn ease-in k1.7 13 f
+  (accelerates then stops); arm_point_swing: 2-frame hold → 1 frame covers ~70% (smear) → ease-out tail 6 f.
+- Text: caption fade-in linear over 3 frames.
+### Deformation
+- No squash-and-stretch on characters (rigid drawings; dog leap bbox changes are perspective, not squash).
+- Smears: single-frame smear drawings on the fastest limb/head moves (arm point #1641, dog head turn #1025–1026).
+- Motion blur: 7.0% of frames are blurred; 65% of those are inside transition spans (whips), the rest are rack
+  focus pulls (#546–555, #790–801) and foreground objects entering out of focus. Blur runs median 4 frames, max 16.
+- Line boil: NONE (edge pixels change 1.8 grey levels during true holds).
+- Secondary motion: robe sleeve trails the arm ~2 frames (#904–907); ears of charging dogs lag paws ~2 frames;
+  bag swings after the hand. Small, 1–3 frame lags only.
+### Layout / safe zones
+- The ILLUSTRATION is full-bleed: edge density in the bottom 20% = 19.2% (area 20%), right 15% = 13.6% (area 15%);
+  motion likewise (22% / 16%). Nothing is kept out of the UI zones except text.
+- Detail/motion centre of mass x 0.49, y 0.55–0.56 → subjects centred, slightly below middle; faces in close-ups
+  sit at y 0.25–0.45.
+- Captions: centre y 0.785; only 3.4% of caption pixels in the bottom 20% band and 0.1% in the right 15% band.
+### Hook / ending / loop
+- Frame 0 is already in motion (camera crane at frame 1); first caption visible at frame 1 (0.04 s) with word 1 at
+  0.14 s; first drawn action (dog leaps in) at 1.38 s; first cut 2.04 s (hidden behind the foreground dog).
+- Ending: one 4.1 s shot (the longest of the second half), hero walks toward camera flanked by the animals, slow
+  push, no stop, no end card; last 3 frames caption-free.
+- Loop: last vs first frame grey correlation 0.13, mean colour distance 41 RGB → NOT a seamless loop; continuity
+  only of subject (hero centred), night-blue palette and moon. The video ends mid-motion and starts mid-motion.

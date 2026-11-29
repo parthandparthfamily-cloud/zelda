@@ -1,0 +1,315 @@
+[
+ {
+  "name": "cam_snapzoom_settle",
+  "kind": "camera_zoom",
+  "frames": [
+   178,
+   190
+  ],
+  "note": "incoming whip side 7.42s: snap zoom after cut, settles"
+ },
+ {
+  "name": "cam_punchin_noblur",
+  "kind": "camera_zoom",
+  "frames": [
+   290,
+   297
+  ],
+  "note": "punch-in bust->ECU eyes, no blur 12.1s"
+ },
+ {
+  "name": "cam_long_push",
+  "kind": "camera_zoom",
+  "frames": [
+   185,
+   228
+  ],
+  "note": "held CU long push 7.7-9.5s (2x)"
+ },
+ {
+  "name": "cam_pullback_reveal",
+  "kind": "camera_zoom",
+  "frames": [
+   1227,
+   1242
+  ],
+  "note": "MCU -> crowd+pit reveal 51.1s"
+ },
+ {
+  "name": "cam_crane_pullout",
+  "kind": "camera_zoom",
+  "frames": [
+   1771,
+   1792
+  ],
+  "note": "ECU -> wide pit 73.8s"
+ },
+ {
+  "name": "cam_pushin_easeout",
+  "kind": "camera_zoom",
+  "frames": [
+   1949,
+   1958
+  ],
+  "note": "wide low angle -> ECU ruler 81.2s"
+ },
+ {
+  "name": "cam_snap_push_ots",
+  "kind": "camera_zoom",
+  "frames": [
+   559,
+   567
+  ],
+  "note": "OTS -> ruler 23.3s"
+ },
+ {
+  "name": "cam_push_ecu_reaction",
+  "kind": "camera_zoom",
+  "frames": [
+   1576,
+   1590
+  ],
+  "note": "full figure -> face 65.7s"
+ },
+ {
+  "name": "cam_pullout_after_take",
+  "kind": "camera_zoom",
+  "frames": [
+   1618,
+   1634
+  ],
+  "note": "ECU -> MW after double take 67.2s"
+ },
+ {
+  "name": "cam_push_back_down",
+  "kind": "camera_zoom",
+  "frames": [
+   1830,
+   1846
+  ],
+  "note": "balcony OTS -> pit MS 76.3s"
+ },
+ {
+  "name": "cam_tilt_reveal",
+  "kind": "camera_ty",
+  "frames": [
+   642,
+   653
+  ],
+  "note": "tilt/pull from chest to face 26.8s"
+ },
+ {
+  "name": "cam_walk_track",
+  "kind": "camera_tx",
+  "frames": [
+   684,
+   700
+  ],
+  "note": "camera tracks a walk 28.5s"
+ },
+ {
+  "name": "hand_finger_exit",
+  "kind": "track",
+  "frames": [
+   450,
+   472
+  ],
+  "roi": [
+   0.0,
+   0.45,
+   1.0,
+   1.0
+  ],
+  "colors": [
+   "#eb7b7e",
+   "#c87e8a",
+   "#bc5d77"
+  ],
+  "tol": 20,
+  "axis": "y",
+  "note": "hand sinks out 18.8s"
+ },
+ {
+  "name": "dog_leap_arc",
+  "kind": "track",
+  "frames": [
+   33,
+   46
+  ],
+  "roi": [
+   0.0,
+   0.05,
+   1.0,
+   1.0
+  ],
+  "colors": [
+   "#cfc286",
+   "#d8cf96",
+   "#c2b67a"
+  ],
+  "tol": 18,
+  "axis": "path",
+  "note": "dog leaps toward lens 1.4s"
+ },
+ {
+  "name": "arm_point_swing",
+  "kind": "track",
+  "frames": [
+   1638,
+   1647
+  ],
+  "roi": [
+   0.0,
+   0.3,
+   1.0,
+   1.0
+  ],
+  "colors": [
+   "#ef5d42",
+   "#e77352"
+  ],
+  "tol": 20,
+  "axis": "path",
+  "note": "ruler points down 68.3s"
+ },
+ {
+  "name": "dog_head_enter",
+  "kind": "track",
+  "frames": [
+   1888,
+   1897
+  ],
+  "roi": [
+   0.0,
+   0.0,
+   0.55,
+   0.8
+  ],
+  "colors": [
+   "#42425a",
+   "#4a4a66",
+   "#5a5878"
+  ],
+  "tol": 18,
+  "axis": "path",
+  "note": "dog muzzle rises into frame 78.7s"
+ },
+ {
+  "name": "hero_pulled_up",
+  "kind": "track",
+  "frames": [
+   1998,
+   2008
+  ],
+  "roi": [
+   0.3,
+   0.2,
+   1.0,
+   1.0
+  ],
+  "colors": [
+   "#aec2c9",
+   "#8194b7"
+  ],
+  "tol": 18,
+  "axis": "path",
+  "note": "hero lifted by ruler 83.2s (beard)"
+ },
+ {
+  "name": "keeper_reach",
+  "kind": "track",
+  "frames": [
+   891,
+   898
+  ],
+  "roi": [
+   0.3,
+   0.3,
+   1.0,
+   0.8
+  ],
+  "colors": [
+   "#eb7b7e",
+   "#e88a86"
+  ],
+  "tol": 20,
+  "axis": "x",
+  "note": "keeper reaches for bag 37.1s"
+ },
+ {
+  "name": "head_turn_profile",
+  "kind": "track",
+  "frames": [
+   2096,
+   2108
+  ],
+  "roi": [
+   0.0,
+   0.1,
+   0.8,
+   0.55
+  ],
+  "colors": [
+   "#bc5d77",
+   "#c87e8a",
+   "#d07080"
+  ],
+  "tol": 18,
+  "axis": "x",
+  "note": "hero turns head 87.3s"
+ },
+ {
+  "name": "whip_out_tx_1304",
+  "kind": "camera_tx",
+  "frames": [
+   1290,
+   1300
+  ],
+  "note": "whip pan outgoing acceleration 54.1s"
+ },
+ {
+  "name": "whip_in_tx_1305",
+  "kind": "camera_tx",
+  "frames": [
+   1305,
+   1314
+  ],
+  "note": "whip pan incoming deceleration 54.4s"
+ },
+ {
+  "name": "whip_out_ty_1574",
+  "kind": "camera_ty",
+  "frames": [
+   1562,
+   1571
+  ],
+  "note": "vertical whip outgoing 65.3s"
+ },
+ {
+  "name": "whip_in_zoom_1576",
+  "kind": "camera_zoom",
+  "frames": [
+   1576,
+   1586
+  ],
+  "note": "vertical whip incoming push 65.7s"
+ },
+ {
+  "name": "whip_out_372",
+  "kind": "camera_tx",
+  "frames": [
+   360,
+   370
+  ],
+  "note": "whip outgoing 15.4s"
+ },
+ {
+  "name": "whip_in_380",
+  "kind": "camera_tx",
+  "frames": [
+   380,
+   392
+  ],
+  "note": "whip incoming 15.8s"
+ }
+]

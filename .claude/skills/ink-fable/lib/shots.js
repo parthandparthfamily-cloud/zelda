@@ -1,0 +1,56 @@
+// shots.js — the SHOT_CATALOG as builders. Each returns a shot {t0,t1,camera,draw,out?,bg}. Drawing content is
+// passed in as callbacks so the catalog stays topic-free. Layers: draw callbacks get (ctx, cam, lt) in world space.
+//   layers: [{depth, fn(ctx, lt, info), blur?, rim?, alpha?}]  depth >1 = behind (moves less), <1 = foreground.
+// IDs match SHOT_CATALOG.md.
+import { keyed, frame, drift, DRIFT, rackFocus } from './camera.js';
+import { ease, tween, lerp } from './ease.js';
+import { FPS } from './timing.js';
+import { W, H } from './stage.js';
+
+function base(t0, t1, layers, camera, o = {}) {
+  return { t0, t1, bg: o.bg || '#064ca8', out: o.out, camera, draw(S, lt, dur, info) {
+    for (const L of layers) S.layer(L.depth ?? 1, (ctx, c) => L.fn(ctx, lt, { ...info, cam: c, dur }), { blur: L.blur, rim: L.rim, alpha: L.alpha, op: L.op });
+    if (o.overlay) S.screen((ctx) => o.overlay(ctx, lt, dur));
+  } };
+}
+// SC01 HELD_DRIFT — any held composition: linear push (or pull) the whole shot. Default rate = median 4.8%/s.
+export const heldDrift = (t0, t1, layers, { f = frame(W / 2, H / 2, 1), rate = DRIFT.med, pan = [0, 0], ...o } = {}) =>
+  base(t0, t1, layers, (lt) => ({ ...drift(f, lt, rate, pan), focus: o.focus ?? 1, aperture: o.aperture ?? 0 }), o);
+// SC02 PUNCH_IN — drift, then an 8-frame ease-in-out (k2.2) punch to a tighter framing that LANDS on word time `at`
+export const punchIn = (t0, t1, layers, { f, to, at, frames = 8, rate = DRIFT.med, ...o }) =>
+  base(t0, t1, layers, keyed([{ t: 0, f, drift: rate }, { t: at - t0, f: to, e: 'punch', frames, drift: DRIFT.slow }]), o);
+// SC03 LAND_PUSH — big push that lands on a face with ease-out k2.6 over 10–15 frames (no blur under 1.2%H/f)
+export const landPush = (t0, t1, layers, { f, to, at, frames = 12, ...o }) =>
+  base(t0, t1, layers, keyed([{ t: 0, f, drift: DRIFT.slow }, { t: at - t0, f: to, e: 'land', frames, drift: DRIFT.slow }]), o);
+// SC04 PULL_REVEAL — pull back + tilt revealing the setting; ease-in-out k1.8 over 16–22 frames
+export const pullReveal = (t0, t1, layers, { f, to, at, frames = 16, ...o }) =>
+  base(t0, t1, layers, keyed([{ t: 0, f, drift: DRIFT.med }, { t: at - t0, f: to, e: 'move', frames, drift: -DRIFT.slow }]), o);
+// SC05 MULTI_KEY — any sequence of framings, e.g. crane out-and-back on parallel sentences
+export const multiKey = (t0, t1, layers, keys, o = {}) => base(t0, t1, layers, keyed(keys), o);
+// SC06 OTS_DOF — over-the-shoulder: foreground head layer at depth 0.45 blurred by aperture; subject sharp
+export const ots = (t0, t1, fgLayer, layers, { f = frame(W / 2, H / 2, 1), rate = DRIFT.med, aperture = 26, ...o } = {}) =>
+  base(t0, t1, [...layers, { depth: 0.45, ...fgLayer }], (lt) => ({ ...drift(f, lt, rate), focus: 1, aperture }), o);
+// SC07 RACK_FOCUS — focus pulled from depth a to b at word time `at` over 6 frames, slow push continues
+export const rackShot = (t0, t1, layers, { f, a = 1, b = 0.5, at, frames = 6, aperture = 22, rate = DRIFT.med, ...o }) =>
+  base(t0, t1, layers, (lt) => ({ ...drift(f, lt, rate), focus: rackFocus(lt, at - t0 - frames / FPS, a, b, frames), aperture }), o);
+// SC08 GALLERY_TRUCK — truck sideways across a row of subjects; stops of ~20 f, moves of ~6–8 f ease-in-out
+export function galleryTruck(t0, t1, layers, { stops, y = H / 2, zoom = 1, times, frames = 7, ...o }) {
+  const keys = stops.map((x, i) => ({ t: i === 0 ? 0 : times[i] - t0, f: frame(x, y, zoom), e: 'move', frames, drift: DRIFT.slow }));
+  return base(t0, t1, layers, keyed(keys), o);
+}
+// SC09 TRACK_WALK — camera travels with a walking subject (background slides); subject stays at screen x
+export const trackWalk = (t0, t1, layers, { f, speed = 260, rate = DRIFT.slow, ...o }) =>
+  base(t0, t1, layers, (lt) => ({ ...drift(f, lt, rate, [speed, 0]), focus: 1, aperture: o.aperture ?? 0 }), o);
+// SC10 LIGHT_CYCLE — held composition with slow push; lighting cycles (see light.dayLight) — drawn by caller via lt
+export const lightCycle = heldDrift;
+// SC11 TOP_DOWN — bird's-eye radial composition with slow rotation (roll) + push
+export const topDown = (t0, t1, layers, { f = frame(W / 2, H / 2, 1), rate = DRIFT.slow, spin = 0.02, ...o } = {}) =>
+  base(t0, t1, layers, (lt) => ({ ...drift(f, lt, rate), roll: spin * lt, focus: 1, aperture: 0 }), o);
+// SC12 CHARGE — subject approaches the lens: caller scales subject; camera pushes slightly and ends in a fg/mouth wipe
+export const charge = heldDrift;
+// SC13 LOW_ANGLE_POWER — low angle on a figure (caller draws foreshortened); slow push + optional punch
+export const lowAngle = punchIn;
+// SC14 ENDING_WALK — figure walks toward the camera; camera tracks back (subject size nearly constant) and the
+// shot simply ends mid-step (no stop, no end card)
+export const endingWalk = (t0, t1, layers, { f = frame(W / 2, H / 2, 1), rate = 0.02, ...o } = {}) =>
+  base(t0, t1, layers, (lt) => ({ ...drift(f, lt, rate), focus: 1, aperture: o.aperture ?? 0 }), o);

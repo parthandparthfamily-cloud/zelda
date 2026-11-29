@@ -74,13 +74,13 @@ def main():
     res['cuts_within_6f_of_a_sentence_start_share'] = float(np.mean([abs(x) <= 6 for x in sl])) if sl else None
     # pauses
     pauses = [(words[i]['end'], words[i + 1]['start']) for i in range(len(words) - 1) if words[i + 1]['start'] - words[i]['end'] > 0.4]
-    pm = []; pe = 0
+    pm = []; pe = 0; pw = 0
     for s, e in pauses:
         f0, f1 = int(s * fps), int(e * fps); pm.append(float(np.mean(mad[f0:f1 + 1])))
-        pe += sum(1 for x in evm if f0 <= x <= f1)
+        k = sum(1 for x in evm if f0 - 2 <= x <= f1 + 2); pe += k; pw += k > 0
     res['pauses_gt_0p4'] = len(pauses); res['pause_mean_mad'] = float(np.mean(pm)) if pm else None
     res['overall_mean_mad'] = float(mad.mean()); res['events_inside_pauses'] = pe
-    res['events_inside_pauses_share_of_pauses'] = pe / max(1, len(pauses))
+    res['events_inside_pauses_share_of_pauses'] = pw / max(1, len(pauses))
     # event-triggered average motion around word starts
     win = np.arange(-12, 13); acc = []
     for w in words:

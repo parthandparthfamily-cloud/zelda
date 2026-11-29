@@ -22,8 +22,7 @@
 
 ## Next
 1. (Optional) kit additions: quadruped/animal rig, smear-frame helper, double-take helper, richer skin tone variation.
-2. Optional kit additions: quadruped/animal rig, smear-frame helper, double-take helper, gallery-truck example.
-3. When the user supplies `input/script.*` + `input/voiceover.*`: section 6 (words.json), 7 (shot list), 8 (style lock) → GATE.
+2. When the user supplies `input/script.*` + `input/voiceover.*`: section 6 (words.json), 7 (shot list), 8 (style lock) → GATE.
 
 ## Open issues
 - input/ still missing (user informed).

@@ -1,0 +1,337 @@
+{
+ "fps": 24,
+ "n": 2173,
+ "cuts": [
+  {
+   "frame": 49,
+   "t": 2.042,
+   "type": "fg_wipe",
+   "span": [
+    45,
+    50
+   ],
+   "span_frames": 6
+  },
+  {
+   "frame": 108,
+   "t": 4.5,
+   "type": "whip",
+   "span": [
+    102,
+    111
+   ],
+   "span_frames": 10
+  },
+  {
+   "frame": 132,
+   "t": 5.5,
+   "type": "zoom_through",
+   "span": [
+    129,
+    136
+   ],
+   "span_frames": 8
+  },
+  {
+   "frame": 178,
+   "t": 7.417,
+   "type": "whip",
+   "span": [
+    173,
+    183
+   ],
+   "span_frames": 11
+  },
+  {
+   "frame": 234,
+   "t": 9.75,
+   "type": "orbit",
+   "span": [
+    231,
+    236
+   ],
+   "span_frames": 6
+  },
+  {
+   "frame": 258,
+   "t": 10.75,
+   "type": "zoom_through",
+   "span": [
+    255,
+    262
+   ],
+   "span_frames": 8
+  },
+  {
+   "frame": 322,
+   "t": 13.417,
+   "type": "hard",
+   "span": [
+    322,
+    322
+   ],
+   "span_frames": 1
+  },
+  {
+   "frame": 372,
+   "t": 15.5,
+   "type": "whip",
+   "span": [
+    370,
+    380
+   ],
+   "span_frames": 11
+  },
+  {
+   "frame": 543,
+   "t": 22.625,
+   "type": "orbit",
+   "span": [
+    539,
+    545
+   ],
+   "span_frames": 7
+  },
+  {
+   "frame": 613,
+   "t": 25.542,
+   "type": "whip_v",
+   "span": [
+    611,
+    616
+   ],
+   "span_frames": 6
+  },
+  {
+   "frame": 680,
+   "t": 28.333,
+   "type": "hard",
+   "span": [
+    680,
+    680
+   ],
+   "span_frames": 1
+  },
+  {
+   "frame": 704,
+   "t": 29.333,
+   "type": "whip",
+   "span": [
+    701,
+    711
+   ],
+   "span_frames": 11
+  },
+  {
+   "frame": 752,
+   "t": 31.333,
+   "type": "hard",
+   "span": [
+    752,
+    752
+   ],
+   "span_frames": 1
+  },
+  {
+   "frame": 829,
+   "t": 34.542,
+   "type": "whip",
+   "span": [
+    828,
+    834
+   ],
+   "span_frames": 7
+  },
+  {
+   "frame": 885,
+   "t": 36.875,
+   "type": "hard",
+   "span": [
+    884,
+    887
+   ],
+   "span_frames": 4
+  },
+  {
+   "frame": 912,
+   "t": 38.0,
+   "type": "hard",
+   "span": [
+    912,
+    912
+   ],
+   "span_frames": 1
+  },
+  {
+   "frame": 931,
+   "t": 38.792,
+   "type": "whip",
+   "span": [
+    928,
+    933
+   ],
+   "span_frames": 6
+  },
+  {
+   "frame": 998,
+   "t": 41.583,
+   "type": "fg_wipe",
+   "span": [
+    996,
+    998
+   ],
+   "span_frames": 3
+  },
+  {
+   "frame": 1128,
+   "t": 47.0,
+   "type": "fg_wipe",
+   "span": [
+    1125,
+    1130
+   ],
+   "span_frames": 6
+  },
+  {
+   "frame": 1195,
+   "t": 49.792,
+   "type": "hard",
+   "span": [
+    1195,
+    1195
+   ],
+   "span_frames": 1
+  },
+  {
+   "frame": 1304,
+   "t": 54.333,
+   "type": "whip",
+   "span": [
+    1299,
+    1305
+   ],
+   "span_frames": 7
+  },
+  {
+   "frame": 1342,
+   "t": 55.917,
+   "type": "whip",
+   "span": [
+    1340,
+    1343
+   ],
+   "span_frames": 4
+  },
+  {
+   "frame": 1368,
+   "t": 57.0,
+   "type": "whip",
+   "span": [
+    1363,
+    1370
+   ],
+   "span_frames": 8
+  },
+  {
+   "frame": 1394,
+   "t": 58.083,
+   "type": "whip_v",
+   "span": [
+    1393,
+    1397
+   ],
+   "span_frames": 5
+  },
+  {
+   "frame": 1448,
+   "t": 60.333,
+   "type": "mouth_wipe",
+   "span": [
+    1443,
+    1449
+   ],
+   "span_frames": 7
+  },
+  {
+   "frame": 1491,
+   "t": 62.125,
+   "type": "hard",
+   "span": [
+    1491,
+    1491
+   ],
+   "span_frames": 1
+  },
+  {
+   "frame": 1574,
+   "t": 65.583,
+   "type": "whip_v",
+   "span": [
+    1570,
+    1576
+   ],
+   "span_frames": 7
+  },
+  {
+   "frame": 1674,
+   "t": 69.75,
+   "type": "orbit",
+   "span": [
+    1671,
+    1676
+   ],
+   "span_frames": 6
+  },
+  {
+   "frame": 1711,
+   "t": 71.292,
+   "type": "hard",
+   "span": [
+    1711,
+    1711
+   ],
+   "span_frames": 1
+  },
+  {
+   "frame": 1939,
+   "t": 80.792,
+   "type": "whip_v",
+   "span": [
+    1937,
+    1941
+   ],
+   "span_frames": 5
+  },
+  {
+   "frame": 1990,
+   "t": 82.917,
+   "type": "action_whip",
+   "span": [
+    1986,
+    1992
+   ],
+   "span_frames": 7
+  },
+  {
+   "frame": 2019,
+   "t": 84.125,
+   "type": "whip",
+   "span": [
+    2017,
+    2019
+   ],
+   "span_frames": 3
+  },
+  {
+   "frame": 2074,
+   "t": 86.417,
+   "type": "whip",
+   "span": [
+    2072,
+    2078
+   ],
+   "span_frames": 7
+  }
+ ],
+ "source": "manual classification of cuts_v0 boundary sheets (cut_boundaries.py) + every-frame pass"
+}

@@ -921,5 +921,20 @@
   "seamless_loop": false,
   "end_card": false,
   "last_frames_without_caption": 3
+ },
+ "drawing_detail": {
+  "edge_density_median": {
+   "ref": 0.081,
+   "band": [
+    0.06,
+    0.12
+   ]
+  },
+  "edge_density_p25_50_75": [
+   0.0597,
+   0.081,
+   0.1013
+  ],
+  "note": "v0.5: Canny(60,140) edge-pixel share on the 360-wide cache, caption band excluded, every 8th frame. Measures illustration richness (line/texture density)."
  }
 }

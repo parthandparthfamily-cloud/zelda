@@ -17,17 +17,18 @@ export function moon(ctx, x, y, r, { seed = 1, glow = 0.32 } = {}) {
   ctx.restore();
 }
 // stone wall plane: flat fill + blocks + cracks; shade: optional diagonal hard-edged lit band (coral light on blue)
-export function wall(ctx, rect, { color = P.wall, seed = 1, rows = null, cols = null, lineW = 2.8, lit = null, block = 300 } = {}) { // big blocks (~1/3 frame wide at zoom 1, ref k14, k29)
+export function wall(ctx, rect, { color = P.wall, seed = 1, rows = null, cols = null, lineW = 2.0, lit = null, block = 130, cracks = 0.3 } = {}) { // ref k13/k17: ~1/8 frame wide at zoom 1; pass block 300 for CU backdrops
   rows = rows || Math.max(2, Math.round(rect[3] / (block * 0.6))); cols = cols || Math.max(1, Math.round(rect[2] / block));
   const [x, y, w, h] = rect; ctx.fillStyle = color; ctx.fillRect(x, y, w, h);
   if (lit) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.fillStyle = lit.color || P.coral; ctx.beginPath(); lit.poly.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.closePath(); ctx.fill(); ctx.restore(); }
-  blocks(ctx, rect, { rows, cols, seed, lineW: lineW * 1.25, crackP: 1.0, joint: shade(color, 0.6), crackColor: shade(color, 0.18) }); // cracks near-black like the ref (k14, k29)
+  blocks(ctx, rect, { rows, cols, seed, lineW: lineW * 1.25, crackP: cracks, joint: shade(color, 0.42), crackColor: shade(color, 0.15) }); // cracks near-black like the ref (k14, k29)
   // speckle + scratch texture in darker and lighter shades (ref keyframes k14, k29: stone is never a clean flat)
-  { const rr = mulberry32(hash('speck', seed)); const [x, y, w, h] = rect; const n = Math.round(w * h / 2600);
-    const dk = shade(color, 0.55), lt = shade(color, 1.18); ctx.save();
+  { const rr = mulberry32(hash('speck', seed)); const [x, y, w, h] = rect; const n = Math.round(w * h / 1300);
+    const dk = shade(color, 0.4), lt = shade(color, 1.25); ctx.save();
     for (let i = 0; i < n; i++) { ctx.fillStyle = rr() < 0.7 ? dk : lt; const px = x + rr() * w, py = y + rr() * h, r0 = 1.5 + rr() * 3.5;
       ctx.beginPath(); ctx.ellipse(px, py, r0, r0 * (0.4 + rr() * 0.6), rr() * 3, 0, 6.28); ctx.fill(); }
-    ctx.restore(); }
+    ctx.restore();
+    for (let i = 0; i < n / 6; i++) { const px = x + rr() * w, py = y + rr() * h, L = 10 + rr() * 26, a = rr() * 3; line(ctx, [[px, py], [px + Math.cos(a) * L, py + Math.sin(a) * L]], { w: 1.6, color: shade(color, 0.35), seed: hash(seed, 'chip', i), taper: 0.5 }); } }
 }
 // arched window with bars; glow = 0..1 (light coming through), returns the aperture centre for light shafts
 export function archWindow(ctx, x, y, w, h, { glow = 1, bars = 3, frame = P.coral, seed = 2 } = {}) {
@@ -45,12 +46,13 @@ export function lightShaft(ctx, x, y, w, len, { angle = 0.55, alpha = 0.32, colo
   ctx.fillStyle = g; ctx.filter = `blur(${Math.max(2, w * 0.08)}px)`; ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.lineTo(w / 2, 0); ctx.lineTo(w * 0.75, len); ctx.lineTo(-w * 0.75, len); ctx.closePath(); ctx.fill(); ctx.restore();
 }
 // floor plane with optional straw / pebbles
-export function floor(ctx, rect, { color = P.navyFloor, straw: st = false, pebbles = 0, seed = 3 } = {}) {
+export function floor(ctx, rect, { color = P.navyFloor, straw: st = false, pebbles = 0, seed = 3, cracks = 0 } = {}) {
   ctx.fillStyle = color; ctx.fillRect(...rect);
-  if (st) straw(ctx, rect, { n: Math.round(rect[2] * rect[3] / 900), seed, color: st === true ? P.straw : st });
+  if (st) { straw(ctx, rect, { n: Math.round(rect[2] * rect[3] / 260), seed, color: st === true ? P.straw : st }); straw(ctx, rect, { n: Math.round(rect[2] * rect[3] / 700), seed: seed + 1, color: shade(st === true ? P.straw : st, 0.6) }); }
+  if (cracks) { const rc = mulberry32(hash('fc', seed)); for (let i = 0; i < cracks; i++) crack(ctx, rect[0] + rc() * rect[2], rect[1] + rc() * rect[3], 80 + rc() * 160, { seed: hash(seed, 'fc', i), width: 2, angle: rc() * 0.6 - 0.3, color: shade(color, 0.35) }); }
   if (pebbles) { const r = mulberry32(hash('pb', seed)); ctx.fillStyle = '#7fa6d6'; for (let i = 0; i < pebbles; i++) { ctx.beginPath(); ctx.ellipse(rect[0] + r() * rect[2], rect[1] + r() * rect[3], 3 + r() * 6, 2 + r() * 3, 0, 0, 6.28); ctx.fill(); }
     // ground scratches in a darker shade (ref k30, k03: floors carry short strokes, never a clean flat)
-    const dk = shade(color, 0.7); for (let i = 0; i < pebbles * 1.5; i++) { const x = rect[0] + r() * rect[2], y = rect[1] + r() * rect[3], L = 12 + r() * 30; line(ctx, [[x, y], [x + L, y + (r() - 0.5) * 6]], { w: 1.4, color: dk, seed: hash(seed, 'sc', i), taper: 0.5 }); } }
+    const dk = shade(color, 1.9); for (let i = 0; i < pebbles * 1.5; i++) { const x = rect[0] + r() * rect[2], y = rect[1] + r() * rect[3], L = 12 + r() * 30; line(ctx, [[x, y], [x + L, y + (r() - 0.5) * 6]], { w: 1.4, color: dk, seed: hash(seed, 'sc', i), taper: 0.5 }); } }
 }
 // torch flame: soft orange blob + core, flickers on 1s (noise of t)
 export function flame(ctx, x, y, s, t, { seed = 4 } = {}) {
@@ -62,18 +64,37 @@ export function flame(ctx, x, y, s, t, { seed = 4 } = {}) {
   ctx.restore();
 }
 // crowd: rows of tiny figures (flat robe blob + head + hat), seeded; rows go back in depth (smaller, bluer)
-export function crowd(ctx, x, y, w, { rows = 3, size = 60, seed = 5, colors = [P.redOrange, P.mustard, P.teal, P.slate, P.orange, P.paleRose, P.ochre], skin = P.rose, density = 1 } = {}) {
+export function crowd(ctx, x, y, w, { rows = 6, size = 46, seed = 5, colors = [P.redOrange, P.mustard, P.teal, P.slate, P.orange, P.paleRose, P.ochre, P.lilac, P.tealDark], skin = P.rose, density = 1, haze = P.wall } = {}) {
+  // ref k21: many rows of small, varied figures; rows further back are smaller, denser and tinted toward the wall blue
   const r = mulberry32(hash('crowd', seed));
   for (let row = rows - 1; row >= 0; row--) {
-    const s = size * (1 - row * 0.12), yy = y - row * s * 0.55, n = Math.round((w / (s * 0.55)) * density);
+    const s = size * (1 - row * 0.07), yy = y - row * s * 0.42, n = Math.round((w / (s * 0.42)) * density), fade = Math.min(0.55, row * 0.09);
     for (let i = 0; i < n; i++) {
-      const xx = x + (i + r() * 0.6) * (w / n), hh = s * (0.9 + r() * 0.25), col = colors[Math.floor(r() * colors.length)];
-      shape(ctx, [[xx - s * 0.24, yy + hh * 0.2], [xx - s * 0.2, yy - hh * 0.45], [xx, yy - hh * 0.55], [xx + s * 0.2, yy - hh * 0.45], [xx + s * 0.24, yy + hh * 0.2]], col, { w: 2.2, seed: hash(seed, row, i), gaps: 0.1 });
-      shape(ctx, ellipsePts(xx, yy - hh * 0.68, s * 0.11, s * 0.13, 10), skin, { w: 2.0, seed: hash(seed, 'h', row, i) });
-      const hat = r(); if (hat < 0.35) shape(ctx, [[xx - s * 0.1, yy - hh * 0.75], [xx, yy - hh * (1.05 + r() * 0.25)], [xx + s * 0.1, yy - hh * 0.75]], colors[Math.floor(r() * colors.length)], { w: 1.1, seed: hash(seed, 'hat', row, i) });
-      else if (hat < 0.6) shape(ctx, ellipsePts(xx, yy - hh * 0.8, s * 0.12, s * 0.07, 10), P.bone, { w: 1.0, seed: hash(seed, 'tb', row, i) });
+      const xx = x + (i + r() * 0.8) * (w / n), hh = s * (0.82 + r() * 0.4), sw = s * (0.18 + r() * 0.1), col = mixHex(colors[Math.floor(r() * colors.length)], haze, fade);
+      shape(ctx, [[xx - sw, yy + hh * 0.25], [xx - sw * 0.9, yy - hh * 0.4], [xx - sw * 0.4, yy - hh * 0.52], [xx + sw * 0.4, yy - hh * 0.52], [xx + sw * 0.9, yy - hh * 0.4], [xx + sw, yy + hh * 0.25]], col, { w: 1.8, seed: hash(seed, row, i), gaps: 0.1 });
+      if (r() < 0.5) line(ctx, [[xx - sw * 0.2, yy - hh * 0.4], [xx - sw * 0.3, yy + hh * 0.2]], { w: 1.2, seed: hash(seed, 'cf', row, i), color: shade(col, 0.65) });
+      const sk = mixHex(r() < 0.7 ? skin : P.peach, haze, fade);
+      shape(ctx, ellipsePts(xx, yy - hh * 0.64, s * 0.1, s * 0.12, 10), sk, { w: 1.6, seed: hash(seed, 'h', row, i) });
+      ctx.fillStyle = INK; ctx.fillRect(xx - s * 0.04, yy - hh * 0.66, s * 0.025, s * 0.025); ctx.fillRect(xx + s * 0.02, yy - hh * 0.66, s * 0.025, s * 0.025);
+      const hat = r(), hc = mixHex(colors[Math.floor(r() * colors.length)], haze, fade);
+      if (hat < 0.3) shape(ctx, [[xx - s * 0.1, yy - hh * 0.72], [xx, yy - hh * (1.0 + r() * 0.3)], [xx + s * 0.1, yy - hh * 0.72]], hc, { w: 1.4, seed: hash(seed, 'hat', row, i) });
+      else if (hat < 0.6) shape(ctx, ellipsePts(xx, yy - hh * 0.76, s * 0.12, s * 0.07, 10), mixHex(P.bone, haze, fade), { w: 1.4, seed: hash(seed, 'tb', row, i) });
+      else if (hat < 0.75) shape(ctx, ellipsePts(xx, yy - hh * 0.72, s * 0.11, s * 0.06, 10), INK, { line: false });
     }
   }
+}
+// mix two hex colours (u = share of b)
+export function mixHex(a, b, u) { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16); const c = (k) => Math.round(((A >> k) & 255) * (1 - u) + ((B >> k) & 255) * u); return '#' + [c(16), c(8), c(0)].map((v) => v.toString(16).padStart(2, '0')).join(''); }
+// distant crenellated wall + towers silhouette (ref k21, k30): flat planes, ink outlines, dark arrow-slit windows
+export function skyline(ctx, x, y, w, h, { color = P.wallShade, seed = 7, towers = 3 } = {}) {
+  const r = mulberry32(hash('sky', seed)); const pts = [[x, y + h, 'c'], [x, y, 'c']]; const mw = 34;
+  for (let k = 0; x + k * mw * 2 < x + w; k++) { const xx = x + k * mw * 2; pts.push([xx, y - 22, 'c'], [xx + mw, y - 22, 'c'], [xx + mw, y, 'c'], [xx + mw * 2, y, 'c']); }
+  pts.push([x + w, y, 'c'], [x + w, y + h, 'c']);
+  shape(ctx, pts, color, { w: 2.4, seed, poly: true });
+  blocks(ctx, [x, y, w, h], { rows: Math.max(2, Math.round(h / 60)), cols: Math.round(w / 90), seed: seed + 1, lineW: 1.4, crackP: 0.2, joint: shade(color, 0.7), crackColor: shade(color, 0.3) });
+  for (let t = 0; t < towers; t++) { const tx = x + (t + 0.3 + r() * 0.4) * (w / towers), tw = 90 + r() * 50, th = h + 120 + r() * 140;
+    shape(ctx, [[tx, y + h, 'c'], [tx, y + h - th, 'c'], [tx + tw / 2, y + h - th - 90 - r() * 60, 'c'], [tx + tw, y + h - th, 'c'], [tx + tw, y + h, 'c']], color, { w: 2.4, seed: hash(seed, 't', t) });
+    for (let k = 0; k < 2; k++) shape(ctx, [[tx + tw * 0.42, y + h - th + 40 + k * 70, 'c'], [tx + tw * 0.58, y + h - th + 40 + k * 70, 'c'], [tx + tw * 0.58, y + h - th + 80 + k * 70, 'c'], [tx + tw * 0.42, y + h - th + 80 + k * 70, 'c']], '#0a1420', { w: 1.4, seed: hash(seed, 'w', t, k) }); }
 }
 // flat hard-edged cast shadow polygon (blue on warm floors)
 export function castShadow(ctx, poly, { color = 'rgba(40,70,150,0.75)' } = {}) { ctx.save(); ctx.fillStyle = color; ctx.fill(pathFrom(poly)); ctx.restore(); }

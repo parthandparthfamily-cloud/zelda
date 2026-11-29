@@ -24,6 +24,8 @@ Numbers come from `metrics.json`; stills from `ref_stills/`. `lib/` implements e
 - Interiors switch to warm ground (straw #c8742c / #e9a04a) under blue walls.
 
 ## 2. Backgrounds and places
+- Richness target: Canny edge density median ≈ 0.08 of pixels (metrics `drawing_detail`). Flat planes need texture
+  (blocks ~1/8 frame wide, speckle, chips, cracks), crowds need many small rows, distances need a skyline.
 - Flat colour planes with ink-drawn stone blocks (irregular rows, joints offset), cracks = jagged ink lines with small
   branches (`ink.blocks`, `ink.crack`, `env.wall`). Brick/stone texture is always drawn, never a texture image.
 - Skies are flat (no gradient) with a moon: pale disc #cfe6f7, grey crater patches, glow halo ≈ 30% of r (`env.moon`).
@@ -55,6 +57,11 @@ Numbers come from `metrics.json`; stills from `ref_stills/`. `lib/` implements e
 - Slight softness/grain is fine; no paper texture overlays.
 
 ## 5. Characters (`lib/people.js`; all designs original — build new ones from these rules)
+- Detail scales with on-screen size: an ECU carries several times the marks of a wide (people.js DK factor). Never
+  draw a close-up face as a clean flat mask: wrinkle lines, socket creases, cheek shade masses, stubble area.
+- Face contour is thin (≈ 2 px); the heavy weight is reserved for the shadow side of bodies and props.
+- Stubble = a large flat lilac (#9a86b8 @ ~60%) area over the jaw, cheeks and upper lip, peppered with short dots.
+- Necks: about jaw-width on stout figures, half on lean ones, shaded under the jaw, the base covered by the collar.
 - Proportions: head ≈ 1/6–1/7 of standing height (`headScale` 0.8); big hands; narrow sloped shoulders; A-line robes widening to the
   hem; long wide sleeves; slippers.
 - Heads: egg / wide / long / round skulls; large ears with a spiral inner line; **bulbous nose** (often a warmer or

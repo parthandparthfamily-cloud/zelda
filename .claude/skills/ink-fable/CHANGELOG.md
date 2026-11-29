@@ -53,3 +53,17 @@
 ## 0.4.1 — anatomy pass
 - Skull outline with crown, temple dip, cheekbone bulge, jaw corner and jowl (no more round "plate"); jowl and temple
   lines; a narrow neck (~½ head width) with tendon lines; the robe neckline opening shows skin.
+
+## 0.5.0 — cold-start passes the review gate (30/30 metrics, all scores ≥ 8)
+- New metric `drawing_detail.edge_density_median` (ref 0.081, band 0.06–0.12) in metrics.json + style_distance: it
+  exposed that renders were at 0.033 — under half the reference's drawing richness — while every other metric passed.
+- env: walls default to ~130-u blocks (CU backdrops pass `block: 240–300`), darker joints, speckle + chip strokes,
+  `cracks` option; `crowd()` rewritten (6+ rows, small varied figures, rows hazed toward the wall colour, faces with
+  eye dots); `skyline()` (crenellated wall + towers with dark slits); floors: dense two-tone straw, scratches, `cracks`;
+  `mixHex()`.
+- people: `clothTexture()` — flat shade side + long grouped fold strokes on robes and sleeves; face marks follow the
+  face's curvature; **face detail scales with on-screen size** (DK up to 1.6×); all face marks clipped to the skull;
+  thin face contour (w 2.0); smaller deep-set eyes with a socket crease; long continuous forehead wrinkles; a large
+  flat lilac stubble area over jaw, cheeks and upper lip; cheek/jowl shade masses; hand tendons, knuckles, vein;
+  neck proportional to build, shaded under the jaw, under a robe-coloured collar band.
+- props: dough with shade side and fold marks; wood planks with denser grain.

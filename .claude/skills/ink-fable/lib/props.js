@@ -1,7 +1,7 @@
 // props.js — generic objects in the style: flat fill + ink + texture marks; precious things get glints (light.glint).
 // All drawn around (0,0) in local units (~100 = a head height); place with ctx.translate/scale.
 import { P } from './palette.js';
-import { shape, line, dashed, ellipsePts, smooth, wrinkles, shade, INK } from './ink.js';
+import { shape, line, dashed, ellipsePts, smooth, wrinkles, shade, pathFrom, INK } from './ink.js';
 const WOOD = { shade };
 import { mulberry32, hash } from './rng.js';
 
@@ -53,10 +53,10 @@ export function dustPuff(ctx, x, y, r, u, { seed = 1 } = {}) { // impact dust: s
 // Wood surface seen from above or in front: long grain lines in a darker shade, knots, plank joints, nail dots.
 export function woodPlanks(ctx, [x, y, w, h], { color = '#8a4a44', planks = 6, seed = 1, vertical = false } = {}) {
   const { shade } = WOOD; const r = mulberry32(hash('wood', seed)); ctx.save(); ctx.fillStyle = color; ctx.fillRect(x, y, w, h);
-  const g = shade(color, 0.72), d = shade(color, 0.5), ph = (vertical ? w : h) / planks;
+  const g = shade(color, 0.5), d = shade(color, 0.35), ph = (vertical ? w : h) / planks;
   for (let p = 0; p < planks; p++) {
     const o = p * ph;
-    for (let k = 0; k < 4; k++) { const off = o + ph * (0.15 + k * 0.22) + (r() - 0.5) * 6; const pts = []; for (let i = 0; i <= 6; i++) { const u = i / 6; pts.push(vertical ? [x + off + Math.sin(u * 7 + k) * 3, y + u * h] : [x + u * w, y + off + Math.sin(u * 7 + k) * 3]); }
+    for (let k = 0; k < 7; k++) { const off = o + ph * (0.08 + k * 0.13) + (r() - 0.5) * 6; const pts = []; for (let i = 0; i <= 6; i++) { const u = i / 6; pts.push(vertical ? [x + off + Math.sin(u * 7 + k) * 3, y + u * h] : [x + u * w, y + off + Math.sin(u * 7 + k) * 3]); }
       line(ctx, pts, { w: 1.4, seed: hash(seed, p, k), color: g, taper: 0.2, gaps: 0.3 }); }
     line(ctx, vertical ? [[x + o, y], [x + o, y + h]] : [[x, y + o], [x + w, y + o]], { w: 3.2, seed: hash(seed, 'j', p) }); // plank joints in ink
     if (r() < 0.5) { const kx = x + r() * w, ky = y + o + ph * (0.3 + r() * 0.4); shape(ctx, ellipsePts(kx, ky, 14, 6, 10), null, { w: 1.4, color: d, seed: hash(seed, 'kn', p) }); }
@@ -67,7 +67,9 @@ export function woodPlanks(ctx, [x, y, w, h], { color = '#8a4a44', planks = 6, s
 // Dough / soft mass: pale blob, dashed fold lines, flour dust specks around it
 export function dough(ctx, x, y, rx, ry, { seed = 1, squash = 0 } = {}) {
   const r = mulberry32(hash('dough', seed));
-  shape(ctx, ellipsePts(x, y - squash * 10, rx * (1 + squash * 0.08), ry * (1 - squash * 0.08), 18), '#f1e2bf', { w: 3, seed });
+  const body = shape(ctx, ellipsePts(x, y - squash * 10, rx * (1 + squash * 0.08), ry * (1 - squash * 0.08), 18), '#f1e2bf', { w: 3, seed });
+  ctx.save(); ctx.clip(pathFrom(body)); ctx.fillStyle = '#dcc49a'; ctx.beginPath(); ctx.ellipse(x + rx * 0.35, y + ry * 0.4, rx * 0.95, ry * 0.75, -0.3, 0, 6.28); ctx.fill(); ctx.restore(); // shade side
+  for (let k = 0; k < 14; k++) { const a = r() * 6.28, d = 0.2 + r() * 0.6; line(ctx, [[x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d], [x + Math.cos(a + 0.25) * rx * (d + 0.08), y + Math.sin(a + 0.25) * ry * (d + 0.08)]], { w: 1.2, seed: hash(seed, 'dl', k), taper: 0.5 }); } // fold/air-bubble marks
   for (let k = 0; k < 4; k++) dashed(ctx, [[x - rx * (0.6 - k * 0.1), y - ry * (0.3 - k * 0.2)], [x, y - ry * (0.45 - k * 0.25)], [x + rx * (0.55 - k * 0.1), y - ry * (0.25 - k * 0.2)]], { seed: hash(seed, k), w: 1.5 });
   ctx.save(); ctx.fillStyle = '#fff6e0'; for (let i = 0; i < 70; i++) { const a = r() * 6.28, d = 1.05 + r() * 0.5; ctx.globalAlpha = 0.5 + r() * 0.4; ctx.beginPath(); ctx.arc(x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d, 2 + r() * 5, 0, 6.28); ctx.fill(); } ctx.restore();
 }

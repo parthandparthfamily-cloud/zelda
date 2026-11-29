@@ -81,3 +81,22 @@ Not yet 8 on Same creator / Drawing → continue drawing passes.
 Scores: Same creator **7**, Motion 8, Sync 8, Pacing 8, Drawing **7**, Captions 9, Phone 9, Polish 8.
 Remaining gap to 8 on Same creator / Drawing: illustration density in wides (street = flat planes + crowd row) and
 mid-shot torsos (teal mass); the ref's richness at every scale is the hardest trait to reproduce procedurally.
+
+## Kit test 2 — cold-start rounds 25–34, kit v0.5.0 — PASS
+| round | in band | change |
+|---|---|---|
+| 25 | 29/29 | denser walls, rewritten crowd, skyline, floor texture, cloth texture |
+| 26 | 29/30 | NEW metric edge density (ref 0.081): mine 0.058 → under-drawn frames exposed |
+| 27–28 | 30/30 | gate wall + coral wall behind the hook, closer CU backdrop, grouped long robe folds (0.067) |
+| 29–31 | 30/30 | face pass: curvature-following marks, cheek masses, stubble, deep-set eyes, long wrinkles; marks clipped to skull |
+| 32 | 30/30 | hook restaged per the opening grammar (protagonist flanked by two cropped figures); hand detail |
+| 33 | 30/30 | detail scales with on-screen size; thin face contour; big lilac stubble area; neck under a collar band |
+| 34 | 30/30 | top-down: window light band + shade band, shaded dough |
+Determinism: identical in both render orders (6 times incl. whip frames).
+Sheets: `docs/tests/coldstart_style_diff.png` (beside k01, k29, k30, k11, k21, k16), `coldstart_contact_000.png`,
+`coldstart_everyframe_whip_000.png`, `coldstart_phone.png`, `coldstart_sync.png`, `coldstart_style_distance.md`.
+
+Scores (round 34): Same creator **8**, Motion **8**, Sync 8, Pacing 8, Drawing **8**, Captions 9, Phone 9, Polish 8.
+Why 8 and not more: (1) at the finest scale (hands, dough, the CU face) the reference is still more densely
+hand-rendered than the procedural rig; (2) skin is uniformly flat where the ref occasionally varies tone; (3) the
+10-s test has one character — the kit's animal rig and crowd acting are not yet exercised.

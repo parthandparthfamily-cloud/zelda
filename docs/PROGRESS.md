@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Phase
-5 — Proving the kit (motion-match done; cold-start iterating). Kit `ink-fable` v0.4.1 at `.claude/skills/ink-fable/`. Inputs still missing → stop before section 6.
+5 — Kit PROVEN (motion-match 9/10; cold-start 30/30 metrics, all scores ≥ 8). Kit `ink-fable` v0.5.0 at `.claude/skills/ink-fable/`. Inputs still missing → stop before section 6.
 
 ## Done
 - `CLAUDE.md` written with the hard rules.
@@ -18,10 +18,10 @@
 - Section 4: kit written — SKILL, FINGERPRINT, STYLE_GUIDE, MOTION_GUIDE, CAPTIONS, SYNC_GRAMMAR, SHOT_CATALOG (23 shots), WIT_PATTERNS, CRITIQUE, metrics.json (bands), study_notes, ref_stills (19 MB, index.md), fonts (Jost OFL), lib (engine), tools (measurement + review + pipeline), template, CHANGELOG (v0.2.0).
 - Renders are deterministic (identical md5 across runs).
 - Section 5: motion-match PASS (9/10; A pull-reveal, B lift, C whip all match fits/frames/arcs) — `docs/review_log.md`, `docs/tests/`.
-- Section 5: cold-start round 24 — style_distance **29/29** in band, deterministic; scores Same creator 7, Motion 8, Drawing 7 (Same creator/Drawing not yet ≥ 8 → drawing passes continue).
+- Section 5: cold-start round 34 — style_distance **30/30** in band, deterministic; scores Same creator 8, Motion 8, Sync 8, Pacing 8, Drawing 8, Captions 9, Phone 9, Polish 8 → PASS.
 
 ## Next
-1. Character drawing upgrade (biggest gap): denser interior marks, longer faces, hair/beard masses, robe fold density, fold lines in cloth shade; stronger rim light; textured props. Then re-run cold-start (`node .claude/skills/ink-fable/lib/render.mjs --page dev/coldstart/index.html --out <tmp>/cs.mp4`, then `tools/style_distance.py ... --words dev/coldstart/input/words.json --cuts <timeline cuts>`), style_diff, score; repeat to ≥ 8.
+1. (Optional) kit additions: quadruped/animal rig, smear-frame helper, double-take helper, richer skin tone variation.
 2. Optional kit additions: quadruped/animal rig, smear-frame helper, double-take helper, gallery-truck example.
 3. When the user supplies `input/script.*` + `input/voiceover.*`: section 6 (words.json), 7 (shot list), 8 (style lock) → GATE.
 

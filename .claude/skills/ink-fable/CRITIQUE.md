@@ -31,6 +31,7 @@ the main moves (`sheets.py onion --stabilize`) beside `ref_stills/onion/`, phone
   numbers 0–10 as digits
 - motion blur on slow moves (only > 1.2% H/frame)
 - faces in the caption band or under the right-side UI
+- edge density below 0.06 (style_distance `detail`): the frame is under-drawn even if everything else passes
 - flat empty surfaces: walls without speckle/cracks, cloth without shade-colour folds, faces without age lines
 - canvas state leaking between frames (rim light missing after the first shot, ghost edges on blur frames)
 

@@ -47,6 +47,12 @@ def main():
     chk('moving share (MAD>1)', float((mad > 1).mean()), M['motion']['moving_share'])
     chk('flow speed median %H/f', float(np.median(fl)), M['motion']['flow_median_pctH'])
     chk('flow speed p95 %H/f', float(np.percentile(fl, 95)), M['motion']['flow_p95_pctH'])
+    from vidcache import load_frames
+    import cv2
+    fr = load_frames(a.video); Hh = fr.shape[1]; ed = []
+    for i in range(0, len(fr), 2):
+        g = cv2.cvtColor(np.asarray(fr[i]), cv2.COLOR_RGB2GRAY); e = cv2.Canny(g, 60, 140) > 0; e[int(.72 * Hh):int(.84 * Hh)] = False; ed.append(e.mean())
+    chk('detail (edge density) median', float(np.median(ed)), M['drawing_detail']['edge_density_median'])
     hlb = json.load(open(J('hlb.json'))); chk('blurred frame share', hlb['blur_frame_share'], M['motion']['blur_frame_share'])
     from palette import palette_distance
     pal = json.load(open(J('pal.json'))); ref_pal = [dict(lab=l, share=c['share']) for l, c in zip(M['palette']['lab'], M['palette']['top'])]

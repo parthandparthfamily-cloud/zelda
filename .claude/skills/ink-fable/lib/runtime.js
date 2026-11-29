@@ -27,11 +27,11 @@ export function paint(ctx, tl, t) {
     return c;
   };
   const c = camAt(tq);
-  const comp = buf('comp'); const cx = comp.getContext('2d'); cx.setTransform(1, 0, 0, 1, 0, 0);
+  const comp = buf('comp'); const cx = comp.getContext('2d'); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.filter = 'none';
   cx.fillStyle = sh.bg || '#064ca8'; cx.fillRect(0, 0, W, H);
   const S = new Painter(cx, c, tq - sh.t0);
   sh.draw(S, tq - sh.t0, dur, { t: tq, shot: sh, index: i, tl });
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
   // velocity over half a frame (shutter 180 deg)
   // velocity over half a frame (180° shutter), never sampled across a cut: backward difference inside the shot,
   // forward difference on the first frame of a shot (so a whip's first incoming frame is blurred too)

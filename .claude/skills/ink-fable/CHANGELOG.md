@@ -22,3 +22,17 @@
   the bulb; robe folds/arms with straight sleeve edges; `people.headAt(pose)` to frame faces exactly.
 - Captions: font size calibrated with tools/captions.py (4.73% H font → 3.3% H text height).
 - tools: style_distance pause metric = share of pauses with ≥1 event; findWord normalises punctuation.
+
+## 0.3.0 — drawing upgrade + determinism fixes
+- **Determinism (rule 5) bugs found and fixed**: (1) pooled canvases kept `globalCompositeOperation`/filter state
+  between frames (rim light silently vanished after its first use and output depended on render order); every
+  buffer is now fully reset on use. (2) motion-blur copies left frame edges undefined (previous frame showed
+  through); the unshifted composite is drawn first. New `tools/determinism_check.sh` renders the same times in two
+  orders and compares checksums — run it on every project page.
+- Faces: age-scaled line pass (concentric eye rings, stacked dashed bags, mouth brackets, cheek crepe dashes, temple
+  lines, glabella creases), screen-sized pores, stroke-built temple hair, denser beards with a dark lower edge,
+  irregular beard tufts, goatee starts at the mouth, moustache curls as filled crescents, wrapped tall turban.
+- Bodies: sleeves are one continuous belled shape with a dark cuff opening, fold lines in the cloth's darker shade,
+  elbow fold; robes get shade-colour folds, a V-neck collar and hem dashes; flat wrapped sash with a narrow tail.
+- Walls: speckle/scratch texture, bolder joints (shade 0.62) and dark forking cracks (shade 0.30), blocks ~300 u.
+- Rim light stronger (4.2 px line, 16 px halo).

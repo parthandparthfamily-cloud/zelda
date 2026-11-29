@@ -21,7 +21,13 @@ export function wall(ctx, rect, { color = P.wall, seed = 1, rows = null, cols = 
   rows = rows || Math.max(2, Math.round(rect[3] / (block * 0.6))); cols = cols || Math.max(1, Math.round(rect[2] / block));
   const [x, y, w, h] = rect; ctx.fillStyle = color; ctx.fillRect(x, y, w, h);
   if (lit) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.fillStyle = lit.color || P.coral; ctx.beginPath(); lit.poly.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.closePath(); ctx.fill(); ctx.restore(); }
-  blocks(ctx, rect, { rows, cols, seed, lineW, crackP: 0.7, joint: shade(color, 0.72), crackColor: shade(color, 0.42) });
+  blocks(ctx, rect, { rows, cols, seed, lineW: lineW * 1.25, crackP: 1.0, joint: shade(color, 0.62), crackColor: shade(color, 0.3) });
+  // speckle + scratch texture in darker and lighter shades (ref keyframes k14, k29: stone is never a clean flat)
+  { const rr = mulberry32(hash('speck', seed)); const [x, y, w, h] = rect; const n = Math.round(w * h / 2600);
+    const dk = shade(color, 0.55), lt = shade(color, 1.18); ctx.save();
+    for (let i = 0; i < n; i++) { ctx.fillStyle = rr() < 0.7 ? dk : lt; const px = x + rr() * w, py = y + rr() * h, r0 = 1.5 + rr() * 3.5;
+      ctx.beginPath(); ctx.ellipse(px, py, r0, r0 * (0.4 + rr() * 0.6), rr() * 3, 0, 6.28); ctx.fill(); }
+    ctx.restore(); }
 }
 // arched window with bars; glow = 0..1 (light coming through), returns the aperture centre for light shafts
 export function archWindow(ctx, x, y, w, h, { glow = 1, bars = 3, frame = P.coral, seed = 2 } = {}) {

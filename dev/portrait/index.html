@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style></head><body><canvas id="view"></canvas>
+<script type="module">
+// PORTRAIT TEST (kit look-dev): three ORIGINAL heads in ref-style close-ups, to compare with ref_stills/fullres.
+const K = '../../.claude/skills/ink-fable';
+const { install } = await import(K + '/lib/runtime.js');
+const { P, SKINS, CLOTH } = await import(K + '/lib/palette.js');
+const { drawHead, drawPerson, headAt } = await import(K + '/lib/people.js');
+const { wall, sky, moon } = await import(K + '/lib/env.js');
+const elder = { skin: SKINS.rose, headShape: 'long', nose: 'bulb', hair: 'fringe', hairColor: P.ash, beard: 'long', beardColor: P.ash, moustache: 'droop', moustacheColor: '#c9d6dc', age: 0.95, hat: { type: 'cap', color: P.bone }, body: { build: 'lean', robe: CLOTH.teal } };
+const stout = { skin: SKINS.orange, headShape: 'wide', nose: 'bulb', noseColor: '#f0845e', hair: 'bald', beard: 'none', moustache: 'curl', stubble: true, age: 0.5, brows: 2, hat: { type: 'turban', color: P.paleRose, jewel: P.redOrange }, body: { build: 'stout', robe: CLOTH.red, sash: P.mustard } };
+const lean = { skin: SKINS.magenta, headShape: 'long', nose: 'long', hair: 'bald', beard: 'goatee', beardColor: P.ink, moustache: 'droop', age: 0.6, brows: 1, hat: { type: 'cone', color: P.orange, h: 2.0 }, body: { build: 'lean', robe: CLOTH.orange } };
+const cu = (spec, expr, bg, seed) => ({ t0: 0, t1: 1, bg, camera: () => ({ x: 540, y: 960, zoom: 1, lens: 1, roll: 0, focus: 1, aperture: 0 }),
+  draw(S) { S.layer(1, (c) => { wall(c, [-200, -200, 1500, 2400], { seed: 3 + seed, color: bg }); c.translate(540, 980); c.scale(6.4, 6.4); drawHead(c, spec, { expr }, seed); }, { rim: { strength: 0.9 } }); } });
+const shots = [cu(elder, 'weary', P.wall, 1), cu(stout, 'smug', P.mustard, 2), cu(lean, 'grin', P.wall, 3)];
+shots.forEach((s, i) => { s.t0 = i; s.t1 = i + 1; });
+shots.push({ t0: 3, t1: 4, bg: P.sky, camera: () => ({ x: 540, y: 960, zoom: 1, lens: 1, roll: 0, focus: 1, aperture: 0 }),
+  draw(S) { S.layer(1.6, (c) => { sky(c); moon(c, 300, 330, 70); wall(c, [-400, 1250, 1900, 1200], { seed: 9, color: P.wall }); });
+    S.layer(1, (c) => { drawPerson(c, elder, { x: 330, y: 1850, s: 1.5, head: { expr: 'neutral' }, armR: { hand: [80, 200], ring: true } }, 4); drawPerson(c, stout, { x: 760, y: 1880, s: 1.55, turn: -0.3, head: { expr: 'stern' }, armL: { hand: [-150, 90], grip: 'point', ring: true } }, 5); }, { rim: true }); } });
+install({ duration: 4, shots, captions: [] }, { base: K });
+</script></body></html>

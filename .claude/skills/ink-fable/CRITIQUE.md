@@ -5,6 +5,8 @@ contact sheet (`sheets.py contact`), every-frame sheet of the 3 fastest moments 
 the main moves (`sheets.py onion --stabilize`) beside `ref_stills/onion/`, phone test (`phone_test.py`), style diff
 (`style_diff.py` vs `ref_stills/keyframes/`), `style_distance.py` table, sync sheet (`sync_sheet.py`, 20 words).
 
+- `tools/determinism_check.sh page.html "t1,t2,..."` — must print `deterministic` (include whip/blur frames).
+
 ## Scores (1–10, all must be ≥ 8)
 - **Same creator** — next to ref keyframes, would any frame look out of place? All 14 FINGERPRINT traits visible?
 - **Motion** — arcs, spacing, easing, drawing rate (characters on 2s, camera on 1s), anticipation, holds per MOTION_GUIDE.
@@ -29,6 +31,8 @@ the main moves (`sheets.py onion --stabilize`) beside `ref_stills/onion/`, phone
   numbers 0–10 as digits
 - motion blur on slow moves (only > 1.2% H/frame)
 - faces in the caption band or under the right-side UI
+- flat empty surfaces: walls without speckle/cracks, cloth without shade-colour folds, faces without age lines
+- canvas state leaking between frames (rim light missing after the first shot, ghost edges on blur frames)
 
 ## Log
 Each round → `docs/review_log.md`: scores, the 3 biggest problems with timestamps, fixes, and any new general rule

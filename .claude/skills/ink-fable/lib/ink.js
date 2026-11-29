@@ -188,7 +188,7 @@ export function dashed(ctx, pts, { seed = 7, w = 1.6, on = 0.08, off = 0.06 } = 
 }
 
 // tufted contour: turns a smooth closed outline into hair tufts (zig-zag points pointing outward) for beards/fur/hair
-export function tufted(poly, { amp = 10, every = 14, seed = 9, from = 0, to = 1 } = {}) {
+export function tufted(poly, { amp = 10, every = 14, seed = 9, from = 0, to = 1, irregular = false } = {}) {
   const L = lengths(poly), T = L[L.length - 1]; const r = mulberry32(hash('tuft', seed)); const out = [];
   let area = 0; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; area += a[0] * b[1] - b[0] * a[1]; }
   const sg = area >= 0 ? 1 : -1; let next = 0, k = 0;
@@ -196,7 +196,7 @@ export function tufted(poly, { amp = 10, every = 14, seed = 9, from = 0, to = 1 
     const u = L[i] / T; if (L[i] < next) continue; next = L[i] + every * (0.6 + r() * 0.8);
     const a = poly[Math.max(0, i - 1)], b = poly[Math.min(poly.length - 1, i + 1)]; let tx = b[0] - a[0], ty = b[1] - a[1]; const tl = Math.hypot(tx, ty) || 1;
     const nx = (ty / tl) * sg, ny = (-tx / tl) * sg; const inRange = u >= from && u <= to;
-    const d = inRange ? (k++ % 2 ? amp * (0.5 + r() * 0.8) : -amp * 0.15) : 0;
+    const d = inRange ? (irregular ? (r() < 0.55 ? amp * (0.2 + r() * 1.1) : -amp * r() * 0.3) : (k++ % 2 ? amp * (0.5 + r() * 0.8) : -amp * 0.15)) : 0;
     out.push([poly[i][0] + nx * d, poly[i][1] + ny * d]);
   }
   return out;

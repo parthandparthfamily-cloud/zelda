@@ -10,7 +10,9 @@ export function buf(name, w = W, h = H) {
   if (!c) { c = document.createElement('canvas'); c.width = w; c.height = h; pool.set(name, c); }
   return c;
 }
-const clear = (c) => { const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); return x; };
+// Pooled buffers MUST start every use from a fully reset state (rule 5: no state carried between frames)
+const clear = (c) => { const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  x.filter = 'none'; x.shadowColor = 'transparent'; x.shadowBlur = 0; x.clearRect(0, 0, c.width, c.height); return x; };
 
 // Camera: {x,y} world centre (world = 1080x1920 design space), zoom, roll (rad), focus (depth in focus),
 // aperture (blur px per unit |1/d - 1/focus|), shake none (the style never shakes).
@@ -39,7 +41,7 @@ export class Painter {
     this.ctx.drawImage(b, 0, 0); this.ctx.restore();
   }
   // Rim light (STYLE_GUIDE §Light): thin warm line just outside the silhouette + soft halo, drawn UNDER the layer.
-  rim(b, blur, { color = '#ffc46a', width = 3.4, halo = 14, strength = 0.85 } = {}) {
+  rim(b, blur, { color = '#ffc46a', width = 4.2, halo = 16, strength = 1.0 } = {}) { // ref k29/k30: bright warm outline + glow
     const t = buf('rimtint'); const x = clear(t);
     x.drawImage(b, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, W, H);
     const c = this.ctx; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = strength * 0.55;
@@ -69,6 +71,7 @@ export function motionBlur(srcCanvas, dstCtx, v) {
   dstCtx.save(); dstCtx.setTransform(1, 0, 0, 1, 0, 0);
   if (!lin && !rad) { dstCtx.drawImage(srcCanvas, 0, 0); dstCtx.restore(); return 0; }
   const N = Math.min(64, Math.max(8, Math.ceil(Math.max(lin, rad * H * 0.55) / 3))); // ≤3 px between samples: no stepping
+  dstCtx.globalAlpha = 1; dstCtx.drawImage(srcCanvas, 0, 0); // define every pixel first: shifted copies leave edges (rule 5)
   for (let i = 0; i < N; i++) {
     const u = i / (N - 1) - 0.5;
     dstCtx.globalAlpha = 1 / (i + 1);

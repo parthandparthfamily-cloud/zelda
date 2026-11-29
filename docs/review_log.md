@@ -43,3 +43,17 @@ Top 3 problems:
    is too faint on the baker. → stronger rim, a moonlit opening.
 3. (2.5–4.9 s) Top-down hands: sleeves are plain tubes; the dough is a flat ellipse — props need texture marks.
 Not yet passing: both scores must reach ≥ 8 before the kit is declared proven.
+
+## Kit test 2 — cold-start rounds 9–11, kit v0.3.0
+| round | in band | change |
+|---|---|---|
+| 9 | 27/29 | face line density (age pass), stroke hair, beards, belled sleeves, robe folds, sash |
+| 10 | 27/29 | textured walls (speckle, joints, forking cracks), stronger rim |
+| 11 | 27/29 | determinism fixes (canvas state reset; blur edges) — rim light now actually renders on later shots |
+Remaining OUT: 2s share 0.57 (band ≤ 0.5), bottom-fifth detail 0.096 (band ≥ 0.10).
+Scores (round 11): Same creator **6**, Motion **7**, Sync 8, Pacing 8, Drawing **6**, Captions 9, Phone 9, Polish 8.
+Top 3 problems:
+1. (2.5–4.9 s) top-down kneading: hands, sleeves and dough are flat — props lack texture marks; table lacks grain.
+2. (0–2.5 s) the bed composition reads oddly (head lying flat, no shoulders); a hook in the ref is a standing MCU
+   with the setting behind — test staging, not a kit rule.
+3. (7.9–10.3 s) the baker's body is a plain dome below the face; arms out of frame → add hands on the counter.

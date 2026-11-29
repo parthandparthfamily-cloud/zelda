@@ -53,7 +53,7 @@ def main():
     chk('palette distance (Lab)', palette_distance(pal['palette'], ref_pal), dict(ref=0, band=[0, M['palette']['palette_distance_max']]))
     chk('mean saturation', pal['mean_saturation'], M['palette']['mean_saturation']); chk('mean value', pal['mean_value'], M['palette']['mean_value'])
     chk('near-black ink share', pal['near_black_share'], M['palette']['near_black_share'])
-    lw = json.load(open(J('lw.json'))); chk('ink line width median px', lw['width_px_p25_50_75_95'][1], M['linework']['width_median_px'])
+    lw = json.load(open(J('lw.json'))); chk('ink mean stroke width px', lw['mean_width_px'], M['linework']['mean_width_px'])
     lay = json.load(open(J('layout.json')))
     chk('detail in bottom 20%', lay['edges']['bottom20'], M['layout']['edges_bottom20_share']); chk('detail in right 15%', lay['edges']['right15'], M['layout']['edges_right15_share'])
     chk('motion centre y', lay['motion']['centre_y_mean'], M['layout']['motion_centre_y'])

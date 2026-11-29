@@ -13,8 +13,8 @@ export const frame = (x, y, zoom = 1, roll = 0) => ({ x, y, zoom, roll });
 const mix = (a, b, u) => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), zoom: Math.exp(lerp(Math.log(a.zoom), Math.log(b.zoom), u)), lens: Math.exp(lerp(Math.log(a.lens || 1), Math.log(b.lens || 1), u)), roll: lerp(a.roll || 0, b.roll || 0, u) });
 
 // constant linear push/pull drift from a framing (rate +push / -pull, per second); optional linear pan (px/s world)
-// 75% flat lens zoom + 25% dolly (gentle multiplane parallax, so background/foreground separate on 1s)
-export const DRIFT_DOLLY = 0.25;
+// drift = (1-DRIFT_DOLLY) flat lens zoom + DRIFT_DOLLY dolly (multiplane parallax: planes separate on 1s)
+export const DRIFT_DOLLY = 0.5; // v0.4: half dolly — the ref's camera is perspective (multiplane separates on 1s)
 export function drift(f, lt, rate = DRIFT.med, pan = [0, 0]) {
   return { ...f, lens: (f.lens || 1) * Math.exp(rate * lt * (1 - DRIFT_DOLLY)), zoom: f.zoom * Math.exp(rate * lt * DRIFT_DOLLY), x: f.x + pan[0] * lt, y: f.y + pan[1] * lt };
 }

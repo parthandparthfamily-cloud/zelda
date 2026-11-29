@@ -37,7 +37,7 @@ Numbers come from `metrics.json`; stills from `ref_stills/`. `lib/` implements e
   rows further back smaller; no individual animation (`env.crowd`).
 
 ## 3. Line work (`ink.inkLine`, calibrated with `tools/linework.py`)
-- Ink #05180d. Stroke width at 1080 w: p25/50/75 = 2.9 / 4.1 / 7.0 px — nearly CONSTANT on screen whatever the zoom
+- Ink #05180d. Stroke width at 1080 w: mean (ink area ÷ skeleton length) 6.3 px, IQR 4.8–8.8 across frames — nearly CONSTANT on screen whatever the zoom
   (lines do not get fat in close-ups). Shadow side of a form thicker (~1.8×), lit side thin.
 - Lines are hand-wobbly (seeded noise, fixed over time — **no line boil**: edge change on holds = 1.8 grey levels).
 - Open strokes taper to points at both ends. Closed contours break into gaps on lit edges (`gaps` option).
@@ -47,13 +47,15 @@ Numbers come from `metrics.json`; stills from `ref_stills/`. `lib/` implements e
   lines, wood grain as long parallel strokes.
 
 ## 4. Fills and texture
+- Solid near-black masses cover ~3–4% of every frame (near-black share 3.6%): hair and moustaches, dark doorways and
+  openings, pit interiors, open mouths, cuff openings, pupils. Wide shots need at least one (`env.doorway`).
 - Flat fills. No gradients inside characters, no cel-shade bands on faces; occasionally one flat darker shape
   (inside a sleeve, under a chin). No gloss, no specular highlights except **glints** on precious objects (4-point
   star that grows and shrinks over ~10 frames, `light.glint`).
 - Slight softness/grain is fine; no paper texture overlays.
 
 ## 5. Characters (`lib/people.js`; all designs original — build new ones from these rules)
-- Proportions: head ≈ 1/4–1/5 of standing height; big hands; narrow sloped shoulders; A-line robes widening to the
+- Proportions: head ≈ 1/6–1/7 of standing height (`headScale` 0.8); big hands; narrow sloped shoulders; A-line robes widening to the
   hem; long wide sleeves; slippers.
 - Heads: egg / wide / long / round skulls; large ears with a spiral inner line; **bulbous nose** (often a warmer or
   different colour) with one nostril curl; cheek creases as single arcs.

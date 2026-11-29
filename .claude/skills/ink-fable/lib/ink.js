@@ -47,7 +47,7 @@ const ctxScale = (ctx) => { const m = ctx.getTransform(); return Math.sqrt(Math.
 //  seed   stable id                                 closed: outline loop (normals computed outward for CCW/CW)
 export function inkLine(ctx, poly, o = {}) {
   const { w = 3.2, heavy = 0.9, taper = 0.18, wobble = 0.9, gaps = 0.35, seed = 1, closed = false, color = INK,
-    minPx = 1.4, maxPx = 12, light = LIGHT_DIR, alpha = 1, scaleWithZoom = LINE_EXP } = o;
+    minPx = 2.4, maxPx = 12, light = LIGHT_DIR, alpha = 1, scaleWithZoom = LINE_EXP } = o;
   if (poly.length < 2) return;
   const s = ctxScale(ctx);
   // width in local units: screen width follows zoom only partially (ref: lines thicken in CUs but not 1:1)

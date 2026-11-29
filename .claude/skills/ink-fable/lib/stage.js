@@ -67,7 +67,8 @@ function camVelocity(camAt, t, dt) {
 // transitions (v.zoomBlur) — ordinary punch-ins/pull-reveals never blur, even at 10–15 %/frame (strip S07, S27).
 export function motionBlur(srcCanvas, dstCtx, v) {
   const sp = Math.hypot(v.vx, v.vy), zr = Math.abs(v.vz);
-  const lin = sp > 0.025 * H ? sp * 0.9 : 0, rad = v.zoomBlur && zr > 0.04 ? zr * 0.9 : 0;
+  // v.transBlur: inside a transition; v.camBlur: shot opted in (fast gallery trucks). Ordinary moves never blur.
+  const lin = (v.transBlur || v.camBlur) && sp > 0.025 * H ? sp * 0.9 : 0, rad = v.zoomBlur && zr > 0.04 ? zr * 0.9 : 0;
   dstCtx.save(); dstCtx.setTransform(1, 0, 0, 1, 0, 0);
   if (!lin && !rad) { dstCtx.drawImage(srcCanvas, 0, 0); dstCtx.restore(); return 0; }
   const N = Math.min(64, Math.max(8, Math.ceil(Math.max(lin, rad * H * 0.55) / 3))); // ≤3 px between samples: no stepping
@@ -95,7 +96,7 @@ export const TRANSITIONS = {
 };
 export function applyTransition(c, tr, side, u, dir = 1) {
   // side 'out': u 0->1 over the last frames of the outgoing shot; side 'in': u 0->1 over the first frames
-  if (!tr) return c; const k = tr.type; const o = { ...c };
+  if (!tr) return c; const k = tr.type; const o = { ...c, transBlur: true };
   const span = (side === 'out') ? ease.whipOut(u) : 1 - ease.whipIn(u);
   const sgn = side === 'out' ? 1 : -1;
   const T = TRANSITIONS[k] || {};

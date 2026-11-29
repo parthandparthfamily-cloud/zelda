@@ -38,7 +38,7 @@ export function paint(ctx, tl, t) {
   const h = 0.5 / FPS, back = tq - h >= sh.t0 - 1e-6;
   const a = back ? camAt(tq - h) : c, b = back ? c : camAt(tq + h);
   const za = a.zoom * (a.lens || 1), zb = b.zoom * (b.lens || 1);
-  const v = { vx: -(b.x - a.x) * zb * 2, vy: -(b.y - a.y) * zb * 2, vz: Math.log(zb / za) * 2, vr: (b.roll - a.roll) * 2, zoomBlur: !!(a.zoomBlur || b.zoomBlur) };
+  const v = { vx: -(b.x - a.x) * zb * 2, vy: -(b.y - a.y) * zb * 2, vz: Math.log(zb / za) * 2, vr: (b.roll - a.roll) * 2, zoomBlur: !!(a.zoomBlur || b.zoomBlur), transBlur: !!(a.transBlur || b.transBlur), camBlur: !!(a.blur || b.blur) };
   motionBlur(comp, ctx, v);
   if (tl.overlay) tl.overlay(ctx, tq);
   if (tl.captions && !tl.noCaptions) drawCaptions(ctx, tl.captions, tq);

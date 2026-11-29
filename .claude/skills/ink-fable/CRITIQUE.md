@@ -13,7 +13,7 @@ the main moves (`sheets.py onion --stabilize`) beside `ref_stills/onion/`, phone
 - **Sync** — every visual/caption lands on its word at the measured lag (event ~2 f before sentence starts; captions
   full on the word start).
 - **Pacing** — events 0.6–1.15/s, cuts 2.4–5 per 10 s, hook in the first 2 s, no dead stretch > 1.5 s.
-- **Drawing** — ink colour/weight (median 3–5.6 px), wobble, broken lit edges, texture marks, flat fills, lilac
+- **Drawing** — ink colour/weight (mean stroke 4.5–9 px), wobble, broken lit edges, texture marks, flat fills, lilac
   sclera, palette distance < 12.
 - **Captions** — CAPTIONS.md exactly (font, colour, y 0.787, 1–4 words, 3-f fade in, cut out, numbers rule).
 - **Phone readability** — reads at 360 px; nothing important under the grey UI boxes.

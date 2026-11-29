@@ -17,6 +17,8 @@ Of drawn motion: 66% on 1s, 31% on 2s, 3% on 3s. Exact holds are rare (longest 9
 - **Never fully still**: still 8%, drift 39%, fast move 53% of frames.
 - **Drift** on every held framing: LINEAR zoom 4.0 / 7.8 / 11.7 %/s (p25/50/75, 4-frame-baseline measure), 66% push-ins; pan ≤ 0.6 %H/s.
   `camera.drift(f, lt, DRIFT.med)`. A 2-s held CU at the median rate grows ~17%; long holds reach ×2 (`easing/ease_cam_long_push`).
+- **About half of all frames are inside an eased move** (share_move 0.53). Give each phrase its own move; reveals and
+  cranes run 20–40 f. Shots with only one move read as static next to the reference.
 - **Fast moves** 6.5 per 10 s, duration p10/50/90 = 3 / 14 / 40 f; kinds: push 27, pull 14, pan 12, tilt 5, roll 1.
   Shapes (fits in `easing/`):
   - between framings (pull reveal, crane, tilt): **ease-in-out k1.5–2.2** (`ease.move` k1.8), 12–22 f, ×1.7–×7 zoom.

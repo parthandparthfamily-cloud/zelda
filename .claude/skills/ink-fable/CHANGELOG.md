@@ -36,3 +36,16 @@
   elbow fold; robes get shade-colour folds, a V-neck collar and hem dashes; flat wrapped sash with a narrow tail.
 - Walls: speckle/scratch texture, bolder joints (shade 0.62) and dark forking cracks (shade 0.30), blocks ~300 u.
 - Rim light stronger (4.2 px line, 16 px halo).
+
+## 0.4.0 — cold-start reaches 29/29 metrics
+- Camera: drift is half dolly (DRIFT_DOLLY 0.5) — the ref's camera is perspective; with ≥3 depth planes per shot the
+  drawn-motion-on-1s share matches (2s share 0.47, ref 0.31, band ≤0.5).
+- Motion blur is now TRANSITION-ONLY (plus opt-in `blur: true` on a camera for fast trucks): the ref never blurs
+  ordinary pushes/pulls/reveals (65% of its blurred frames are in transitions, the rest are DOF/rack focus).
+- Pacing rule made explicit: ~half of all frames are inside an eased move (ref share_move 0.53); reveals/cranes
+  run 20–40 f (p90 40), each phrase gets its own move; flow speed then matches (0.35 vs 0.39 %H/f).
+- Ink masses: the ref keeps 3–4% of the frame as solid near-black (hair, moustaches, doorways, pit interiors, mouths,
+  cuff openings) → `env.doorway`, plank joints in ink, cracks near-black, minimum on-screen line 2.4 px.
+- Figures: head scale 0.8 (head ≈ 1/6.5 of height), taller body, sloped shoulders, 16 thin ink robe folds;
+  `headAt(pose, spec)`; `forearm()` for close-up hands; props `woodPlanks`, `dough`; floor scratches.
+- tools: linework.py → `mean_width_px` (ink area / skeleton length, continuous) sampled at 1080 w; ref = 6.26 px.

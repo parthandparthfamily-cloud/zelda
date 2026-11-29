@@ -259,7 +259,7 @@ export function drawPerson(ctx, spec, pose = {}, seed = 1) {
   const s = pose.s ?? 1, tr = pose.turn || 0;
   ctx.save(); ctx.translate(pose.x || 0, pose.y || 0); ctx.scale(s, s); ctx.rotate(pose.lean || 0);
   const walk = pose.walk; const bob = walk != null ? -Math.abs(Math.sin(walk * Math.PI * 2)) * 8 : 0; ctx.translate(0, bob);
-  const shY = -380, hemY = -28, neckY = -405, fxs = tr * 30;
+  const shY = -445, hemY = -28, neckY = -470, fxs = tr * 30, HS = spec.headScale ?? 0.8; // head ≈ 1/6.5 of height (ref k30, k01)
   // feet (slippers) under the hem
   for (const side of [-1, 1]) {
     const step = walk != null ? Math.sin(walk * Math.PI * 2 + (side > 0 ? 0 : Math.PI)) : 0;
@@ -268,21 +268,22 @@ export function drawPerson(ctx, spec, pose = {}, seed = 1) {
   }
   const arms = [['armL', -1], ['armR', 1]];
   // back arm first if turned
-  const drawArm = (key, side) => { const a = pose[key] || {}; armAt(ctx, spec, a, side * (b.sh / 2 - 14) + fxs, shY + 26, side, robe, robeD, hash(seed, key)); };
+  const drawArm = (key, side) => { const a = pose[key] || {}; armAt(ctx, spec, a, side * (b.sh / 2 - 16) + fxs, shY + 66, side, robe, robeD, hash(seed, key)); }; // sloped shoulders
   if (tr > 0.3) drawArm('armL', -1); if (tr < -0.3) drawArm('armR', 1);
   // robe / torso
   const sw = walk != null ? Math.sin(walk * Math.PI * 2) * 10 : 0;
   const bel = b.belly;
-  const torso = [[-36 + fxs, neckY + 2], [-b.sh / 2 + fxs, shY + 18], [-b.sh / 2 - 6 - bel * 40 + fxs * 0.5, -230], [-b.hem / 2 + sw, hemY, 'c'], [b.hem / 2 + sw, hemY, 'c'], [b.sh / 2 + 6 + bel * 40 + fxs * 0.5, -230], [b.sh / 2 + fxs, shY + 18], [36 + fxs, neckY + 2]];
+  const torso = [[-34 + fxs, neckY + 2], [-b.sh * 0.36 + fxs, neckY + 24], [-b.sh / 2 + fxs, shY + 62], [-b.sh / 2 - 6 - bel * 40 + fxs * 0.5, -230], [-b.hem / 2 + sw, hemY, 'c'], [b.hem / 2 + sw, hemY, 'c'], [b.sh / 2 + 6 + bel * 40 + fxs * 0.5, -230], [b.sh / 2 + fxs, shY + 62], [b.sh * 0.36 + fxs, neckY + 24], [34 + fxs, neckY + 2]];
   const tp = shape(ctx, torso, robe, { w: 3.2, seed: hash(seed, 'torso') });
   // fold lines (2–4 long thin lines), collar
   const rr = mulberry32(hash(seed, 'folds'));
   for (let k = 0; k < 7; k++) { const x0 = -b.hem * 0.42 + k * b.hem * 0.14 + (rr() - 0.5) * 20; const top = -300 + rr() * 140; line(ctx, [[x0 * 0.55 + fxs * 0.4, top], [x0 * 0.8 + sw * 0.5 + (rr() - 0.5) * 16, (top + hemY) / 2], [x0 + sw, hemY - 6 - rr() * 40]], { w: 1.6, seed: hash(seed, 'fold', k), taper: 0.4 }); }
-  for (let k = 0; k < 9; k++) dashed(ctx, [[-b.sh * 0.42 + fxs, shY + 30 + k * 16], [-b.sh * 0.2 + fxs, shY + 36 + k * 16]], { seed: hash(seed, 'st', k), w: 1.1, on: 0.3, off: 0.2 });
+  for (let k = 0; k < 16; k++) { const u = (k + 0.5) / 16, xb = -b.hem / 2 + u * b.hem + (rr() - 0.5) * 14, xt = (-b.sh / 2 + u * b.sh) * 0.9 + fxs * 0.5; const top = shY + 60 + rr() * 200, len = 0.45 + rr() * 0.5;
+    line(ctx, [[xt + (xb - xt) * 0.0, top], [xt + (xb - xt) * 0.5 + (rr() - 0.5) * 8, top + (hemY - top) * len * 0.5], [xt + (xb - xt) * len + sw * len, top + (hemY - top) * len]], { w: 1.0, seed: hash(seed, 'tf', k), taper: 0.45 }); }
   { const fc = shade(robe, 0.68); for (let k = 0; k < 6; k++) { const x0 = -b.hem * 0.38 + k * b.hem * 0.15 + (rr() - 0.5) * 30; line(ctx, [[x0 * 0.5 + fxs * 0.4, -330 + rr() * 80], [x0 * 0.85 + sw * 0.5, -150], [x0 + sw * 0.9, hemY - 20]], { w: 2.2, seed: hash(seed, 'sfold', k), color: fc, taper: 0.4 }); }
-    shape(ctx, [[fxs - 34, neckY + 2], [fxs, neckY + 70], [fxs + 34, neckY + 2]], shade(robe, 0.5), { w: 1.8, seed: hash(seed, 'neck') });
+    shape(ctx, [[fxs - 26, neckY + 4], [fxs, neckY + 40], [fxs + 26, neckY + 4]], shade(robe, 0.62), { w: 1.8, seed: hash(seed, 'neck') });
     for (let k = 0; k < 2; k++) dashed(ctx, [[-b.hem / 2 + sw + 8, hemY - 14 - k * 9], [sw, hemY - 10 - k * 9], [b.hem / 2 + sw - 8, hemY - 14 - k * 9]], { seed: hash(seed, 'hem', k), w: 1.1, on: 0.04, off: 0.03 }); }
-  line(ctx, [[fxs - 4, neckY + 70], [fxs + 2, -250]], { w: 1.6, seed: hash(seed, 'placket') });
+  line(ctx, [[fxs - 4, neckY + 40], [fxs + 2, -250]], { w: 1.6, seed: hash(seed, 'placket') });
   if (spec.body?.armor) { stubble(ctx, tp, [-b.sh, shY, b.sh * 2, 300], { n: 260, len: 6, seed: hash(seed, 'mail'), width: 1.4, alpha: 0.7 }); }
   if (spec.body?.sash) { // flat wrapped band with tucked ends + a narrow hanging tail, folds in the sash shade (ref k01)
     const sy = -250, sc = spec.body.sash, sf = shade(sc, 0.72), hw = b.sh / 2 + 4 + bel * 34;
@@ -293,7 +294,7 @@ export function drawPerson(ctx, spec, pose = {}, seed = 1) {
   }
   if (bel) dashed(ctx, [[-b.sh * 0.45, -230], [0, -150], [b.sh * 0.45, -230]], { seed: hash(seed, 'belly'), w: 1.6 });
   // head on neck
-  ctx.save(); ctx.translate(fxs * 0.6, neckY - 50); const hp = { turn: tr, ...(pose.head || {}) }; drawHead(ctx, spec, hp, hash(seed, 'head')); ctx.restore();
+  ctx.save(); ctx.translate(fxs * 0.6, neckY - 50 * HS); ctx.scale(HS, HS); const hp = { turn: tr, ...(pose.head || {}) }; drawHead(ctx, spec, hp, hash(seed, 'head')); ctx.restore();
   // front arms
   if (tr <= 0.3) drawArm('armL', -1); if (tr >= -0.3) drawArm('armR', 1);
   ctx.restore();
@@ -308,7 +309,7 @@ function armAt(ctx, spec, a, sx, sy, side, robe, robeD, seed) {
   // Sleeve = one continuous tapered-then-belled shape (shoulder → elbow → wide cuff), a dark inner opening at the cuff,
   // 2–3 fold lines in the cloth's darker shade + one ink fold at the elbow; hand emerges from the opening (ref k13, k17)
   const l1 = 140, l2 = 140;
-  const tgt = a.hand ? [sx + a.hand[0], sy + a.hand[1]] : [sx + side * 30, sy + 250];
+  const tgt = a.hand ? [sx + a.hand[0], sy + a.hand[1]] : [sx - side * 22, sy + 245]; // rest: hands toward the hips
   const [ex, ey] = ik2(sx, sy, tgt[0], tgt[1], l1, l2, a.bend ?? side);
   const d = Math.hypot(tgt[0] - ex, tgt[1] - ey) || 1, ux = (tgt[0] - ex) / d, uy = (tgt[1] - ey) / d;
   const hx = ex + ux * l2, hy = ey + uy * l2;
@@ -316,7 +317,7 @@ function armAt(ctx, spec, a, sx, sy, side, robe, robeD, seed) {
   const n1 = (x0, y0, x1, y1) => { const g = Math.atan2(y1 - y0, x1 - x0); return [-Math.sin(g), Math.cos(g)]; };
   const [ax, ay] = n1(sx, sy, ex, ey), [bx, by] = n1(ex, ey, hx, hy);
   const cx0 = hx - ux * 10, cy0 = hy - uy * 10; // cuff centre
-  const outline = [[sx + ax * 30, sy + ay * 30], [ex + (ax + bx) * 13, ey + (ay + by) * 13], [cx0 + bx * cuff, cy0 + by * cuff, 'c'], [cx0 - bx * cuff, cy0 - by * cuff, 'c'], [ex - (ax + bx) * 12, ey - (ay + by) * 12], [sx - ax * 30, sy - ay * 30]];
+  const outline = [[sx + ax * 24, sy + ay * 24], [ex + (ax + bx) * 13, ey + (ay + by) * 13], [cx0 + bx * cuff, cy0 + by * cuff, 'c'], [cx0 - bx * cuff, cy0 - by * cuff, 'c'], [ex - (ax + bx) * 12, ey - (ay + by) * 12], [sx - ax * 24, sy - ay * 24]];
   shape(ctx, outline, robe, { w: 2.8, seed: hash(seed, 'slv') });
   const fold = shade(robe, 0.7);
   for (let k = 0; k < 3; k++) { const t = 0.3 + k * 0.22; line(ctx, [[ex + (hx - ex) * t + bx * cuff * 0.5 * (k - 1), ey + (hy - ey) * t + by * cuff * 0.5 * (k - 1)], [ex + (hx - ex) * (t + 0.25) + bx * cuff * 0.6 * (k - 1), ey + (hy - ey) * (t + 0.25) + by * cuff * 0.6 * (k - 1)]], { w: 1.6, seed: hash(seed, 'sf', k), color: fold, taper: 0.4 }); }
@@ -346,4 +347,16 @@ export function drawHand(ctx, x, y, ang, grip = 'relaxed', skin = P.rose, side =
 }
 
 // World position of the head centre for a drawPerson pose (use it to frame shots: frame(headAt(pose).x, .y, zoom)).
-export function headAt(pose = {}) { const s = pose.s ?? 1, tr = pose.turn || 0; return { x: (pose.x || 0) + tr * 30 * 0.6 * s, y: (pose.y || 0) - 455 * s, r: 56 * s }; }
+export function headAt(pose = {}, spec = {}) { const s = pose.s ?? 1, tr = pose.turn || 0, hs = spec.headScale ?? 0.8; return { x: (pose.x || 0) + tr * 30 * 0.6 * s, y: (pose.y || 0) - (470 + 50 * hs) * s, r: 56 * hs * s }; }
+
+// Close-up forearm (SC11 hands-from-the-top, hands on a table/counter): a belled sleeve from (x0,y0) to the wrist at
+// (x1,y1) with shade-colour folds + dark cuff opening, then a hand. Units are world px; `w` = sleeve half-width.
+export function forearm(ctx, x0, y0, x1, y1, { robe = P.teal, skin = P.rose, grip = 'open', ring = false, side = 1, seed = 1, w = 70, handScale = 1.9 } = {}) {
+  const g = Math.atan2(y1 - y0, x1 - x0), nx = -Math.sin(g), ny = Math.cos(g), cuff = w * 1.25;
+  shape(ctx, [[x0 + nx * w, y0 + ny * w], [x1 + nx * cuff, y1 + ny * cuff, 'c'], [x1 - nx * cuff, y1 - ny * cuff, 'c'], [x0 - nx * w, y0 - ny * w]], robe, { w: 3, seed: hash(seed, 'fa') });
+  const fc = shade(robe, 0.68), L = Math.hypot(x1 - x0, y1 - y0);
+  for (let k = 0; k < 5; k++) { const t = 0.15 + k * 0.17, o = (k % 2 ? 0.35 : -0.3) * w; line(ctx, [[x0 + (x1 - x0) * t + nx * o, y0 + (y1 - y0) * t + ny * o], [x0 + (x1 - x0) * (t + 0.18) + nx * o * 1.2, y0 + (y1 - y0) * (t + 0.18) + ny * o * 1.2]], { w: 2, seed: hash(seed, 'faf', k), color: fc, taper: 0.4 }); }
+  for (let k = 0; k < 3; k++) dashed(ctx, [[x0 + (x1 - x0) * 0.1 - nx * w * 0.8, y0 + (y1 - y0) * (0.1 + k * 0.08)], [x0 + (x1 - x0) * 0.1 + nx * w * 0.8, y0 + (y1 - y0) * (0.12 + k * 0.08)]], { seed: hash(seed, 'fad', k), w: 1.2 });
+  shape(ctx, ellipsePts(x1, y1, cuff * 0.92, cuff * 0.22, 14, g + Math.PI / 2), '#1a1424', { w: 2, seed: hash(seed, 'fao') });
+  drawHand(ctx, x1 + Math.cos(g) * 8, y1 + Math.sin(g) * 8, g, grip, skin, side, hash(seed, 'fah'), ring, handScale);
+}

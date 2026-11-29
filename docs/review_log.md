@@ -57,3 +57,21 @@ Top 3 problems:
 2. (0–2.5 s) the bed composition reads oddly (head lying flat, no shoulders); a hook in the ref is a standing MCU
    with the setting behind — test staging, not a kit rule.
 3. (7.9–10.3 s) the baker's body is a plain dome below the face; arms out of frame → add hands on the counter.
+
+## Kit test 2 — cold-start rounds 12–23, kit v0.4.0
+| round | in band | change |
+|---|---|---|
+| 12–13 | 26/29 | forearms/wood/dough props; hook rebuilt as a standing moonlit MCU with rim light; blur made transition-only |
+| 14–15 | 27/29 | linework metric fixed (continuous mean width, ref 6.26 px; mine 6.7); second key-word move per shot; torches |
+| 16–18 | 28→29/29 | half-dolly drift + ≥3 depth planes (2s share 0.48); longer reveals (move share ↑, flow 0.35) |
+| 19–22 | 27→28/29 | smaller heads / taller bodies / sloped shoulders / dense robe folds; ink masses (doorways, near-black cracks) |
+| 23 | **29/29** | acting limited to one kneading push (2s share 0.47) |
+Determinism check: identical frames in both render orders (7 times incl. whip frames).
+Scores (round 23): Same creator **7**, Motion **8**, Sync 8, Pacing 8, Drawing **7**, Captions 9, Phone 9, Polish 8.
+Top 3 problems:
+1. (all) Illustration density still below the ref: faces read as a round "plate" with features on it; the ref's
+   heads have jowl/cheek/jaw structure lines, eye sockets and denser texture at every scale.
+2. (5.0–7.9 s) the street is built from flat planes + a crowd row; the ref's wides have more depth layers, towers,
+   torches and long shadows.
+3. (8.0–10.3 s) the baker's torso is a flat teal dome under the face — needs collar/shoulder fold structure.
+Not yet 8 on Same creator / Drawing → continue drawing passes.

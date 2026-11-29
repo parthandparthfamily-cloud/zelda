@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style></head><body><canvas id="view"></canvas>
+<script type="module">
+import { install } from '../../.claude/skills/ink-fable/lib/runtime.js';
+import { P, SKINS, CLOTH } from '../../.claude/skills/ink-fable/lib/palette.js';
+import { drawHead, drawPerson } from '../../.claude/skills/ink-fable/lib/people.js';
+import { sky, wall, moon, floor, crowd, flame, archWindow, lightShaft } from '../../.claude/skills/ink-fable/lib/env.js';
+import { scheduleCaptions, chunkWords } from '../../.claude/skills/ink-fable/lib/captions.js';
+const elder = { skin: SKINS.rose, headShape: 'egg', nose: 'bulb', hair: 'fringe', hairColor: P.ash, beard: 'long', beardColor: P.ash, moustache: 'droop', moustacheColor: '#c9d6dc', age: 0.9, brows: 1, hat: { type: 'cap', color: P.bone }, body: { build: 'lean', robe: CLOTH.navy, sash: P.bone } };
+const baker = { skin: SKINS.orange, headShape: 'wide', nose: 'bulb', noseColor: '#f08060', hair: 'bald', beard: 'none', moustache: 'curl', stubble: true, age: 0.4, brows: 2, hat: { type: 'cone', color: P.mustard, h: 1.6 }, body: { build: 'stout', robe: CLOTH.red, sash: P.mustard } };
+const words = [{word:'The',start:0.1,end:0.2},{word:'baker',start:0.25,end:0.6},{word:'counted',start:0.7,end:1.1},{word:'every',start:1.2,end:1.4},{word:'loaf',start:1.45,end:1.8},{word:'twice.',start:1.85,end:2.3}];
+const tl = { duration: 4, captions: scheduleCaptions(chunkWords(words)), shots: [
+ { t0: 0, t1: 1, bg: P.sky, draw(S, lt) { // head CU
+   S.layer(2, (c) => { wall(c, [-200, -200, 1500, 2400], { seed: 3, rows: 9 }); });
+   S.layer(1, (c) => { c.translate(540, 900); c.scale(5.2, 5.2); drawHead(c, elder, { expr: 'weary', look: [0.1, 0] }, 7); }, { rim: true });
+ }},
+ { t0: 1, t1: 2, bg: P.sky, draw(S, lt) { // two figures full
+   S.layer(3, (c) => { sky(c); moon(c, 300, 300, 70); });
+   S.layer(1.5, (c) => { wall(c, [-300, 1100, 1700, 500], { seed: 5, rows: 3, color: P.wall, lit: { poly: [[600, 1100], [1400, 1100], [1400, 1600], [1000, 1600]] } }); crowd(c, -100, 1100, 1300, { size: 70, seed: 2 }); });
+   S.layer(1, (c) => { floor(c, [-300, 1550, 1700, 800], { color: P.navyFloor, pebbles: 30 }); drawPerson(c, elder, { x: 330, y: 1700, s: 1.6, head: { expr: 'neutral' }, armR: { hand: [60, 200], grip: 'relaxed', ring: true } }, 3); drawPerson(c, baker, { x: 760, y: 1720, s: 1.65, turn: -0.3, head: { expr: 'smug' }, armL: { hand: [-120, 120], grip: 'point', ring: true } }, 4); }, { rim: true });
+ }},
+ { t0: 2, t1: 3, bg: P.sky, draw(S, lt) { // stout head ECU shock
+   S.layer(1, (c) => { c.fillStyle = P.mustard; c.fillRect(0, 0, 1080, 1920); c.translate(540, 1000); c.scale(7, 7); drawHead(c, baker, { expr: 'shock' }, 9); });
+ }},
+ { t0: 3, t1: 4, bg: P.sky, draw(S, lt) { // interior with window light
+   S.layer(1.4, (c) => { wall(c, [-200, -200, 1500, 2400], { seed: 8, rows: 12, cols: 5 }); const [wx, wy] = archWindow(c, 650, 300, 220, 360, { glow: 1 }); lightShaft(c, wx, wy, 260, 1500, { angle: 0.5 }); floor(c, [-200, 1400, 1500, 800], { color: '#e9a04a', straw: true }); });
+   S.layer(1, (c) => { drawPerson(c, elder, { x: 420, y: 1750, s: 1.9, turn: 0.35, head: { expr: 'content' }, armR: { hand: [140, 120], grip: 'open' }, armL: { hand: [-30, 230] } }, 5); });
+ }},
+]};
+install(tl, { base: '../../.claude/skills/ink-fable' });
+</script></body></html>

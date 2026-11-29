@@ -58,7 +58,10 @@ export function drawHead(ctx, spec, pose = {}, seed = 1) {
   }
   // skull / face outline
   const jowl = spec.headShape === 'wide' ? 1.12 : 1;
-  const sk = [[0 + fx * 0.15, -ry], [rx * 0.72, -ry * 0.86], [rx, -ry * 0.3], [rx * 0.98 * jowl, ry * 0.25], [rx * 0.8 * jowl, ry * 0.7], [rx * 0.35 + fx * 0.3, ry], [-rx * 0.35 + fx * 0.3, ry], [-rx * 0.8 * jowl, ry * 0.7], [-rx * 0.98 * jowl, ry * 0.25], [-rx, -ry * 0.3], [-rx * 0.72, -ry * 0.86]];
+  // skull with anatomy (ref fullres 0205/0860): crown, temple dip, cheekbone bulge, jaw corner, jowl, chin
+  const J = jowl, sk = [[fx * 0.15, -ry], [rx * 0.6, -ry * 0.92], [rx * 0.93, -ry * 0.55], [rx * 0.9, -ry * 0.28], [rx * 1.0, ry * 0.02], [rx * 0.97 * J, ry * 0.34],
+    [rx * 0.86 * J, ry * 0.62, 'c'], [rx * 0.62 * J, ry * 0.84], [rx * 0.3 + fx * 0.3, ry * 0.99], [fx * 0.3, ry * 1.02], [-rx * 0.3 + fx * 0.3, ry * 0.99], [-rx * 0.62 * J, ry * 0.84],
+    [-rx * 0.86 * J, ry * 0.62, 'c'], [-rx * 0.97 * J, ry * 0.34], [-rx * 1.0, ry * 0.02], [-rx * 0.9, -ry * 0.28], [-rx * 0.93, -ry * 0.55], [-rx * 0.6, -ry * 0.92]];
   const skull = shape(ctx, sk, skin, { w: 3.0, seed: S('skull'), gaps: 0.3 });
   // hair fringe (sides) for bald/fringe
   if (spec.hair === 'fringe') {
@@ -162,7 +165,11 @@ export function drawHead(ctx, spec, pose = {}, seed = 1) {
     line(ctx, [[nx + side * nw * 1.15, ny - nl * 0.15], [nx + side * nw * 1.75, ny + nw * 0.9], [nx + side * rx * 0.62, my + 4]], { w: 1.9, seed: S('ck' + side), taper: 0.45 });
     if (age > 0.25) line(ctx, [[fx + side * rx * 0.25, eyY + eh * 2.4], [fx + side * rx * 0.55, eyY + eh * 2.9], [fx + side * rx * 0.8, eyY + eh * 2.3]], { w: 1.4, seed: S('cb' + side), taper: 0.5 });
   }
-  if (!spec.beard || spec.beard === 'none') line(ctx, [[fx - rx * 0.18, ry * 0.84], [fx, ry * 0.88], [fx + rx * 0.18, ry * 0.84]], { w: 1.5, seed: S('chin'), taper: 0.5 });
+  if (!spec.beard || spec.beard === 'none') {
+    line(ctx, [[fx - rx * 0.18, ry * 0.84], [fx, ry * 0.88], [fx + rx * 0.18, ry * 0.84]], { w: 1.5, seed: S('chin'), taper: 0.5 });
+    for (const side of [-1, 1]) line(ctx, [[fx + side * rx * 0.86, ry * 0.42], [fx + side * rx * 0.74, ry * 0.7], [fx + side * rx * 0.5, ry * 0.86]], { w: 1.4, seed: S('jaw' + side), taper: 0.5 }); // jowl line
+  }
+  for (const side of [-1, 1]) line(ctx, [[fx + side * rx * 0.88, -ry * 0.5], [fx + side * rx * 0.82, -ry * 0.3]], { w: 1.3, seed: S('tdip' + side), taper: 0.5 }); // temple
   // hat / headwear
   if (spec.hat) drawHat(ctx, spec.hat, rx, ry, fx, S('hat'));
   ctx.restore();
@@ -281,7 +288,7 @@ export function drawPerson(ctx, spec, pose = {}, seed = 1) {
   for (let k = 0; k < 16; k++) { const u = (k + 0.5) / 16, xb = -b.hem / 2 + u * b.hem + (rr() - 0.5) * 14, xt = (-b.sh / 2 + u * b.sh) * 0.9 + fxs * 0.5; const top = shY + 60 + rr() * 200, len = 0.45 + rr() * 0.5;
     line(ctx, [[xt + (xb - xt) * 0.0, top], [xt + (xb - xt) * 0.5 + (rr() - 0.5) * 8, top + (hemY - top) * len * 0.5], [xt + (xb - xt) * len + sw * len, top + (hemY - top) * len]], { w: 1.0, seed: hash(seed, 'tf', k), taper: 0.45 }); }
   { const fc = shade(robe, 0.68); for (let k = 0; k < 6; k++) { const x0 = -b.hem * 0.38 + k * b.hem * 0.15 + (rr() - 0.5) * 30; line(ctx, [[x0 * 0.5 + fxs * 0.4, -330 + rr() * 80], [x0 * 0.85 + sw * 0.5, -150], [x0 + sw * 0.9, hemY - 20]], { w: 2.2, seed: hash(seed, 'sfold', k), color: fc, taper: 0.4 }); }
-    shape(ctx, [[fxs - 26, neckY + 4], [fxs, neckY + 40], [fxs + 26, neckY + 4]], shade(robe, 0.62), { w: 1.8, seed: hash(seed, 'neck') });
+    // (neckline drawn with the neck, below)
     for (let k = 0; k < 2; k++) dashed(ctx, [[-b.hem / 2 + sw + 8, hemY - 14 - k * 9], [sw, hemY - 10 - k * 9], [b.hem / 2 + sw - 8, hemY - 14 - k * 9]], { seed: hash(seed, 'hem', k), w: 1.1, on: 0.04, off: 0.03 }); }
   line(ctx, [[fxs - 4, neckY + 40], [fxs + 2, -250]], { w: 1.6, seed: hash(seed, 'placket') });
   if (spec.body?.armor) { stubble(ctx, tp, [-b.sh, shY, b.sh * 2, 300], { n: 260, len: 6, seed: hash(seed, 'mail'), width: 1.4, alpha: 0.7 }); }
@@ -294,7 +301,13 @@ export function drawPerson(ctx, spec, pose = {}, seed = 1) {
   }
   if (bel) dashed(ctx, [[-b.sh * 0.45, -230], [0, -150], [b.sh * 0.45, -230]], { seed: hash(seed, 'belly'), w: 1.6 });
   // head on neck
-  ctx.save(); ctx.translate(fxs * 0.6, neckY - 50 * HS); ctx.scale(HS, HS); const hp = { turn: tr, ...(pose.head || {}) }; drawHead(ctx, spec, hp, hash(seed, 'head')); ctx.restore();
+  { // neck: skin column with tendon lines (head no longer sits straight on the collar)
+    const nw = (spec.body?.build === 'stout' ? 21 : 16), sk = spec.skin?.[0] || P.rose; // ~half the head width
+    shape(ctx, [[fxs * 0.6 - nw, neckY - 62 * HS], [fxs * 0.6 + nw, neckY - 62 * HS], [fxs * 0.5 + nw + 6, neckY + 16, 'c'], [fxs * 0.5 - nw - 6, neckY + 16, 'c']], sk, { w: 2.4, seed: hash(seed, 'neck') });
+    for (const sd of [-1, 1]) line(ctx, [[fxs * 0.6 + sd * nw * 0.5, neckY - 40 * HS], [fxs * 0.55 + sd * nw * 0.25, neckY + 6]], { w: 1.3, seed: hash(seed, 'ten', sd), taper: 0.5 });
+    shape(ctx, [[fxs - 24, neckY + 4], [fxs, neckY + 36], [fxs + 24, neckY + 4]], sk, { w: 2.2, seed: hash(seed, 'neck2') }); // V opening shows skin (ref k01)
+  }
+  ctx.save(); ctx.translate(fxs * 0.6, neckY - 50 * HS - 14); ctx.scale(HS, HS); const hp = { turn: tr, ...(pose.head || {}) }; drawHead(ctx, spec, hp, hash(seed, 'head')); ctx.restore();
   // front arms
   if (tr <= 0.3) drawArm('armL', -1); if (tr >= -0.3) drawArm('armR', 1);
   ctx.restore();
@@ -347,7 +360,7 @@ export function drawHand(ctx, x, y, ang, grip = 'relaxed', skin = P.rose, side =
 }
 
 // World position of the head centre for a drawPerson pose (use it to frame shots: frame(headAt(pose).x, .y, zoom)).
-export function headAt(pose = {}, spec = {}) { const s = pose.s ?? 1, tr = pose.turn || 0, hs = spec.headScale ?? 0.8; return { x: (pose.x || 0) + tr * 30 * 0.6 * s, y: (pose.y || 0) - (470 + 50 * hs) * s, r: 56 * hs * s }; }
+export function headAt(pose = {}, spec = {}) { const s = pose.s ?? 1, tr = pose.turn || 0, hs = spec.headScale ?? 0.8; return { x: (pose.x || 0) + tr * 30 * 0.6 * s, y: (pose.y || 0) - (470 + 50 * hs + 14) * s, r: 56 * hs * s }; }
 
 // Close-up forearm (SC11 hands-from-the-top, hands on a table/counter): a belled sleeve from (x0,y0) to the wrist at
 // (x1,y1) with shade-colour folds + dark cuff opening, then a hand. Units are world px; `w` = sleeve half-width.

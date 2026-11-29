@@ -49,3 +49,7 @@
 - Figures: head scale 0.8 (head ≈ 1/6.5 of height), taller body, sloped shoulders, 16 thin ink robe folds;
   `headAt(pose, spec)`; `forearm()` for close-up hands; props `woodPlanks`, `dough`; floor scratches.
 - tools: linework.py → `mean_width_px` (ink area / skeleton length, continuous) sampled at 1080 w; ref = 6.26 px.
+
+## 0.4.1 — anatomy pass
+- Skull outline with crown, temple dip, cheekbone bulge, jaw corner and jowl (no more round "plate"); jowl and temple
+  lines; a narrow neck (~½ head width) with tendon lines; the robe neckline opening shows skin.

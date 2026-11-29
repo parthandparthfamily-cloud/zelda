@@ -75,3 +75,9 @@ Top 3 problems:
    torches and long shadows.
 3. (8.0–10.3 s) the baker's torso is a flat teal dome under the face — needs collar/shoulder fold structure.
 Not yet 8 on Same creator / Drawing → continue drawing passes.
+
+## Kit test 2 — cold-start round 24, kit v0.4.1
+29/29 metrics in band; deterministic. Anatomy pass (skull structure, neck, skin neckline).
+Scores: Same creator **7**, Motion 8, Sync 8, Pacing 8, Drawing **7**, Captions 9, Phone 9, Polish 8.
+Remaining gap to 8 on Same creator / Drawing: illustration density in wides (street = flat planes + crowd row) and
+mid-shot torsos (teal mass); the ref's richness at every scale is the hardest trait to reproduce procedurally.

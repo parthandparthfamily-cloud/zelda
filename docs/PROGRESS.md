@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Phase
-5 — Proving the kit (motion-match done; cold-start iterating). Kit `ink-fable` v0.4.0 at `.claude/skills/ink-fable/`. Inputs still missing → stop before section 6.
+5 — Proving the kit (motion-match done; cold-start iterating). Kit `ink-fable` v0.4.1 at `.claude/skills/ink-fable/`. Inputs still missing → stop before section 6.
 
 ## Done
 - `CLAUDE.md` written with the hard rules.
@@ -18,7 +18,7 @@
 - Section 4: kit written — SKILL, FINGERPRINT, STYLE_GUIDE, MOTION_GUIDE, CAPTIONS, SYNC_GRAMMAR, SHOT_CATALOG (23 shots), WIT_PATTERNS, CRITIQUE, metrics.json (bands), study_notes, ref_stills (19 MB, index.md), fonts (Jost OFL), lib (engine), tools (measurement + review + pipeline), template, CHANGELOG (v0.2.0).
 - Renders are deterministic (identical md5 across runs).
 - Section 5: motion-match PASS (9/10; A pull-reveal, B lift, C whip all match fits/frames/arcs) — `docs/review_log.md`, `docs/tests/`.
-- Section 5: cold-start round 23 — style_distance **29/29** in band, deterministic; scores Same creator 7, Motion 8, Drawing 7 (Same creator/Drawing not yet ≥ 8 → drawing passes continue).
+- Section 5: cold-start round 24 — style_distance **29/29** in band, deterministic; scores Same creator 7, Motion 8, Drawing 7 (Same creator/Drawing not yet ≥ 8 → drawing passes continue).
 
 ## Next
 1. Character drawing upgrade (biggest gap): denser interior marks, longer faces, hair/beard masses, robe fold density, fold lines in cloth shade; stronger rim light; textured props. Then re-run cold-start (`node .claude/skills/ink-fable/lib/render.mjs --page dev/coldstart/index.html --out <tmp>/cs.mp4`, then `tools/style_distance.py ... --words dev/coldstart/input/words.json --cuts <timeline cuts>`), style_diff, score; repeat to ≥ 8.

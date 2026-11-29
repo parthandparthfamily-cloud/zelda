@@ -20,6 +20,9 @@
 - Section 5: motion-match PASS (9/10; A pull-reveal, B lift, C whip all match fits/frames/arcs) — `docs/review_log.md`, `docs/tests/`.
 - Section 5: cold-start round 34 — style_distance **30/30** in band, deterministic; scores Same creator 8, Motion 8, Sync 8, Pacing 8, Drawing 8, Captions 9, Phone 9, Polish 8 → PASS.
 
+## Side deliverable
+- `shorts/monarchy-test/` — 25-s silent test Short (user request): 28/30 style metrics in band (flow 0.14 vs ≥0.2, detail 0.043 vs ≥0.06 are low), deterministic.
+
 ## Next
 1. (Optional) kit additions: quadruped/animal rig, smear-frame helper, double-take helper, richer skin tone variation.
 2. When the user supplies `input/script.*` + `input/voiceover.*`: section 6 (words.json), 7 (shot list), 8 (style lock) → GATE.

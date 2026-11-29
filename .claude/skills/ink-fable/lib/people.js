@@ -261,6 +261,7 @@ export function drawMoustache(ctx, x, y, rx, kind, color, seed) {
   }
 }
 export function drawHat(ctx, hat, rx, ry, fx, seed) {
+  if (typeof hat.draw === 'function') { hat.draw(ctx, rx, ry, fx, seed); return; } // project-specific headwear (keeps the kit topic-free)
   const c = hat.color || P.bone;
   if (hat.type === 'cap') { shape(ctx, [[-rx * 0.97, -ry * 0.5], [-rx * 0.86, -ry * 0.86], [-rx * 0.45, -ry * 1.04], [fx * 0.2, -ry * 1.08], [rx * 0.45, -ry * 1.04], [rx * 0.86, -ry * 0.86], [rx * 0.97, -ry * 0.5], [rx * 0.4, -ry * 0.6], [fx * 0.2, -ry * 0.63], [-rx * 0.4, -ry * 0.6]], c, { w: 2.4, seed }); for (let k = 0; k < 4; k++) dashed(ctx, [[-rx * 0.8 + k * rx * 0.5, -ry * 0.62], [-rx * 0.7 + k * rx * 0.48, -ry * 0.95]], { seed: hash(seed, k), w: 1.2 }); return; }
   if (hat.type === 'turban') { // tall wrapped dome; wraps = long arcs in a darker shade + dashed folds (ref k04)
@@ -302,7 +303,7 @@ export function drawPerson(ctx, spec, pose = {}, seed = 1) {
   const bel = b.belly;
   const torso = [[-34 + fxs, neckY + 2], [-b.sh * 0.36 + fxs, neckY + 24], [-b.sh / 2 + fxs, shY + 62], [-b.sh / 2 - 6 - bel * 40 + fxs * 0.5, -230], [-b.hem / 2 + sw, hemY, 'c'], [b.hem / 2 + sw, hemY, 'c'], [b.sh / 2 + 6 + bel * 40 + fxs * 0.5, -230], [b.sh / 2 + fxs, shY + 62], [b.sh * 0.36 + fxs, neckY + 24], [34 + fxs, neckY + 2]];
   const tp = shape(ctx, torso, robe, { w: 3.2, seed: hash(seed, 'torso') });
-  clothTexture(ctx, tp, [-b.hem / 2 - 20, neckY, b.hem + 40, hemY - neckY], robe, hash(seed, 'cloth'), tr, Math.PI / 2, 2.2);
+  clothTexture(ctx, tp, [-b.hem / 2 - 20, neckY, b.hem + 40, hemY - neckY], robe, hash(seed, 'cloth'), tr, Math.PI / 2, 1.4);
   // fold lines (2–4 long thin lines), collar
   const rr = mulberry32(hash(seed, 'folds'));
   for (let k = 0; k < 7; k++) { const x0 = -b.hem * 0.42 + k * b.hem * 0.14 + (rr() - 0.5) * 20; const top = -300 + rr() * 140; line(ctx, [[x0 * 0.55 + fxs * 0.4, top], [x0 * 0.8 + sw * 0.5 + (rr() - 0.5) * 16, (top + hemY) / 2], [x0 + sw, hemY - 6 - rr() * 40]], { w: 1.6, seed: hash(seed, 'fold', k), taper: 0.4 }); }

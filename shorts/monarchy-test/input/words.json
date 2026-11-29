@@ -1,0 +1,439 @@
+{
+ "note": "TEST word grid: made-up timing at the reference speaking rate (no voiceover).",
+ "words": [
+  {
+   "word": "Britain",
+   "start": 0.14,
+   "end": 0.48,
+   "line": 0,
+   "estimated": true
+  },
+  {
+   "word": "once",
+   "start": 0.54,
+   "end": 0.76,
+   "line": 0,
+   "estimated": true
+  },
+  {
+   "word": "cut",
+   "start": 0.82,
+   "end": 1.03,
+   "line": 0,
+   "estimated": true
+  },
+  {
+   "word": "off",
+   "start": 1.09,
+   "end": 1.31,
+   "line": 0,
+   "estimated": true
+  },
+  {
+   "word": "its",
+   "start": 1.37,
+   "end": 1.58,
+   "line": 0,
+   "estimated": true
+  },
+  {
+   "word": "own",
+   "start": 1.64,
+   "end": 1.86,
+   "line": 0,
+   "estimated": true
+  },
+  {
+   "word": "king's",
+   "start": 1.92,
+   "end": 2.13,
+   "line": 0,
+   "estimated": true
+  },
+  {
+   "word": "head.",
+   "start": 2.19,
+   "end": 2.4,
+   "line": 0,
+   "estimated": true
+  },
+  {
+   "word": "So",
+   "start": 3.01,
+   "end": 3.23,
+   "line": 1,
+   "estimated": true
+  },
+  {
+   "word": "why",
+   "start": 3.29,
+   "end": 3.5,
+   "line": 1,
+   "estimated": true
+  },
+  {
+   "word": "does",
+   "start": 3.56,
+   "end": 3.78,
+   "line": 1,
+   "estimated": true
+  },
+  {
+   "word": "it",
+   "start": 3.84,
+   "end": 4.05,
+   "line": 1,
+   "estimated": true
+  },
+  {
+   "word": "still",
+   "start": 4.11,
+   "end": 4.33,
+   "line": 1,
+   "estimated": true
+  },
+  {
+   "word": "have",
+   "start": 4.39,
+   "end": 4.6,
+   "line": 1,
+   "estimated": true
+  },
+  {
+   "word": "one?",
+   "start": 4.67,
+   "end": 4.88,
+   "line": 1,
+   "estimated": true
+  },
+  {
+   "word": "After",
+   "start": 5.49,
+   "end": 5.83,
+   "line": 2,
+   "estimated": true
+  },
+  {
+   "word": "11",
+   "start": 5.89,
+   "end": 6.36,
+   "line": 2,
+   "estimated": true
+  },
+  {
+   "word": "years",
+   "start": 6.42,
+   "end": 6.63,
+   "line": 2,
+   "estimated": true
+  },
+  {
+   "word": "without",
+   "start": 6.69,
+   "end": 7.03,
+   "line": 2,
+   "estimated": true
+  },
+  {
+   "word": "a",
+   "start": 7.09,
+   "end": 7.31,
+   "line": 2,
+   "estimated": true
+  },
+  {
+   "word": "crown,",
+   "start": 7.37,
+   "end": 7.58,
+   "line": 2,
+   "estimated": true
+  },
+  {
+   "word": "Parliament",
+   "start": 7.86,
+   "end": 8.33,
+   "line": 2,
+   "estimated": true
+  },
+  {
+   "word": "invited",
+   "start": 8.39,
+   "end": 8.85,
+   "line": 2,
+   "estimated": true
+  },
+  {
+   "word": "the",
+   "start": 8.91,
+   "end": 9.13,
+   "line": 2,
+   "estimated": true
+  },
+  {
+   "word": "king's",
+   "start": 9.19,
+   "end": 9.4,
+   "line": 2,
+   "estimated": true
+  },
+  {
+   "word": "son",
+   "start": 9.46,
+   "end": 9.68,
+   "line": 2,
+   "estimated": true
+  },
+  {
+   "word": "back.",
+   "start": 9.74,
+   "end": 9.95,
+   "line": 2,
+   "estimated": true
+  },
+  {
+   "word": "Within",
+   "start": 10.56,
+   "end": 10.9,
+   "line": 3,
+   "estimated": true
+  },
+  {
+   "word": "30",
+   "start": 10.96,
+   "end": 11.3,
+   "line": 3,
+   "estimated": true
+  },
+  {
+   "word": "years,",
+   "start": 11.36,
+   "end": 11.58,
+   "line": 3,
+   "estimated": true
+  },
+  {
+   "word": "Parliament",
+   "start": 11.86,
+   "end": 12.32,
+   "line": 3,
+   "estimated": true
+  },
+  {
+   "word": "took",
+   "start": 12.38,
+   "end": 12.6,
+   "line": 3,
+   "estimated": true
+  },
+  {
+   "word": "the",
+   "start": 12.66,
+   "end": 12.87,
+   "line": 3,
+   "estimated": true
+  },
+  {
+   "word": "real",
+   "start": 12.93,
+   "end": 13.15,
+   "line": 3,
+   "estimated": true
+  },
+  {
+   "word": "power.",
+   "start": 13.21,
+   "end": 13.55,
+   "line": 3,
+   "estimated": true
+  },
+  {
+   "word": "Today",
+   "start": 14.16,
+   "end": 14.5,
+   "line": 4,
+   "estimated": true
+  },
+  {
+   "word": "the",
+   "start": 14.56,
+   "end": 14.77,
+   "line": 4,
+   "estimated": true
+  },
+  {
+   "word": "monarch",
+   "start": 14.83,
+   "end": 15.17,
+   "line": 4,
+   "estimated": true
+  },
+  {
+   "word": "reigns,",
+   "start": 15.23,
+   "end": 15.45,
+   "line": 4,
+   "estimated": true
+  },
+  {
+   "word": "but",
+   "start": 15.73,
+   "end": 15.94,
+   "line": 4,
+   "estimated": true
+  },
+  {
+   "word": "does",
+   "start": 16.0,
+   "end": 16.22,
+   "line": 4,
+   "estimated": true
+  },
+  {
+   "word": "not",
+   "start": 16.28,
+   "end": 16.49,
+   "line": 4,
+   "estimated": true
+  },
+  {
+   "word": "rule.",
+   "start": 16.55,
+   "end": 16.89,
+   "line": 4,
+   "estimated": true
+  },
+  {
+   "word": "Voters",
+   "start": 17.5,
+   "end": 17.84,
+   "line": 5,
+   "estimated": true
+  },
+  {
+   "word": "choose",
+   "start": 17.9,
+   "end": 18.12,
+   "line": 5,
+   "estimated": true
+  },
+  {
+   "word": "the",
+   "start": 18.18,
+   "end": 18.39,
+   "line": 5,
+   "estimated": true
+  },
+  {
+   "word": "government.",
+   "start": 18.45,
+   "end": 18.92,
+   "line": 5,
+   "estimated": true
+  },
+  {
+   "word": "The",
+   "start": 19.53,
+   "end": 19.74,
+   "line": 5,
+   "estimated": true
+  },
+  {
+   "word": "crown",
+   "start": 19.8,
+   "end": 20.02,
+   "line": 5,
+   "estimated": true
+  },
+  {
+   "word": "signs",
+   "start": 20.07,
+   "end": 20.29,
+   "line": 5,
+   "estimated": true
+  },
+  {
+   "word": "its",
+   "start": 20.35,
+   "end": 20.56,
+   "line": 5,
+   "estimated": true
+  },
+  {
+   "word": "laws.",
+   "start": 20.62,
+   "end": 20.84,
+   "line": 5,
+   "estimated": true
+  },
+  {
+   "word": "And",
+   "start": 21.45,
+   "end": 21.66,
+   "line": 6,
+   "estimated": true
+  },
+  {
+   "word": "polls",
+   "start": 21.72,
+   "end": 21.94,
+   "line": 6,
+   "estimated": true
+  },
+  {
+   "word": "still",
+   "start": 22.0,
+   "end": 22.21,
+   "line": 6,
+   "estimated": true
+  },
+  {
+   "word": "show",
+   "start": 22.27,
+   "end": 22.49,
+   "line": 6,
+   "estimated": true
+  },
+  {
+   "word": "most",
+   "start": 22.55,
+   "end": 22.76,
+   "line": 6,
+   "estimated": true
+  },
+  {
+   "word": "Britons",
+   "start": 22.82,
+   "end": 23.16,
+   "line": 6,
+   "estimated": true
+  },
+  {
+   "word": "want",
+   "start": 23.22,
+   "end": 23.44,
+   "line": 6,
+   "estimated": true
+  },
+  {
+   "word": "to",
+   "start": 23.5,
+   "end": 23.71,
+   "line": 6,
+   "estimated": true
+  },
+  {
+   "word": "keep",
+   "start": 23.77,
+   "end": 23.99,
+   "line": 6,
+   "estimated": true
+  },
+  {
+   "word": "it.",
+   "start": 24.05,
+   "end": 24.26,
+   "line": 6,
+   "estimated": true
+  }
+ ]
+}

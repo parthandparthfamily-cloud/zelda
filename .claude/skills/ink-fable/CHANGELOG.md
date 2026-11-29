@@ -54,6 +54,9 @@
 - Skull outline with crown, temple dip, cheekbone bulge, jaw corner and jowl (no more round "plate"); jowl and temple
   lines; a narrow neck (~½ head width) with tendon lines; the robe neckline opening shows skin.
 
+## 0.5.1
+- `hat.draw(ctx, rx, ry, fx, seed)` callback for project-specific headwear drawn in head-local units.
+
 ## 0.5.0 — cold-start passes the review gate (30/30 metrics, all scores ≥ 8)
 - New metric `drawing_detail.edge_density_median` (ref 0.081, band 0.06–0.12) in metrics.json + style_distance: it
   exposed that renders were at 0.033 — under half the reference's drawing richness — while every other metric passed.

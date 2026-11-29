@@ -1,0 +1,19 @@
+{"onions":[
+ ["O01_crane_pullback_open",0,16,3,null],["O02_dog_leap_fg_wipe",33,16,1,null],["O03_whip_out_in",102,10,1,null],
+ ["O04_zoom_through",128,10,1,null],["O05_snapzoom_after_whip",176,12,1,null],["O06_blink",195,12,1,[0.1,0.15,0.9,0.55]],
+ ["O07_punch_in",289,9,1,null],["O08_gesture_enter",422,12,1,null],["O09_lipflap",476,16,1,[0.2,0.3,0.8,0.62]],
+ ["O10_hands_enter_top",617,8,1,null],["O11_lift_and_tilt",642,12,1,null],["O12_walk_cycle_tracked",684,16,1,null],
+ ["O13_handoff_reach",891,16,1,null],["O14_light_cycle_hold",972,13,2,null],["O15_tail_wag",1131,16,1,[0,0.45,1,1]],
+ ["O16_pullback_reveal",1227,16,1,null],["O17_fall_topdown",1382,12,1,null],["O18_dog_charge",1398,15,3,null],
+ ["O19_mouth_wipe",1440,10,1,null],["O20_double_take",1584,14,1,[0.05,0.1,0.95,0.6]],["O21_arm_point_smear",1637,11,1,null],
+ ["O22_dog_head_enter_lick",1888,12,1,null],["O23_bow_action_whip",1982,11,1,null],["O24_pulled_up",1997,12,1,null],
+ ["O25_walk_to_camera",2120,16,3,null]],
+"strips":[
+ ["S01_opening_crane",0,1],["S02_pit_wide",60,1],["S03_throne_push",140,1],["S04_cu_long_push",190,1],["S05_ots_defocus",240,1],
+ ["S06_lowangle_whisper",262,1],["S07_punchin_ecu",288,1],["S08_gesture",422,1],["S09_lipflap",476,1],["S10_rackfocus_tilt",543,1],
+ ["S11_topdown_hands",617,1],["S12_walk",684,1],["S13_ots_idle_bg",715,1],["S14_glint",780,1],["S15_eyebrow_act",836,1],
+ ["S16_handoff",891,1],["S17_light_cycle",972,2],["S18_tail_wag",1131,1],["S19_crowd_wide",1263,1],["S20_gallery_truck",1310,1],
+ ["S21_fall",1382,1],["S22_charge",1410,2],["S23_lick_laugh",1458,1],["S24_topdown_radial",1500,1],["S25_double_take",1586,1],
+ ["S26_talking_ecu",1720,1],["S27_crane_out",1773,2],["S28_ending_walk",2120,2],
+ ["T01_whip_h",102,1],["T02_zoom_through",126,1],["T03_hard",316,1],["T04_orbit",228,1],["T05_whip_v",607,1],["T06_fg_wipe",992,1],
+ ["T07_mouth_wipe",1440,1],["T08_action_whip",1983,1]]}

@@ -9,9 +9,10 @@ Usage:
       First/middle/last frame of every shot (one row of 3 tiles per shot, 6 shots per row).
   python3 sheets.py strip   VIDEO OUT.png --start F [--n 12] [--step 1] [--width 200]
       N consecutive frames in a row (step frames apart).
-  python3 sheets.py onion   VIDEO OUT.png --start F [--n 12] [--step 1] [--width 540] [--crop x0 y0 x1 y1]
-      N frames composited over each other, older frames fainter (difference-from-last blending,
-      so arcs + spacing show). crop is in fractions of the frame (0..1).
+  python3 sheets.py onion   VIDEO OUT.png --start F [--n 12] [--step 1] [--width 540] [--crop x0 y0 x1 y1] [--stabilize]
+      Trails of the moving lines across N frames (blue=old -> red=new) over the last frame's lines in black.
+      --stabilize removes camera motion first (use for character/object moves; omit for camera moves, where the
+      trails then show the camera's spacing). crop is in fractions of the frame (0..1).
 Duplicate test: mean |gray diff| on the 360-wide cache (caption band included) < --dup.
 """
 import sys, os, json, argparse
@@ -80,30 +81,52 @@ def strip(a):
     idx = [min(len(fr) - 1, a.start + k * a.step) for k in range(a.n)]
     grid([tile(fr, i, a.width, '', fps) for i in idx], a.n).save(a.out)
 
+def _register(src, dst):
+    """Similarity transform mapping src onto dst (ORB+RANSAC); identity if it fails."""
+    import cv2
+    g0 = cv2.cvtColor(np.uint8(src), cv2.COLOR_RGB2GRAY); g1 = cv2.cvtColor(np.uint8(dst), cv2.COLOR_RGB2GRAY)
+    orb = cv2.ORB_create(2000); k0, d0 = orb.detectAndCompute(g0, None); k1, d1 = orb.detectAndCompute(g1, None)
+    if d0 is None or d1 is None or len(k0) < 20 or len(k1) < 20: return None
+    m = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True).match(d0, d1)
+    if len(m) < 15: return None
+    p0 = np.float32([k0[x.queryIdx].pt for x in m]); p1 = np.float32([k1[x.trainIdx].pt for x in m])
+    M, inl = cv2.estimateAffinePartial2D(p0, p1, method=cv2.RANSAC, ransacReprojThreshold=3)
+    return M if M is not None and inl.mean() > 0.25 else None
+
 def onion(a):
+    """Trails of DRAWN motion: frames stabilised onto the last frame (camera removed) when --stabilize,
+    then only line pixels that are NOT in the last frame are painted, coloured by age (blue old -> red new),
+    over the last frame's lines in black on a light wash."""
+    import cv2
     fr = load_frames(a.video, 720); fps = video_info(a.video)['fps']
     idx = [min(len(fr) - 1, a.start + k * a.step) for k in range(a.n)]
     imgs = [np.asarray(fr[i]).astype(np.float32) for i in idx]
     H, W = imgs[0].shape[:2]
+    if a.stabilize:
+        out = []
+        for m in imgs[:-1]:
+            M = _register(m, imgs[-1])
+            out.append(cv2.warpAffine(m, M, (W, H), borderMode=cv2.BORDER_REPLICATE) if M is not None else m)
+        imgs = out + [imgs[-1]]
     if a.crop:
         x0, y0, x1, y1 = [int(v * s) for v, s in zip(a.crop, (W, H, W, H))]
         imgs = [m[y0:y1, x0:x1] for m in imgs]
-    last = imgs[-1]
-    # light base = last frame washed out; each earlier frame contributes its dark lines with rising opacity
-    base = 255 - (255 - last) * 0.25
     lum = lambda m: m.mean(2)
-    acc = base.copy()
-    for k, m in enumerate(imgs):
-        alpha = 0.15 + 0.85 * (k + 1) / len(imgs)
-        ink = np.clip((110 - lum(m)) / 110, 0, 1)[..., None] * alpha  # dark line mask
-        # tint ink by age: old=blue, new=red
-        c = np.array([255 * (k / (len(imgs) - 1)), 40, 255 * (1 - k / (len(imgs) - 1))], np.float32)
+    line = lambda m: np.clip((120 - lum(m)) / 60, 0, 1)
+    last = imgs[-1]; L = line(last)
+    acc = np.full(last.shape, 255, np.float32) - (255 - last) * 0.18
+    K = len(imgs)
+    for k, m in enumerate(imgs[:-1]):
+        ink = np.clip(line(m) - L, 0, 1)[..., None] * (0.35 + 0.65 * (k + 1) / K)
+        t = k / max(1, K - 2)
+        c = np.array([40 + 215 * t, 60, 255 - 215 * t], np.float32)
         acc = acc * (1 - ink) + c * ink
+    acc = acc * (1 - L[..., None]) + np.array([10, 10, 10], np.float32) * L[..., None]
     im = Image.fromarray(np.clip(acc, 0, 255).astype(np.uint8))
     if im.width != a.width: im = im.resize((a.width, int(im.height * a.width / im.width)), Image.LANCZOS)
-    d = ImageDraw.Draw(im); f = font(14)
-    d.rectangle((0, 0, im.width, 18), fill=(0, 0, 0))
-    d.text((4, 2), f'onion #{idx[0]}-{idx[-1]} step{a.step} ({idx[0]/fps:.2f}-{idx[-1]/fps:.2f}s) blue=old red=new', font=f, fill=(255, 255, 0))
+    d = ImageDraw.Draw(im); f = font(12)
+    d.rectangle((0, 0, im.width, 16), fill=(0, 0, 0))
+    d.text((3, 1), f'#{idx[0]}-{idx[-1]} s{a.step} {idx[0]/fps:.2f}-{idx[-1]/fps:.2f}s' + (' stab' if a.stabilize else ''), font=f, fill=(255, 255, 0))
     im.save(a.out)
 
 if __name__ == '__main__':
@@ -113,6 +136,6 @@ if __name__ == '__main__':
     ap.add_argument('--from', dest='from_', type=float); ap.add_argument('--to', type=float)
     ap.add_argument('--dup', type=float, default=0.6); ap.add_argument('--cuts')
     ap.add_argument('--start', type=int, default=0); ap.add_argument('--n', type=int, default=12)
-    ap.add_argument('--step', type=int, default=1); ap.add_argument('--crop', nargs=4, type=float)
+    ap.add_argument('--step', type=int, default=1); ap.add_argument('--crop', nargs=4, type=float); ap.add_argument('--stabilize', action='store_true')
     a = ap.parse_args()
     {'contact': contact, 'frames': frames, 'shots': shots, 'strip': strip, 'onion': onion}[a.mode](a)

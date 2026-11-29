@@ -540,3 +540,100 @@ Analysis cache: 360×640. Flow analysis: 180×320 (px/frame ÷ 3.2 = % of frame 
   push, no stop, no end card; last 3 frames caption-free.
 - Loop: last vs first frame grey correlation 0.13, mean colour distance 41 RGB → NOT a seamless loop; continuity
   only of subject (hero centred), night-blue palette and moon. The video ends mid-motion and starts mid-motion.
+
+## 28. Section 3 sheets: shots (first/mid/last ×34), onion skins O01–O25, strips S01–S28 + T01–T08
+- Shot sheet confirms 34 shots; every shot's first/mid/last frame differ in framing (the camera always travels
+  within a shot) — no shot is a locked-off still.
+- Onion skins (stabilised, camera removed):
+  · O18 dog charge (step 3): paws trace two straight vertical lanes toward the lens with spacing that GROWS each step
+    (constant approach speed → perspective acceleration); the head stays centred; ears lag.
+  · O20 double take: no in-between between half-lid and round-eye drawings — pure pose swap; pupils are single
+    black dots centred in lilac discs.
+  · O21 arm point: only 3 distinct arm positions in 11 frames (hold → smear → final) = snap pose-to-pose.
+  · O08 gesture enter: the hand's trail is a vertical column below the face with decreasing spacing (ease-out).
+  · O10 hands from the top: forearms translate diagonally inward, 4 frames, ease-out.
+  · O12 walk (tracked): body positions overlap; feet alternate; the figure barely moves on screen (camera follows).
+  · O25 walk to camera (step 3): hero centred, outline grows slowly, feet alternate on 2s; flanking dogs move in sync.
+  · Camera onions (O03, O04, O05, O07, O16) show concentric radial spacing = zoom; spacing widest mid-move (S-curve)
+    or at the start (landing ease-out).
+- Transition strips:
+  · T01 whip: outgoing push accelerates 4 f (#102–105) → 1 smear frame (#106, image stretched along motion) →
+    1–2 full streak-blur frames (#107–108, cut inside) → incoming arrives blurred (#109) → sharp by #111. ≈9 f total.
+  · T02 zoom-through: push accelerates 3 f with growing radial blur → cut → incoming already zoomed in, keeps
+    zooming and decelerates 4–5 f (#132–136). Speed continuous across the cut.
+  · T03 hard: ECU → bust, no blur, no motion match; used on the beat right after a held punch-line.
+  · T04 orbit: head turns to 3/4 → profile (3 f, 2s) while the frame slides sideways; blurred back-of-head frame
+    (#234) carries the cut to the OTS reverse.
+  · T05 whip_v: 1 frame of vertical streak (#612: colours smeared into vertical bars), new shot slides up from
+    below with blur (#613–615), sharp #616.
+  · T06 fg_wipe: a body crosses the lens out of focus (#996–997) covering ~80% of frame; new framing behind it.
+  · T07 mouth_wipe: lead dog's mouth grows to fill the lens (#1443–1447: face → teeth → black throat); cut inside
+    black; 1 whip-blur frame; reveal.
+  · T08 action_whip: the character's own head-bow fills the frame (turban tips toward lens, 4 f ease-in) → cut on
+    the blur to the result of the action.
+- Strip S25 double take (#1586–1597): half-lid → eyes close (2 f) → half → SNAP round eyes + mouth open (1 f) →
+  teeth appear over next 3 f on 2s. Strip S26 talking ECU: mouth shapes cycle on 2s, nothing else moves.
+- Strip S27 crane out (#1773–1795 s2): the hero's size drops ~6× over 22 frames, coral rim diagonal enters,
+  crowd appears top: continuous reveal ease-in-out.
+
+## 29. Full-resolution frames (24 crops, frames listed in docs/measure/fullres.txt)
+### Line
+- Ink = near-black green #05180d. Contour lines are hand-drawn, slightly WOBBLY, variable width: thick on the
+  shadow/underside of forms (~0.35–0.45% of frame width at 1440 px ≈ 5–6 px), thin on top/light side (~2 px);
+  ends TAPER to points. Contours are frequently BROKEN (gaps of 1–3% of a form) — especially on lit edges.
+- Interior marks: short separate strokes (not hatching grids): wrinkles as stacked wavy dashes (forehead 6–10 rows,
+  crow's feet fans), cheek/jowl creases as single arcs, stubble/5-o'clock as dense short dashes over a purple-grey
+  flat (#9a86b8-ish over skin), hair/beard as hundreds of thin wavy lines in the beard colour + dark strokes at the
+  bottom edge, fur as short strokes along the contour, cloth folds as 2–4 long thin lines, wood grain as long
+  parallel strokes, brick/stone as rectangles with cracks drawn as dark jagged lines with small branches.
+- Dashed/dotted lines for soft forms (cheek puffs, turban folds, eye bags: rows of short dashes).
+### Fill
+- Flat fills; NO gradients inside characters, no cel shading on faces (just the flat skin + line marks), except a
+  flat darker "shadow shape" on some forms (under-chin, inside of sleeves). Skin colours: hero rose #e06e7e/#eb7b7e,
+  ruler orange-red #ef6a45, villains pink-magenta #d86890, keeper pink #f08a90 with orange nose #ef8a5a.
+- Eyes: almond shape outlined, sclera tinted lilac/pink (#e0b5c2, NOT white), black pupil dot or half-hidden iris
+  under a heavy upper lid line; lower lid drawn as a separate thin arc + bags. Shock eyes = big lilac discs with a
+  black dot. Teeth: yellowish blocks with gaps.
+- Noses big and bulbous with a single nostril curl; ears large with a spiral inner line.
+- Hands: long fingers, visible knuckle creases (3 short lines per knuckle), fingernails drawn, big rings = gold
+  ovals with a tiny dark mark.
+- Gold/ornament = mustard yellow fill with dense dark doodle filigree.
+### Light / atmosphere (in backgrounds only)
+- Rim light: a thin warm (#f3c060→#ffb070) glow line OUTSIDE the ink contour of figures against dark-blue
+  backgrounds, ~0.3% W wide with a soft 1% W halo. Applied in night/pit scenes to every figure.
+- Light shafts: soft-edged semi-transparent pale bands (white 25–40% alpha) from windows, diagonal ~60°.
+- Moon: pale blue-white disc with grey crater patches + soft glow halo (glow ≈ 30% of disc radius).
+- Torches: small orange-yellow flame blobs with glow.
+- Background haze/gradient only at large scale (wall bottoms fading to lilac).
+- Cast shadows: flat hard-edged blue (#355992/#3a67b4) shapes on coral floors, often long diagonals.
+### Camera optics
+- Depth of field: foreground objects (heads, shoulders, animals) Gaussian-blurred ~1–2% H; background walls in
+  close-ups blurred ~0.5–1% H; subject sharp. Blur preserves flat colours (soft-edged flat shapes).
+- Slight film grain/compression noise; no vignette except the spotlight scene.
+### Composition
+- Subjects big and centred; low angles for power (ruler from below, belly foreground), high angles / top-down for
+  vulnerability (hero in the pit, radial top-down), OTS for confrontation, ECU of eyes for reactions.
+- Background flat colour planes (sky cobalt, wall blue) leave clean negative space around heads.
+
+## 30. CREATOR FINGERPRINT (ranked by how fast a viewer spots it)
+1. Mustard-yellow geometric-sans captions with a thick black outline, 1–4 words, fixed at 0.79 H, fading in over
+   3 frames (captions.json; ref ov_000).
+2. Saturated night palette: cobalt/royal-blue sky & walls against coral-pink stone and rose/orange skin
+   (palette.json top colours #3a67b4, #064ca8, #eb7b7e).
+3. Ink caricature drawing: near-black wobbly tapered contours, broken lines, wrinkle-dash and stubble-dot texture,
+   lilac sclera, bulbous noses, huge moustaches/beards (full-res crops §29).
+4. A camera that never stops: 92% of frames have camera motion; slow linear pushes of 2–8%/s on every held shot
+   (camera.json).
+5. Whip-pan / streak-blur transitions hiding the cut (15 of 33 cuts; 76% of cuts hidden in motion) (transitions.json).
+6. Big ease-in-out camera moves between framings (push ×2–×6, pull-backs revealing the setting) roughly every 1.5 s
+   (59 fast moves / 90 s).
+7. Warm rim light glow around figures in dark-blue scenes + moon with halo (§29).
+8. Depth-of-field: blurred foreground heads/shoulders/animals framing a sharp subject; rack focus on key nouns.
+9. Characters acting on 2s with minimal, pose-to-pose acting (lids, brows, mouth flaps on quoted speech, one gesture);
+   expression changes SNAP in one frame (drawing_rate.json; strip S25).
+10. Lighting cycles to show time passing on a held composition (day→dusk→night→dawn in ~1.5 s) (§12–14).
+11. Visual punch-ins on the key word of a sentence; ECU reaction "double take" (round lilac eyes, dot pupils).
+12. Foreground-object wipes (bodies or a mouth rushing into the lens) carrying the cut (T06, T07).
+13. Callback/bookend composition (opening framing returns at the act turn; ending walks toward camera mid-step,
+   no end card).
+14. Flat hard-edged blue cast shadows over coral floors and long diagonal light/shadow shapes.

@@ -1,0 +1,45 @@
+# Review log
+
+## Kit test 1 — motion-match (section 5), kit v0.1.0 → v0.1.1
+Render: `docs/tests/motionmatch.mp4` (dev/motionmatch/, placeholder blobs; never used in a video).
+Measured with the kit's own tools (`camera_residual.py` + `easing_study.py`), same windows as the reference fits.
+
+| move | reference (metrics.json easing) | mine (round 1) | mine (round 2) |
+|---|---|---|---|
+| A pull reveal (camera) | ease-in-out k1.8, 16 f, −91.4% zoom | ease-in-out k1.8, 17 f, −91.7% | = |
+| B lift (object on arc) | ease-out k2.1, 11 f, 42.4% H, arc 8.0% | ease-out k2.2, 42.3% H, arc −3.8% (too flat, wrong side) | ease-out k2.1, 42.8% H, arc 7.6% |
+| C whip_h (transition) | out: accelerate 4 f → smear → streak, cut in blur; in: blurred 1 f, sharp by f3 (strip T01) | in-side 10 f too slow, first incoming frame SHARP (blur velocity sampled across the cut) | blur 3 f out, cut, blurred in, sharp by f3 — matches T01 |
+
+Fixes → kit: runtime motion-blur velocity never sampled across a cut (forward difference on a shot's first frame);
+`ease.whipIn` k3.2 (visual arrival) with the k1.9–2.3 camera-fit noted; whip_h in 7 f / 32% H with a ×1.15 push on
+the way out. Drawing rate: placeholder moves are on 1s, as the reference's camera and fast lifts are.
+Comparison sheets: `docs/tests/motionmatch_AB_onions.png`, `docs/tests/motionmatch_C_whip_strip.png`.
+Score (match of arcs, spacing, frame timing, drawing rate): **9/10** (B's arc is a sine bulge; the ref's is slightly asymmetric).
+
+## Kit test 2 — cold-start (section 5), kit v0.2.0
+Script (mine, neutral): "A baker wakes before the sun. He kneads the dough in silence. By noon, the whole street
+smells of bread. Nobody ever thanks him." Made-up word grid at 2.52 w/s (`dev/coldstart/input/words.json`), 10.3 s,
+no audio. Built from the kit only (lib + docs + ref_stills). Shots: SC04 pull-reveal with a blink-wake → whip_h →
+SC11 top-down kneading + SC02 punch-in on "dough" → zoom_through → SC10 light cycle + SC04 reveal + punch on "bread"
+→ whip_h → SC06/SC03 OTS landing push on "thanks", lids lowering on 2s.
+Outputs: `docs/tests/coldstart.mp4`, `coldstart_contact_000.png`, `coldstart_style_diff.png`, `coldstart_phone.png`,
+`coldstart_style_distance.md`.
+
+| round | style_distance in band | biggest problems → fixes |
+|---|---|---|
+| 1 | 20/29 | camera parks after landings; drift measured 2.2 %/s; blur 18%; lines 5.7 px; empty bottom fifth; captions 2.8% H → after-move drift = median; caption size calibrated |
+| 2 | 21/29 | drift still low: background layers drifted at rate/depth → `lens` (flat 2-D zoom) for drift |
+| 3–4 | 23→24/29 | the measurement under-read sub-pixel drifts → `scale4` baseline; ref drift re-measured 7.8 %/s median |
+| 5 | 26/29 | 2s share 0.73 (constant acting) → acting limited to the words; gentle 25% dolly parallax in drifts |
+| 6–8 | 27→28/29 | radial blur on ordinary pushes (ref never does) → radial blur only in zoom_through; walls: joints in wall shade, big blocks |
+
+Remaining OUT: drawn-motion-on-2s share 0.64 (band 0.18–0.5; varies 0.53–0.73 with content).
+Scores (round 8): Same creator **5**, Motion **7**, Sync 8, Pacing 8, Drawing **5**, Captions 9, Phone 9, Polish 7.
+Top 3 problems:
+1. (all shots) Characters are simpler and rounder than the ref: too few interior marks (wrinkles, hair strokes,
+   cloth folds), features too small, no hair masses; reads "cartoon" not "ink illustration". → next: denser marks,
+   longer faces, hair/beard masses, robe fold density, darker-shade fold lines.
+2. (0–2.5 s, 7.9–10.3 s) No night drama: missing moonlit blue + warm rim-lit figure pairing in the hook; the rim light
+   is too faint on the baker. → stronger rim, a moonlit opening.
+3. (2.5–4.9 s) Top-down hands: sleeves are plain tubes; the dough is a flat ellipse — props need texture marks.
+Not yet passing: both scores must reach ≥ 8 before the kit is declared proven.

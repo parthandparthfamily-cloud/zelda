@@ -6,10 +6,10 @@ import { W, H } from './stage.js';
 import { FPS } from './timing.js';
 
 export const CAP = {
-  fill: '#dcb80a', stroke: '#0b0f0c', centerY: 0.787, fontPx: 0.0405 * H, strokePx: 0.0105 * W,
+  fill: '#dcb80a', stroke: '#0b0f0c', centerY: 0.787, fontPx: 0.0473 * H, strokePx: 0.0122 * W, // size calibrated with tools/captions.py: text height 3.3% H
   shadow: { blur: 0.004 * H, dy: 0.0016 * H, color: 'rgba(0,0,0,0.55)' }, maxWidth: 0.86 * W,
   fadeFrames: 3, leadFrames: 3, gapFrames: 1, pauseHold: 0.28, pauseGap: 0.3,
-  maxWords: 4, targetChars: 11, maxChars: 18,
+  maxWords: 4, targetChars: 10, maxChars: 18,
 };
 const SMALL = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 export function captionText(w) { // numbers 0–10 spelled out, >=11 as digits (ref: "ten days", "30 years", "Day 11")

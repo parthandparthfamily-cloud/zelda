@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Phase
-2–3 — Reference study (user OK'd starting it while `input/` is still missing). Kit name: `ink-fable` at `.claude/skills/ink-fable/`.
+5 — Proving the kit (motion-match done; cold-start iterating). Kit `ink-fable` v0.2.0 at `.claude/skills/ink-fable/`. Inputs still missing → stop before section 6.
 
 ## Done
 - `CLAUDE.md` written with the hard rules.
@@ -13,18 +13,22 @@
 - `input/script.*` — new Short's timestamped script
 - `input/voiceover.*` — new Short's voiceover
 
-## Study status
-- DONE: overview, every-frame (all 90 sheets), cut boundaries, shot sheet, 25 onion skins, 36 strips, 24 full-res crops. Notes §0–§30 in docs/study_notes.md (fingerprint = §30).
-- DONE: measurements in docs/measure/*.json (cuts, transitions, camera, drawing_rate, palette, captions, motion_sync, easing, layout, hook_loop_blur, linework).
-- DONE: kit tools (vidcache, frame_stats, cuts, cut_boundaries, sheets, camera_residual, camera, drawing_rate, ease_fit, easing_study, palette, captions, motion_sync, layout, hook_loop_blur, linework, style_distance [validated 29/29 on a ref slice], style_diff, phone_test, sync_sheet, script_to_words, concat.sh, mux.sh).
-- DONE: metrics.json with tolerance bands.
-- IN PROGRESS: lib engine (rng, ease, timing, ink, palette, people, env, light, stage, camera, shots, captions, runtime, render.mjs) — renders deterministic (md5 identical across runs). Look-dev page dev/lookdev/.
+## Done
+- Sections 2–3: full reference study (every frame viewed), notes §0–§30 (`docs/study_notes.md`, fingerprint §30), measurements `docs/measure/*.json`.
+- Section 4: kit written — SKILL, FINGERPRINT, STYLE_GUIDE, MOTION_GUIDE, CAPTIONS, SYNC_GRAMMAR, SHOT_CATALOG (23 shots), WIT_PATTERNS, CRITIQUE, metrics.json (bands), study_notes, ref_stills (19 MB, index.md), fonts (Jost OFL), lib (engine), tools (measurement + review + pipeline), template, CHANGELOG (v0.2.0).
+- Renders are deterministic (identical md5 across runs).
+- Section 5: motion-match PASS (9/10; A pull-reveal, B lift, C whip all match fits/frames/arcs) — `docs/review_log.md`, `docs/tests/`.
+- Section 5: cold-start round 8 — style_distance 28/29 in band; scores Same creator 5, Motion 7 (NOT yet ≥ 8).
 
 ## Next
-- Kit docs (SKILL, FINGERPRINT, STYLE_GUIDE, MOTION_GUIDE, CAPTIONS, SYNC_GRAMMAR, SHOT_CATALOG, WIT_PATTERNS, CRITIQUE, CHANGELOG), ref_stills/ (<40 MB), template/, props + animal rig.
-- Section 5: motion-match test (3 moves), cold-start test (8–10 s), style_distance; iterate to scores ≥8.
-- STOP before section 6: inputs (script + voiceover) still missing.
+1. Character drawing upgrade (biggest gap): denser interior marks, longer faces, hair/beard masses, robe fold density, fold lines in cloth shade; stronger rim light; textured props. Then re-run cold-start (`node .claude/skills/ink-fable/lib/render.mjs --page dev/coldstart/index.html --out <tmp>/cs.mp4`, then `tools/style_distance.py ... --words dev/coldstart/input/words.json --cuts <timeline cuts>`), style_diff, score; repeat to ≥ 8.
+2. Optional kit additions: quadruped/animal rig, smear-frame helper, double-take helper, gallery-truck example.
+3. When the user supplies `input/script.*` + `input/voiceover.*`: section 6 (words.json), 7 (shot list), 8 (style lock) → GATE.
 
 ## Open issues
-- input/ still missing (user informed; study proceeding with their OK).
-- Look-dev: body/arm drawing still simpler than the ref; heads acceptable; line width now matches (3.8 vs 4.1 px).
+- input/ still missing (user informed).
+- drawn-motion-on-2s share sits at 0.53–0.73 vs band 0.18–0.5 on the 10-s test (content dependent).
+- style_distance cut detection on renders: pass the timeline's own cut list (`--cuts`); auto-detection flags light cycles.
+
+## How to resume
+- Frame cache for measurement: set INKFABLE_CACHE to a scratch dir. Reference sheets can be regenerated with tools/sheets.py; ref_stills/ is the durable copy.

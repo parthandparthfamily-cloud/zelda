@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style></head><body><canvas id="view"></canvas>
+<script type="module">
+// MOTION-MATCH TEST (kit check only, never used in a video). Placeholder original shapes; motion copied from the kit numbers.
+const K = '../../.claude/skills/ink-fable';
+const { install } = await import(K + '/lib/runtime.js');
+const { keyed, frame, drift } = await import(K + '/lib/camera.js');
+const { ease } = await import(K + '/lib/ease.js');
+const { P } = await import(K + '/lib/palette.js');
+const { shape, ellipsePts } = await import(K + '/lib/ink.js');
+const { wall, floor, crowd, sky, moon } = await import(K + '/lib/env.js');
+const { FPS } = await import(K + '/lib/timing.js');
+const blob = (c, x, y, r, col, seed) => shape(c, ellipsePts(x, y, r, r * 1.2, 16), col, { w: 3, seed });
+const shots = [
+ // A — PULL_REVEAL: 16 f ease-in-out k1.8, zoom x0.086 (cam_pullback_reveal), move starts at 1.0 s
+ { t0: 0, t1: 2.5, bg: P.sky, camera: keyed([{ t: 0, f: frame(540, 960, 6.0), drift: 0.03 }, { t: 1.0 + 16 / FPS, f: frame(540, 1100, 6.0 * 0.086), e: 'move', frames: 16, drift: -0.02 }]),
+   draw(S) { S.layer(1, (c) => { sky(c, { rect: [-6000, -6000, 14000, 14000] }); moon(c, 300, 500, 60); wall(c, [-2600, 1150, 6300, 600], { seed: 2 }); crowd(c, -2400, 1150, 5900, { size: 60, seed: 4 }); floor(c, [-2600, 1700, 6300, 3000], { pebbles: 160 });
+     for (let i = 0; i < 3; i++) blob(c, 470 + i * 70, 960, 28, [P.teal, P.coral, P.slate][i], 7 + i); }); } },
+ // B — LIFT: ease-out k2.1 over 11 f, 42%H upward with an 8% arc (hero_pulled_up), starts at 3.2 s
+ { t0: 2.5, t1: 5.0, bg: P.wall, camera: (lt) => ({ ...drift(frame(540, 960, 1), lt, 0.03), focus: 1, aperture: 0 }),
+   draw(S, lt) { const u = ease.lift((lt - 0.7) * FPS / 10); const y = 1500 - u * 0.424 * 1920, x = 640 + Math.sin(u * Math.PI) * 66 - u * 120;
+     S.layer(1, (c) => { wall(c, [-200, -200, 1500, 2400], { seed: 9 }); blob(c, x, y, 90, P.mustard, 11); }); } },
+ // C — WHIP_H: outgoing ease-in into streak, cut, incoming ease-out k1.9 over 10 f (whip_out/in)
+ { t0: 5.0, t1: 6.5, bg: P.sky, out: { type: 'whip_h', dir: 1 }, camera: (lt) => ({ ...drift(frame(540, 960, 1), lt, 0.04), focus: 1, aperture: 0 }),
+   draw(S) { S.layer(1, (c) => { wall(c, [-3000, -400, 7000, 2800], { seed: 12, color: P.wall }); blob(c, 540, 960, 140, P.coral, 13); }); } },
+ { t0: 6.5, t1: 8.0, bg: P.coral, camera: (lt) => ({ ...drift(frame(540, 960, 1), lt, 0.04), focus: 1, aperture: 0 }),
+   draw(S) { S.layer(1, (c) => { wall(c, [-3000, -400, 7000, 2800], { seed: 14, color: P.coral }); blob(c, 540, 960, 160, P.teal, 15); }); } },
+];
+install({ duration: 8, shots, captions: [] }, { base: K });
+</script></body></html>

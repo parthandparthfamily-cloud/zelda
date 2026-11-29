@@ -33,8 +33,12 @@ export function paint(ctx, tl, t) {
   sh.draw(S, tq - sh.t0, dur, { t: tq, shot: sh, index: i, tl });
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   // velocity over half a frame (shutter 180 deg)
-  const a = camAt(tq - 0.5 / FPS);
-  const v = { vx: -(c.x - a.x) * c.zoom * 2, vy: -(c.y - a.y) * c.zoom * 2, vz: Math.log(c.zoom / a.zoom) * 2, vr: (c.roll - a.roll) * 2 };
+  // velocity over half a frame (180° shutter), never sampled across a cut: backward difference inside the shot,
+  // forward difference on the first frame of a shot (so a whip's first incoming frame is blurred too)
+  const h = 0.5 / FPS, back = tq - h >= sh.t0 - 1e-6;
+  const a = back ? camAt(tq - h) : c, b = back ? c : camAt(tq + h);
+  const za = a.zoom * (a.lens || 1), zb = b.zoom * (b.lens || 1);
+  const v = { vx: -(b.x - a.x) * zb * 2, vy: -(b.y - a.y) * zb * 2, vz: Math.log(zb / za) * 2, vr: (b.roll - a.roll) * 2, zoomBlur: !!(a.zoomBlur || b.zoomBlur) };
   motionBlur(comp, ctx, v);
   if (tl.overlay) tl.overlay(ctx, tq);
   if (tl.captions && !tl.noCaptions) drawCaptions(ctx, tl.captions, tq);

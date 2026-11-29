@@ -1,20 +1,22 @@
 // camera.js — camera recipes as pure functions of local shot time (lt, dur) -> camera object.
 // Numbers from metrics.json "camera"/"easing": the camera never stops (92% of frames move); held shots drift
-// LINEARLY at 2.6–8.2 %/s zoom (median 4.8 %/s, 66% push-ins); moves between framings are ease-in-out ×2–×6 over
+// LINEARLY at 4.0–11.7 %/s zoom (median 7.8 %/s, 66% push-ins); moves between framings are ease-in-out ×2–×6 over
 // 8–22 frames; landings ease-out k2.6; no shake, no overshoot.
 import { ease, tween, lerp, clamp01 } from './ease.js';
 import { FPS } from './timing.js';
 import { W, H } from './stage.js';
 
-export const DRIFT = { slow: 0.026, med: 0.048, fast: 0.082 }; // zoom fraction per second
+export const DRIFT = { slow: 0.04, med: 0.078, fast: 0.117 }; // lens zoom per second = ref p25/50/75 (4-frame-baseline measure)
 
 // a framing = {x,y,zoom,roll?} (world point at screen centre, zoom); helpers mix framings
 export const frame = (x, y, zoom = 1, roll = 0) => ({ x, y, zoom, roll });
-const mix = (a, b, u) => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), zoom: Math.exp(lerp(Math.log(a.zoom), Math.log(b.zoom), u)), roll: lerp(a.roll || 0, b.roll || 0, u) });
+const mix = (a, b, u) => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), zoom: Math.exp(lerp(Math.log(a.zoom), Math.log(b.zoom), u)), lens: Math.exp(lerp(Math.log(a.lens || 1), Math.log(b.lens || 1), u)), roll: lerp(a.roll || 0, b.roll || 0, u) });
 
 // constant linear push/pull drift from a framing (rate +push / -pull, per second); optional linear pan (px/s world)
+// 75% flat lens zoom + 25% dolly (gentle multiplane parallax, so background/foreground separate on 1s)
+export const DRIFT_DOLLY = 0.25;
 export function drift(f, lt, rate = DRIFT.med, pan = [0, 0]) {
-  return { ...f, zoom: f.zoom * Math.exp(rate * lt), x: f.x + pan[0] * lt, y: f.y + pan[1] * lt };
+  return { ...f, lens: (f.lens || 1) * Math.exp(rate * lt * (1 - DRIFT_DOLLY)), zoom: f.zoom * Math.exp(rate * lt * DRIFT_DOLLY), x: f.x + pan[0] * lt, y: f.y + pan[1] * lt };
 }
 // keyed camera: keys [{t, f (framing), e (ease name for the move INTO this key), drift}] — between keys the camera
 // moves with the key's ease; after a key it drifts linearly at key.drift until the next key's move begins.
@@ -28,7 +30,7 @@ export function keyed(keys) {
       const prevAtStart = (() => { let c = drift(keys[0].f, start - (keys[0].t || 0), keys[0].drift ?? DRIFT.med); for (let j = 1; j < i; j++) c = drift(keys[j].f, start - keys[j].t, keys[j].drift ?? DRIFT.med); return c; })();
       const target = drift(k.f, Math.max(0, lt - k.t), k.drift ?? DRIFT.med);
       const u = (lt - start) / fr; const e = ease[k.e || 'move'];
-      cur = u >= 1 ? target : mix(prevAtStart, drift(k.f, 0, 0), e(u));
+      cur = u >= 1 ? target : mix(prevAtStart, drift(k.f, 0, 0), e(u)); // drift(k.f,0) = settled framing
     }
     return { ...cur, focus: 1, aperture: 0 };
   };

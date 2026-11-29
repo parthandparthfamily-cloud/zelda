@@ -8,7 +8,7 @@ export const INK = '#05180d';
 export const LIGHT_DIR = [-0.45, -0.89];
 // Line weight calibration (tools/linework.py on the ref: stroke width p25/50/75 = 2.9/4.1/7.0 px at 1080 wide, in CUs AND
 // wide shots alike) => screen width nearly constant: w * LINE_K * scale^LINE_EXP, clamped.
-export const LINE_K = 2.7, LINE_EXP = 0.12; // light from upper-left (normal pointing toward light = lit = thin)
+export const LINE_K = 1.7, LINE_EXP = 0.12; // light from upper-left (normal pointing toward light = lit = thin)
 
 // ---------- geometry ----------
 // Catmull-Rom through points -> dense polyline. pts: [[x,y],...]; closed: loop. Points marked [x,y,'c'] are corners.
@@ -136,8 +136,9 @@ export function stubble(ctx, clipPoly, [x, y, w, h], { n = 160, seed = 2, color 
   const r = mulberry32(hash('st', seed));
   ctx.save(); ctx.clip(pathFrom(clipPoly)); ctx.strokeStyle = color; ctx.globalAlpha *= alpha; ctx.lineCap = 'round';
   const s = ctxScale(ctx); ctx.lineWidth = Math.max(1.0, width * LINE_K * Math.pow(s, LINE_EXP)) / s;
+  const L = Math.min(len, 6 / s); // stubble marks stay small on screen (~3–6 px) at any zoom (ref fullres/0860)
   ctx.beginPath();
-  for (let i = 0; i < n; i++) { const px = x + r() * w, py = y + r() * h, a = 1.2 + r() * 0.8; ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(a) * len * (0.5 + r()), py + Math.sin(a) * len * (0.5 + r())); }
+  for (let i = 0; i < n; i++) { const px = x + r() * w, py = y + r() * h, a = 1.2 + r() * 0.8; ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(a) * L * (0.5 + r()), py + Math.sin(a) * L * (0.5 + r())); }
   ctx.stroke(); ctx.restore();
 }
 // hair / beard / fur: many thin wavy strokes flowing in direction dir (radians), in a region
@@ -152,22 +153,23 @@ export function hairStrokes(ctx, clipPoly, [x, y, w, h], { n = 120, seed = 3, co
   ctx.restore();
 }
 // cracks in stone: jagged dark lines with small branches
-export function crack(ctx, x, y, len, { seed = 4, angle = 0.4, width = 1.8 } = {}) {
+export function crack(ctx, x, y, len, { seed = 4, angle = 0.4, width = 1.8, color = INK } = {}) {
   const r = mulberry32(hash('cr', seed)); const pts = [[x, y]]; let a = angle, px = x, py = y;
   const n = 6 + Math.floor(r() * 4);
-  for (let i = 0; i < n; i++) { a += (r() - 0.5) * 1.1; px += Math.cos(a) * len / n; py += Math.sin(a) * len / n; pts.push([px, py]); if (r() < 0.3) inkLine(ctx, [[px, py], [px + Math.cos(a + 1.2) * len * 0.12, py + Math.sin(a + 1.2) * len * 0.12]], { w: width * 0.7, taper: 0.5, seed: hash(seed, i), gaps: 0 }); }
-  inkLine(ctx, pts, { w: width, taper: 0.35, wobble: 0.2, seed, gaps: 0, heavy: 0 });
+  for (let i = 0; i < n; i++) { a += (r() - 0.5) * 1.1; px += Math.cos(a) * len / n; py += Math.sin(a) * len / n; pts.push([px, py]); if (r() < 0.3) inkLine(ctx, [[px, py], [px + Math.cos(a + 1.2) * len * 0.12, py + Math.sin(a + 1.2) * len * 0.12]], { w: width * 0.7, taper: 0.5, seed: hash(seed, i), gaps: 0, color }); }
+  inkLine(ctx, pts, { w: width, taper: 0.35, wobble: 0.2, seed, gaps: 0, heavy: 0, color });
 }
 // stone/brick blocks on a plane rect; rows of irregular rectangles with ink edges + occasional cracks
-export function blocks(ctx, [x, y, w, h], { rows = 6, cols = 4, seed = 5, fill = null, lineW = 1.6, crackP = 0.35, alpha = 1 } = {}) {
+// Background masonry: joints in a DARKER SHADE of the wall colour (ref keyframes k14, k29), cracks darker still.
+export function blocks(ctx, [x, y, w, h], { rows = 6, cols = 4, seed = 5, fill = null, lineW = 1.6, crackP = 0.35, alpha = 1, joint = INK, crackColor = INK } = {}) {
   const r = mulberry32(hash('bl', seed)); const rh = h / rows;
   ctx.save(); ctx.globalAlpha *= alpha;
   if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); }
-  for (let i = 0; i <= rows; i++) { const yy = y + i * rh + (r() - 0.5) * rh * 0.06; line(ctx, [[x, yy], [x + w * 0.5, yy + (r() - 0.5) * rh * 0.08], [x + w, yy]], { w: lineW, seed: hash(seed, 'h', i), gaps: 0.25, wobble: 1.2 }); }
+  for (let i = 0; i <= rows; i++) { const yy = y + i * rh + (r() - 0.5) * rh * 0.06; line(ctx, [[x, yy], [x + w * 0.5, yy + (r() - 0.5) * rh * 0.08], [x + w, yy]], { w: lineW, seed: hash(seed, 'h', i), gaps: 0.25, wobble: 1.2, color: joint }); }
   for (let i = 0; i < rows; i++) {
     const cw = w / cols; let off = (i % 2) * cw * 0.5 + (r() - 0.5) * cw * 0.2;
-    for (let j = 0; j <= cols; j++) { const xx = x + off + j * cw; if (xx <= x || xx >= x + w) continue; line(ctx, [[xx, y + i * rh], [xx + (r() - 0.5) * 3, y + (i + 1) * rh]], { w: lineW * 0.9, seed: hash(seed, i, j), wobble: 0.8 }); }
-    for (let q = 0; q < Math.max(1, Math.round(cols * crackP)); q++) if (r() < 0.8) crack(ctx, x + r() * w, y + i * rh + r() * rh, rh * (0.5 + r() * 0.8), { seed: hash(seed, 'c', i, q), width: lineW * 1.1, angle: r() * 3 });
+    for (let j = 0; j <= cols; j++) { const xx = x + off + j * cw; if (xx <= x || xx >= x + w) continue; line(ctx, [[xx, y + i * rh], [xx + (r() - 0.5) * 3, y + (i + 1) * rh]], { w: lineW * 0.9, seed: hash(seed, i, j), wobble: 0.8, color: joint }); }
+    for (let q = 0; q < Math.max(1, Math.round(cols * crackP)); q++) if (r() < 0.8) crack(ctx, x + r() * w, y + i * rh + r() * rh, rh * (0.5 + r() * 0.8), { seed: hash(seed, 'c', i, q), width: lineW * 1.1, angle: r() * 3, color: crackColor });
   }
   ctx.restore();
 }
@@ -199,3 +201,6 @@ export function tufted(poly, { amp = 10, every = 14, seed = 9, from = 0, to = 1 
   }
   return out;
 }
+
+// darker shade of a hex colour (k<1) — for joints/cracks/fold lines drawn in-colour instead of ink
+export function shade(hex, k = 0.72) { const n = parseInt(hex.slice(1), 16); const f = (v) => Math.max(0, Math.min(255, Math.round(v * k))); return '#' + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map((v) => v.toString(16).padStart(2, '0')).join(''); }

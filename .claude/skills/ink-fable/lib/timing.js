@@ -9,7 +9,7 @@ export const on3 = (t, anchor = 0) => onN(t, 3, anchor);
 // Words: words.json = {words:[{word,start,end,line?,sentence_start?,estimated?}], sentences:[...]}
 export function wordIndexAt(words, t) { let lo = 0, hi = words.length - 1, r = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (words[m].start <= t) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
 export const isSpeaking = (words, t) => { const i = wordIndexAt(words, t); return i >= 0 && t <= words[i].end + 0.06; };
-export function findWord(words, text, after = 0) { const k = text.toLowerCase(); return words.find((w) => w.start >= after && w.word.toLowerCase().replace(/[^\w']/g, '') === k); }
+export function findWord(words, text, after = 0) { const k = text.toLowerCase().replace(/[^\w']/g, ''); return words.find((w) => w.start >= after && w.word.toLowerCase().replace(/[^\w']/g, '') === k); }
 // Sentence starts (word indices): punctuation, or a pause > 0.6 s (same rule as tools/motion_sync.py)
 export function sentenceStarts(words) {
   const s = [0];

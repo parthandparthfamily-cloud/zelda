@@ -1,7 +1,7 @@
 // env.js — places drawn in the style: flat colour planes, stone blocks with cracks, arches, moon, torches, floors,
 // crowds of tiny figures. All seeded; draw in world units (1080x1920 design space at zoom 1).
 import { P } from './palette.js';
-import { shape, line, blocks, crack, straw, smooth, inkLine, ellipsePts, pathFrom, INK } from './ink.js';
+import { shape, line, blocks, crack, straw, smooth, inkLine, ellipsePts, pathFrom, shade, INK } from './ink.js';
 import { mulberry32, hash, noise1, rand01 } from './rng.js';
 
 export function flat(ctx, color, rect = [-4000, -4000, 9000, 9000]) { ctx.fillStyle = color; ctx.fillRect(...rect); }
@@ -17,11 +17,11 @@ export function moon(ctx, x, y, r, { seed = 1, glow = 0.32 } = {}) {
   ctx.restore();
 }
 // stone wall plane: flat fill + blocks + cracks; shade: optional diagonal hard-edged lit band (coral light on blue)
-export function wall(ctx, rect, { color = P.wall, seed = 1, rows = null, cols = null, lineW = 2.6, lit = null, block = 150 } = {}) {
+export function wall(ctx, rect, { color = P.wall, seed = 1, rows = null, cols = null, lineW = 2.8, lit = null, block = 300 } = {}) { // big blocks (~1/3 frame wide at zoom 1, ref k14, k29)
   rows = rows || Math.max(2, Math.round(rect[3] / (block * 0.6))); cols = cols || Math.max(1, Math.round(rect[2] / block));
   const [x, y, w, h] = rect; ctx.fillStyle = color; ctx.fillRect(x, y, w, h);
   if (lit) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.fillStyle = lit.color || P.coral; ctx.beginPath(); lit.poly.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.closePath(); ctx.fill(); ctx.restore(); }
-  blocks(ctx, rect, { rows, cols, seed, lineW, crackP: 0.45 });
+  blocks(ctx, rect, { rows, cols, seed, lineW, crackP: 0.7, joint: shade(color, 0.72), crackColor: shade(color, 0.42) });
 }
 // arched window with bars; glow = 0..1 (light coming through), returns the aperture centre for light shafts
 export function archWindow(ctx, x, y, w, h, { glow = 1, bars = 3, frame = P.coral, seed = 2 } = {}) {

@@ -13,18 +13,18 @@ function base(t0, t1, layers, camera, o = {}) {
     if (o.overlay) S.screen((ctx) => o.overlay(ctx, lt, dur));
   } };
 }
-// SC01 HELD_DRIFT — any held composition: linear push (or pull) the whole shot. Default rate = median 4.8%/s.
+// SC01 HELD_DRIFT — any held composition: linear push (or pull) the whole shot. Default rate = median 7.8%/s.
 export const heldDrift = (t0, t1, layers, { f = frame(W / 2, H / 2, 1), rate = DRIFT.med, pan = [0, 0], ...o } = {}) =>
   base(t0, t1, layers, (lt) => ({ ...drift(f, lt, rate, pan), focus: o.focus ?? 1, aperture: o.aperture ?? 0 }), o);
 // SC02 PUNCH_IN — drift, then an 8-frame ease-in-out (k2.2) punch to a tighter framing that LANDS on word time `at`
 export const punchIn = (t0, t1, layers, { f, to, at, frames = 8, rate = DRIFT.med, ...o }) =>
-  base(t0, t1, layers, keyed([{ t: 0, f, drift: rate }, { t: at - t0, f: to, e: 'punch', frames, drift: DRIFT.slow }]), o);
+  base(t0, t1, layers, keyed([{ t: 0, f, drift: rate }, { t: at - t0, f: to, e: 'punch', frames, drift: o.after ?? DRIFT.med }]), o);
 // SC03 LAND_PUSH — big push that lands on a face with ease-out k2.6 over 10–15 frames (no blur under 1.2%H/f)
 export const landPush = (t0, t1, layers, { f, to, at, frames = 12, ...o }) =>
-  base(t0, t1, layers, keyed([{ t: 0, f, drift: DRIFT.slow }, { t: at - t0, f: to, e: 'land', frames, drift: DRIFT.slow }]), o);
+  base(t0, t1, layers, keyed([{ t: 0, f, drift: o.before ?? DRIFT.med }, { t: at - t0, f: to, e: 'land', frames, drift: o.after ?? DRIFT.med }]), o);
 // SC04 PULL_REVEAL — pull back + tilt revealing the setting; ease-in-out k1.8 over 16–22 frames
 export const pullReveal = (t0, t1, layers, { f, to, at, frames = 16, ...o }) =>
-  base(t0, t1, layers, keyed([{ t: 0, f, drift: DRIFT.med }, { t: at - t0, f: to, e: 'move', frames, drift: -DRIFT.slow }]), o);
+  base(t0, t1, layers, keyed([{ t: 0, f, drift: DRIFT.med }, { t: at - t0, f: to, e: 'move', frames, drift: o.after ?? -DRIFT.med }]), o);
 // SC05 MULTI_KEY — any sequence of framings, e.g. crane out-and-back on parallel sentences
 export const multiKey = (t0, t1, layers, keys, o = {}) => base(t0, t1, layers, keyed(keys), o);
 // SC06 OTS_DOF — over-the-shoulder: foreground head layer at depth 0.45 blurred by aperture; subject sharp

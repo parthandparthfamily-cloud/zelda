@@ -48,6 +48,8 @@ def main():
     ok = st >= 0
     res = dict(share_still=float((st[ok] == 0).mean()), share_drift=float((st[ok] == 1).mean()), share_move=float((st[ok] == 2).mean()))
     dz = z[st == 1]; dv = v[st == 1]
+    if 'scale4' in d.files:  # 4-frame-baseline zoom for drift rate (see camera_residual.py)
+        z4 = _med3(np.log(d['scale4'])); sel = (st == 1) & np.isfinite(z4); dz = z4[sel] if sel.sum() > 10 else dz
     res['drift_zoom_rate_pct_per_s'] = [float(np.percentile(np.abs(dz), p) * fps * 100) for p in (25, 50, 75)]
     res['drift_zoom_sign_push_share'] = float((dz > 0).mean())
     res['drift_pan_pctH_per_s'] = [float(np.percentile(dv, p) * fps) for p in (25, 50, 75)]

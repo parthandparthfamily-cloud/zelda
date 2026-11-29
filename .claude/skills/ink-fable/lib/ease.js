@@ -13,7 +13,7 @@ export const ease = {
   punch: pinout(2.2),                   // punch-in on a key word, 8 f, no blur
   land: pout(2.6),                      // push that lands on a face: k2.5–3.0
   whipOut: pin(2.8),                    // whip departure, accelerating into streak blur
-  whipIn: pout(2.0),                    // whip arrival, decelerating out of blur (k1.9–2.3)
+  whipIn: pout(3.2),                    // whip arrival: sharp by frame 3 (strips T01/T05); camera-fit k1.9–2.3 when a truck continues
   lift: pout(2.1),                      // character lifted / raised object (hero_pulled_up k2.1)
   reach: (u) => { // keeper_reach: ease-in-out with ~5% anticipation in the first 25%
     u = clamp01(u); const a = 0.05;

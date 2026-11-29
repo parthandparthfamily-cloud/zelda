@@ -14,9 +14,11 @@ const clear = (c) => { const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 
 
 // Camera: {x,y} world centre (world = 1080x1920 design space), zoom, roll (rad), focus (depth in focus),
 // aperture (blur px per unit |1/d - 1/focus|), shake none (the style never shakes).
-export const cam = (o = {}) => ({ x: W / 2, y: H / 2, zoom: 1, roll: 0, focus: 1, aperture: 0, ...o });
+// zoom = dolly (parallax: layer at depth d scales by zoom^(1/d)); lens = flat 2-D zoom of the whole picture (drift).
+// The ref's held-shot drift is a uniform 2-D zoom (diff maps change on every edge equally) → drift uses lens.
+export const cam = (o = {}) => ({ x: W / 2, y: H / 2, zoom: 1, lens: 1, roll: 0, focus: 1, aperture: 0, ...o });
 export function camTransform(ctx, c, depth = 1) {
-  const z = Math.pow(c.zoom, 1 / depth);
+  const z = Math.pow(c.zoom, 1 / depth) * (c.lens || 1);
   const ex = W / 2 + (c.x - W / 2) / depth, ey = H / 2 + (c.y - H / 2) / depth;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(W / 2, H / 2); ctx.rotate(c.roll); ctx.scale(z, z); ctx.translate(-ex, -ey);
 }
@@ -58,14 +60,15 @@ function camVelocity(camAt, t, dt) {
   const vz = Math.log(b.zoom / a.zoom);
   return { vx, vy, vz, vr: b.roll - a.roll };
 }
-// Streak / radial blur applied to the composed frame. Reference: blur only on fast moves (whips, snaps):
-// threshold 1.2% H per frame screen speed or 4% zoom per frame. Streak length = 0.9 x per-frame displacement.
+// Streak / radial blur applied to the composed frame. Reference (hook_loop_blur: 65% of blurred frames are inside
+// transitions): linear streaks only above 2.5% H/frame (whips, fast trucks); RADIAL blur only inside zoom-through
+// transitions (v.zoomBlur) — ordinary punch-ins/pull-reveals never blur, even at 10–15 %/frame (strip S07, S27).
 export function motionBlur(srcCanvas, dstCtx, v) {
   const sp = Math.hypot(v.vx, v.vy), zr = Math.abs(v.vz);
-  const lin = sp > 0.012 * H ? sp * 0.9 : 0, rad = zr > 0.04 ? zr * 0.9 : 0;
+  const lin = sp > 0.025 * H ? sp * 0.9 : 0, rad = v.zoomBlur && zr > 0.04 ? zr * 0.9 : 0;
   dstCtx.save(); dstCtx.setTransform(1, 0, 0, 1, 0, 0);
   if (!lin && !rad) { dstCtx.drawImage(srcCanvas, 0, 0); dstCtx.restore(); return 0; }
-  const N = Math.min(24, Math.max(6, Math.round((lin / 10) + rad * 60)));
+  const N = Math.min(64, Math.max(8, Math.ceil(Math.max(lin, rad * H * 0.55) / 3))); // ≤3 px between samples: no stepping
   for (let i = 0; i < N; i++) {
     const u = i / (N - 1) - 0.5;
     dstCtx.globalAlpha = 1 / (i + 1);
@@ -83,7 +86,8 @@ export function motionBlur(srcCanvas, dstCtx, v) {
 // first `in` frames; the cut itself is a single frame boundary hidden inside the blur.
 export const TRANSITIONS = {
   hard: { out: 0, in: 0 },
-  whip_h: { out: 4, in: 5 }, whip_v: { out: 3, in: 4 }, zoom_through: { out: 3, in: 5 },
+  // measured: whip out = ease-in ~6 f into streak blur; whip in = ease-out k1.9 over 10 f covering ~47% H (easing/whip_*)
+  whip_h: { out: 6, in: 7, distOut: 0.9, distIn: 0.32, pushOut: 1.15 }, whip_v: { out: 5, in: 8, distOut: 0.8, distIn: 0.4 }, zoom_through: { out: 3, in: 5 },
   orbit: { out: 3, in: 3 }, fg_wipe: { out: 2, in: 2 }, dark_wipe: { out: 4, in: 2 }, action_whip: { out: 3, in: 4 },
 };
 export function applyTransition(c, tr, side, u, dir = 1) {
@@ -91,9 +95,12 @@ export function applyTransition(c, tr, side, u, dir = 1) {
   if (!tr) return c; const k = tr.type; const o = { ...c };
   const span = (side === 'out') ? ease.whipOut(u) : 1 - ease.whipIn(u);
   const sgn = side === 'out' ? 1 : -1;
-  if (k === 'whip_h' || k === 'orbit') { o.x += sgn * dir * span * W * (k === 'orbit' ? 0.35 : 0.75) / o.zoom; if (k === 'orbit') o.roll += sgn * dir * span * 0.06; }
-  else if (k === 'whip_v' || k === 'action_whip') { o.y += sgn * dir * span * H * 0.6 / o.zoom; }
-  else if (k === 'zoom_through') { o.zoom *= side === 'out' ? 1 + 1.6 * span : 1 / (1 + 0.6 * span); }
+  const T = TRANSITIONS[k] || {};
+  const dist = side === 'out' ? (T.distOut ?? 0.6) : (T.distIn ?? 0.4);
+  if (k === 'whip_h') { o.x += sgn * dir * span * H * dist / o.zoom; if (side === 'out' && T.pushOut) o.zoom *= 1 + (T.pushOut - 1) * span; }
+  else if (k === 'orbit') { o.x += sgn * dir * span * W * 0.35 / o.zoom; o.roll += sgn * dir * span * 0.06; }
+  else if (k === 'whip_v' || k === 'action_whip') { o.y += sgn * dir * span * H * dist / o.zoom; }
+  else if (k === 'zoom_through') { o.zoom *= side === 'out' ? 1 + 1.6 * span : 1 / (1 + 0.6 * span); o.zoomBlur = true; }
   else if (k === 'dark_wipe' && side === 'in') { o.x += -dir * span * W * 0.5 / o.zoom; }
   return o;
 }

@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{width:auto;height:100vh}</style></head>
+<body><canvas id="view"></canvas>
+<script type="module">
+import { install } from './.claude/skills/ink-fable/lib/runtime.js';  // template is copied to the project root
+import { buildTimeline } from './src/timeline.js';
+const words = await (await fetch('./input/words.json')).json();
+install(buildTimeline(words), { base: './.claude/skills/ink-fable' });
+</script></body></html>

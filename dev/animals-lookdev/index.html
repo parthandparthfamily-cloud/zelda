@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style></head><body><canvas id="view"></canvas>
+<script type="module">
+// Look-dev for lib/animals.js + SC24 PROCESSION. Dev page only (uses src/cast.js + src/props.js for the soldiers).
+import { install } from '../../.claude/skills/ink-fable/lib/runtime.js';
+import { heldDrift, frame, P, sky, moon, floor, skyline, houses, drawPerson, on2, procession, column, CLOTH, SKINS } from '../../src/kit.js';
+import { drawHorse, drawElephant, drawOx, drawWagon, strideOf, hitchOf } from '../../.claude/skills/ink-fable/lib/animals.js';
+import { guard } from '../../src/cast.js';
+import { spear } from '../../src/props.js';
+
+const GY = 1500; // ground line
+const ground = (c, gy = GY, seed = 3) => { sky(c); moon(c, 860, 260, 70); skyline(c, -400, gy - 60, 1900, 160, { seed }); floor(c, [-3000, gy - 60, 9000, 3000], { color: P.navyFloor, pebbles: 260, seed }); };
+const horseSpec = { coat: P.khaki, coatDark: '#7f7393', mane: '#2b2a3c' };
+const bay = { coat: P.ochre, coatDark: '#6e4e6a', mane: '#1d1a26' };
+const greyMare = { coat: '#c9c3d6', coatDark: '#7d7396', mane: P.lilac };
+const elephantSpec = { howdah: { color: P.redOrange, trim: P.mustard, canopy: P.teal } };
+const oxSpec = { coat: P.bone, coatDark: '#8a6f86', harness: { color: P.brown, trim: P.mustard } };
+const soldier = (k) => guard(k);
+// rider: a seated person = drawPerson standing with its waist at the seat (feet ≈ 250 units below), hem hidden by the saddle/near legs
+const rider = (spec, seed) => (c, a) => drawPerson(c, spec, { x: a.x - a.dir * 10 * a.s, y: a.y + 235 * a.s * 0.85, s: a.s * 0.85, turn: a.view === 'front' ? 0 : 0.85 * a.dir, head: { expr: 'stern', look: [a.dir * 0.6, 0] },
+  armL: { hand: [a.dir * 150, 150], grip: 'fist' }, armR: { hand: [a.dir * 160, 140], grip: 'fist' } }, seed);
+const marcher = (k, s) => ({ spacing: 150 * s / 0.6, stride: 280 * s, draw: (c, x, ph, y) => {
+  const sp = soldier(k), tr = 0.9; drawPerson(c, sp, { x, y, s, turn: tr, walk: ph, head: { expr: 'stern', look: [0.8, 0] }, armR: { hand: [120, 130], grip: 'fist' }, armL: { hand: [-40, 220] } }, 40 + k);
+  c.save(); c.translate(x + (104 + 30 * tr + 120) * s, y - 30 * s); c.scale(s, s); spear(c, 800, 5 + k); c.restore(); } });
+const horseUnit = (spec, s, withRider) => ({ spacing: 640 * s, stride: strideOf('horse') * s, draw: (c, x, ph, y) => drawHorse(c, { ...spec, ...(withRider ? { saddle: { color: P.redOrange, trim: P.mustard }, rider: rider(soldier(1), 77) } : {}) }, { x, y, s, dir: 1, walk: ph }, 11) });
+
+const shots = [
+  // 0–1 horse side walk at 4 phases
+  heldDrift(0, 1, [{ depth: 1, rim: true, fn: (c) => { sky(c); [0, 0.25, 0.5, 0.75].forEach((ph, i) => { const gy = 470 + i * 470; floor(c, [-200, gy - 20, 1500, 40], { color: P.navyFloor }); drawHorse(c, horseSpec, { x: 520, y: gy, s: 0.58, dir: 1, walk: ph }, 5); }); } }], { f: frame(540, 960, 1), rate: 0 }),
+  // 1–2 horse front (walking toward camera) + a saddled bay in front view
+  heldDrift(1, 2, [{ depth: 1, rim: true, fn: (c) => { ground(c); drawHorse(c, { ...bay, saddle: { color: P.teal, trim: P.mustard }, rider: rider(soldier(2), 31) }, { x: 270, y: GY - 40, s: 0.62, view: 'front', walk: 0.3 }, 8); drawHorse(c, horseSpec, { x: 640, y: GY + 280, s: 1.15, view: 'front', walk: 0.1 }, 7); } }], { f: frame(540, 1000, 1), rate: 0 }),
+  // 2–3 saddled horse with a rider + a harnessed grey pulling a cart
+  heldDrift(2, 3, [{ depth: 1, rim: true, fn: (c) => { ground(c, 1720); drawHorse(c, { ...bay, saddle: { color: P.redOrange, trim: P.mustard }, rider: rider(soldier(0), 21) }, { x: 520, y: 960, s: 0.85, dir: 1, walk: 0.15 }, 9);
+    const hp = { x: 680, y: 1720, s: 0.62, dir: 1, walk: 0.6 }; drawWagon(c, { load: (cx, b) => { cx.fillStyle = P.mustard; } }, { x: 680 - 700 * 0.62, y: 1720, s: 0.62, roll: 0, hitch: hitchOf('horse', hp) }, 4); drawHorse(c, { ...greyMare, harness: { color: P.maroon, trim: P.mustard } }, hp, 12); } }], { f: frame(540, 1100, 1), rate: 0 }),
+  // 3–4 elephant side with a howdah + rider
+  heldDrift(3, 4, [{ depth: 1, rim: true, fn: (c) => { ground(c); drawElephant(c, { ...elephantSpec, rider: rider(soldier(3), 41) }, { x: 470, y: GY + 100, s: 0.8, dir: 1, walk: 0.2 }, 3); } }], { f: frame(540, 1100, 1), rate: 0 }),
+  // 4–5 elephant front
+  heldDrift(4, 5, [{ depth: 1, rim: true, fn: (c) => { ground(c); drawElephant(c, { ...elephantSpec, rider: rider(soldier(1), 42) }, { x: 540, y: GY + 250, s: 1.0, view: 'front', walk: 0.35 }, 4); } }], { f: frame(540, 1000, 1), rate: 0 }),
+  // 5–6 ox pulling a wagon (+ ox front)
+  heldDrift(5, 6, [{ depth: 1, rim: true, fn: (c) => { ground(c, 1700); const op = { x: 760, y: 1000, s: 0.72, dir: 1, walk: 0.3 };
+    drawWagon(c, { load: (cx, b) => { for (let k = 0; k < 5; k++) { cx.save(); cx.translate(b.x - b.w * 0.36 + k * b.w * 0.18, b.y); cx.fillStyle = [P.ochre, P.cream, P.mustard][k % 3]; cx.beginPath(); cx.ellipse(0, -40 * b.s, 46 * b.s, 52 * b.s, 0, 0, 6.28); cx.fill(); cx.restore(); } } }, { x: 760 - 690 * 0.72, y: 1000, s: 0.72, roll: 0, hitch: hitchOf('ox', op) }, 6);
+    drawOx(c, oxSpec, op, 14); drawOx(c, { coat: P.ochre, harness: { color: P.brown } }, { x: 540, y: 1700, s: 0.9, view: 'front', walk: 0.2 }, 15); } }], { f: frame(540, 1100, 1), rate: 0 }),
+  // 6–9 SC24 procession: soldiers, horses, an ox wagon, an elephant crossing; camera trucks against the column
+  procession(6, 9, [
+    { depth: 2.2, fn: (c) => { sky(c); moon(c, 900, 420, 80); skyline(c, -2000, 1180, 5000, 260, { seed: 5 }); houses(c, -2000, 1300, 5000, { seed: 6 }); } },
+    { depth: 1, rim: true, fn: (c, lt) => { floor(c, [-4000, 1320, 9000, 1400], { color: P.navyFloor, pebbles: 900, seed: 9 });
+      const S = 0.6, sp = 240;
+      const wagonOx = { spacing: 1050 * S, stride: strideOf('ox') * S, draw: (cx, x, ph, y) => { const op = { x, y, s: S, dir: 1, walk: ph };
+        drawWagon(cx, { load: (k, b) => { k.fillStyle = P.ochre; k.beginPath(); k.ellipse(b.x, b.y - 30 * b.s, b.w * 0.42, 60 * b.s, 0, 0, 6.28); k.fill(); } }, { x: x - 690 * S, y, s: S, roll: sp * lt, hitch: hitchOf('ox', op) }, 7); drawOx(cx, oxSpec, op, 17); } };
+      const ele = { spacing: 900 * S, stride: strideOf('elephant') * S, draw: (cx, x, ph, y) => drawElephant(cx, { ...elephantSpec, rider: rider(soldier(2), 61) }, { x, y, s: S * 0.95, dir: 1, walk: ph }, 19) };
+      // leading unit first; column() places unit i at from + speed·on2(lt) − (sum of the spacings before it)
+      const units = [horseUnit(horseSpec, S, true), marcher(5, S), marcher(4, S), ele, wagonOx, marcher(3, S), marcher(2, S), horseUnit(bay, S, true), marcher(1, S), marcher(0, S)].map((u, i) => ({ ...u, phase: i * 0.31 }));
+      column(c, lt, { units, speed: sp, y: 1640, from: 1400, q: on2, cull: [-1400, 2800] });
+    } },
+  ], { f: frame(900, 1150, 0.95), truck: -180 }),
+  // 9–10 walk test: a horse crossing a still frame over a ruler (planted hooves check)
+  heldDrift(9, 10, [{ depth: 1, rim: true, fn: (c, lt) => { sky(c); floor(c, [-200, 1200, 1500, 900], { color: P.navyFloor }); for (let k = 0; k < 30; k++) { c.fillStyle = P.coral; c.fillRect(-100 + k * 50, 1200, 4, 30); }
+    const tq = on2(lt), s = 0.8, st = strideOf('horse') * s, x = 260 + st * 0.9 * tq; drawHorse(c, horseSpec, { x, y: 1200, s, dir: 1, walk: st * 0.9 * tq / st }, 5);
+    const es = 0.5, est = strideOf('elephant') * es; drawElephant(c, {}, { x: 300 + est * 0.7 * tq, y: 1800, s: es, dir: 1, walk: 0.7 * tq }, 3); } }], { f: frame(540, 1300, 1), rate: 0 }),
+];
+install({ duration: 10, shots, captions: [] }, { base: '../../.claude/skills/ink-fable' });
+</script></body></html>

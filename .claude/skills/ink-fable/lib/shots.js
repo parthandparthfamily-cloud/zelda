@@ -69,3 +69,29 @@ export function fgWipeLayer({ side = 'out', frames = 4, blur = 16, dir = 1, draw
     draw(ctx, x);
   } };
 }
+
+// SC24 PROCESSION — a column passing (army, parade, traffic). The camera trucks sideways LINEARLY against the column
+// (truck, world px/s; default −180 = toward −x while the column marches +x) plus the usual push drift, so the column
+// slides across the frame faster than either alone. Draw the column with column() inside a layer; give each counted
+// item of a spoken list its own framing (a key per item via multiKey, or one procession shot per item), and let the
+// nearest body of the NEXT unit wipe the lens to carry the cut (a column unit on a depth ≈ 0.5 blurred layer, or
+// fgWipeLayer). Timing: column speed 160–320 world px/s at s ≈ 1, units on 2s (pass q: on2), camera on 1s.
+export const procession = (t0, t1, layers, { f, truck = -180, rate = DRIFT.slow, ...o }) =>
+  base(t0, t1, layers, (lt) => ({ ...drift(f, lt, rate, [truck, o.rise ?? 0]), focus: o.focus ?? 1, aperture: o.aperture ?? 0 }), o);
+// column: lays out a marching column. Unit i is drawn at x = from + speed·tq − dir·(sum of the spacings before it),
+// with its own walk phase = phase0 + |speed|·tq / stride (stride = world px per walk cycle, e.g. anchors.stride of
+// lib/animals.js, so hooves stay planted). tq = q(lt): pass q = on2 so bodies AND legs step on 2s together.
+// units: [{ draw(ctx, x, phase, y), spacing = 300, stride = 240, phase = 0, y? }]. cull: [xmin, xmax] skips units
+// whose x is outside (world). Draws in list order (put the leading unit last if units overlap toward the back).
+// Returns [{x, phase}] per unit (plan fg wipes / framings with it).
+export function column(ctx, lt, { units, speed = 200, y = 0, from = 0, q = null, cull = null } = {}) {
+  const tq = q ? q(lt) : lt, dir = speed < 0 ? -1 : 1; let off = 0; const out = [];
+  for (const u of units) {
+    const x = from + speed * tq - dir * off; off += u.spacing ?? 300;
+    const phase = (u.phase ?? 0) + Math.abs(speed) * tq / (u.stride ?? 240);
+    out.push({ x, phase });
+    if (cull && (x < cull[0] || x > cull[1])) continue;
+    u.draw(ctx, x, phase, u.y ?? y);
+  }
+  return out;
+}

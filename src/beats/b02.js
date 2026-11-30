@@ -224,7 +224,8 @@ export function beat(words, { at, cut, q }) {
         c.save(); c.translate(PU.x, PU.y); purse(c, PS6, 63); c.restore();
         line(c, [[PU.x - 6 * PS6, PU.y + 2], [PU.x - 30 * PS6, PU.y - 16 * PS6]], { w: 2.4, seed: 64, color: '#7a4a24' }); // tie looped over the sash
         glint(c, PU.x + 4 * PS6, PU.y - 10 * PS6, 30, (lt - (tGd - 3 / FPS)) / (10 / FPS));
-        drawPerson(c, rivalA, { ...RA6, head: { expr: 'sceptic', look: [-0.1, 0.05], lid: blinkLid(t2, [0.06, 1.9]) ?? 0.55, mouth: mouthAt(lt, spk6, 'closed', 7) },
+        const nod = spk6.some(([a, b]) => t2 >= a && t2 < b) ? Math.sin(Math.floor(t2 * 12) * 2.1) * 0.035 : 0; // head bobs on 2s while he speaks
+        drawPerson(c, rivalA, { ...RA6, head: { expr: 'sceptic', tilt: nod, look: [-0.1, 0.05], lid: blinkLid(t2, [0.06, 1.9]) ?? 0.55, mouth: mouthAt(lt, spk6, 'closed', 7) },
           armL: { hand: [70, 215], grip: 'relaxed', ring: true }, armR: { hand: [-60, 215], grip: 'relaxed' } }, 62);
       } },
     { depth: HD6, rim: { strength: 0.6 }, fn: (c, lt) => { // the stone hand (fast gesture → 1s)
@@ -237,7 +238,7 @@ export function beat(words, { at, cut, q }) {
         shape(c, ellipsePts(sx - 24, sy + 14, 6, 8, 8, 0.6), '#f3b4b0', { w: 1, seed: 69 });
         for (const k of [0, 1, 2]) shape(c, ellipsePts(sx + 14 + k * 16, sy + 36 - k * 4, 10, 12, 10), sk, { w: 1.8, seed: hash(70, k) }); // fingertips curled round the back
       } },
-  ], [{ t: 0, f: { ...fA, zoom: fA.zoom * 0.9 }, drift: DRIFT.fast },
+  ], [{ t: 0, f: { ...fA, zoom: fA.zoom * 0.9 }, drift: DRIFT.med },
       { t: tGd, f: fP, e: 'move', frames: 14, drift: DRIFT.fast }], { bg: P.wall, out: { type: 'whip_h', dir: 1 } });
   { const cam = s06.camera; s06.camera = (lt, d) => ({ ...cam(lt, d), aperture: 12, focus: 1 }); }
 
@@ -256,7 +257,7 @@ export function beat(words, { at, cut, q }) {
         for (let k = 0; k < 40; k++) { const r = mulberry32(hash(77, k)); treeClump(c, -1600 + r() * 4200, 700 + r() * 90, 16 + r() * 12, { seed: 78 + k, color: '#2c4f8a', lit: '#3f6bb0' }); } } },
     { depth: 1, rim: { strength: 0.45 }, fn: (c, lt) => {
         const t2 = on2(lt);
-        water(c, [-2400, 1400, 6000, 1800], { t: lt, seed: 79, color: '#0a3f8c', rows: 30, lines: 1.5, light: { x: 880, w: 160 } });
+        water(c, [-2400, 1400, 6000, 1800], { t: lt, seed: 79, color: '#0a3f8c', rows: 48, lines: 1.8, light: { x: 880, w: 160 } });
         const deck = BR.y - BR.h * 0.1;
         townsfolk(c, BR.x - 40, deck + 30, BR.w + 80, { rows: 5, size: 112, seed: 80, t: t2, down: (r) => (t2 >= tDie + r * 0.17 ? 1 : 0) });
         for (let k = 0; k < 6; k++) { const px = -420 + k * 330, wv = Math.sin(t2 * 7 + k * 1.7) * 10; // pennants on poles above the crowd
@@ -272,8 +273,8 @@ export function beat(words, { at, cut, q }) {
           shape(c, ellipsePts(p[0] + (rand01(86, k) - 0.5) * 30, py, 5 + rand01(87, k) * 6, 4 + rand01(88, k) * 4, 7, k), '#efc9a8', { w: 1.4, seed: hash(89, k) }); }
       } },
     { depth: 0.8, fn: (c, lt) => { // near bank: dark earth, reeds swaying on 2s
-        bank(c, [[-1200, 1860], [100, 1800], [700, 1870], [2200, 1820], [2200, 3200], [-1200, 3200]], { color: '#4a2838', seed: 90, tufts: 180 });
-        const t2 = on2(lt); for (let k = 0; k < 46; k++) { const r = mulberry32(hash(91, k)), x = -900 + r() * 2900, sway = Math.sin(t2 * 2 + k) * 8; line(c, [[x, 1900 + r() * 80], [x + sway + 8, 1700 + r() * 90]], { w: 1.8, seed: 92 + k, color: '#2a1a24', taper: 0.6 }); } } },
+        bank(c, [[-1200, 1860], [100, 1800], [700, 1870], [2200, 1820], [2200, 3200], [-1200, 3200]], { color: '#4a2838', seed: 90, tufts: 420 });
+        const t2 = on2(lt); for (let k = 0; k < 110; k++) { const r = mulberry32(hash(91, k)), x = -900 + r() * 2900, sway = Math.sin(t2 * 2 + k) * 8; line(c, [[x, 1900 + r() * 80], [x + sway + 8, 1700 + r() * 90]], { w: 1.8, seed: 92 + k, color: '#2a1a24', taper: 0.6 }); } } },
   ], [{ t: 0, f: frame(600, 1120, 1.15), drift: DRIFT.fast },
       { t: tCol, f: put(crackPts[7][0], crackPts[7][1], 2.5, 540, 1000), e: 'punch', frames: 8, drift: DRIFT.slow },
       { t: tHun, f: frame(560, 1010, 1.12), e: 'move', frames: 18, drift: DRIFT.fast }],
@@ -296,11 +297,11 @@ export function beat(words, { at, cut, q }) {
   const eyeY = HK.y - 68 * 0.1 * 0.8 * KG.s;
   const s08 = multiKey(c8, c9, throneLayers((c, lt) => {
       const t2 = on2(lt), lid = lerp(0.5, 0.86, ease.move((t2 - tBel) / (12 / FPS)));
-      drawPerson(c, king, { ...KG, turn: 0, head: { expr: 'smug', look: [0, 0.35], lid: blinkLid(t2, [0.04]) ?? lid, mouth: 'closed' },
+      drawPerson(c, king, { ...KG, turn: 0, lean: Math.sin(t2 * 5) * 0.006, head: { expr: 'smug', tilt: Math.sin(t2 * 4 + 1) * 0.02, look: [0, 0.35], lid: blinkLid(t2, [0.04]) ?? lid, mouth: 'closed' },
         armL: { hand: [-70, 225], grip: 'relaxed', ring: true }, armR: { hand: [70, 225], grip: 'relaxed', ring: true } }, 101);
     }),
     [{ t: 0, f: put(HK.x, HK.y, 1.35, 540, 0.31 * H), drift: DRIFT.fast },
-     { t: tBel, f: put(HK.x, eyeY, 7.4, 540, 0.38 * H), e: 'punch', frames: 8, drift: DRIFT.med }], { bg: P.wall, out: { type: 'hard' } });
+     { t: tBel, f: put(HK.x, eyeY, 8.4, 540, 0.38 * H), e: 'punch', frames: 8, drift: DRIFT.med }], { bg: P.wall, out: { type: 'hard' } });
   { const cam = s08.camera; s08.camera = (lt, d) => ({ ...cam(lt, d), aperture: 10, focus: 1 }); }
 
   // ---------- S09 — "Execute him": king MS, low angle, quoted line (mouth on 2s); his arm swings to point AT the lens:
@@ -333,7 +334,7 @@ export function beat(words, { at, cut, q }) {
       } else { const [wx, wy, sc, g] = drawSleeve(c, u); pointAtLens(c, wx + Math.cos(g) * 20 * sc, wy + Math.sin(g) * 20 * sc, sc, g - Math.PI / 2 + 0.5, sk, 114); }
     }),
     [{ t: 0, f: put(HK9.x, HK9.y, 1.05, 540, 0.27 * H), drift: DRIFT.fast },
-     { t: tEx, f: put(HK9.x - 20, HK9.y, 1.42, 560, 0.27 * H), e: 'land', frames: 9, drift: DRIFT.fast }], { bg: P.wall, out: { type: 'whip_h', dir: 1 } });
+     { t: tEx, f: put(HK9.x - 20, HK9.y, 1.42, 560, 0.27 * H), e: 'land', frames: 9, drift: DRIFT.med }], { bg: P.wall, out: { type: 'whip_h', dir: 1 } });
   { const cam = s09.camera; s09.camera = (lt, d) => ({ ...cam(lt, d), aperture: 10, focus: 1 }); }
 
   return [s05, s06, s07, s08, s09];

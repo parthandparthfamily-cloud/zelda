@@ -143,11 +143,11 @@ export function beat(words, { at, cut, q }) {
         for (const [x, w] of [[BLD1.x - 290, 140], [BLD1.x, 170], [BLD1.x + 300, 150]]) castShadow(c, [[x - w / 2, BLD1.y + 20], [x + w / 2, BLD1.y + 20], [x + w / 2 + 1500, BLD1.y + 360], [x - w / 2 + 1500, BLD1.y + 420]], { color: 'rgba(40,70,160,0.58)' }); } },
     L[3], L[4],
   ], [{ t: 0, f: frame(H1.x, H1.y + 90, 3.3), drift: DRIFT.med },
-      { t: at('crowds') - c16, f: frame(540, 640, 0.28), e: 'move', frames: 30, drift: -DRIFT.slow }],
+      { t: at('crowds') - c16, f: frame(540, 640, 0.28), e: 'move', frames: 30, drift: -DRIFT.med }],
   { bg: P.sky, overlay: (ctx, lt) => applyMultiply(ctx, softMul(dayLight(0.5 + 0.3 * dawnU(lt)).mul, 0.35)), out: { type: 'whip_h', dir: 1 } });
 
   // ---------- S17 — TRACK_WALK: side view, the builder wades thigh-deep into the freezing river ----------
-  const V17 = 80, X17 = 300, B17 = { y: 2000, s: 1.3 }, yW = B17.y - 262 * B17.s, tFr = at('freezing') - c17;
+  const V17 = 130, X17 = 300, B17 = { y: 2000, s: 1.3 }, yW = B17.y - 262 * B17.s, tFr = at('freezing') - c17;
   const bx17 = (lt) => X17 + V17 * on2(lt);
   const s17 = multiKey(c17, c18, [
     { depth: 4, fn: (c) => { sky(c, { rect: [-4000, -4000, 9000, 7000], color: DAWN_SKY }); moon(c, 820, 360, 64, { seed: 17 }); dawnStreaks(c, 1, { y0: 700, seed: 402 }); } },
@@ -165,7 +165,7 @@ export function beat(words, { at, cut, q }) {
     { depth: 1, rim: true, fn: (c, lt) => {
         const t2 = on2(lt), x = bx17(lt), shiver = (Math.floor(t2 * FPS / 2) % 2 ? 1 : -1) * 2.2 / 1.4;
         const hug = clamp01((t2 - (tFr - 0.45)) / 0.34); // on "freezing" he pulls his fists in tight to his chest
-        drawPerson(c, builder, { x: x + shiver, y: B17.y, s: B17.s, turn: 1, walk: t2 * 0.75, lean: 0.04,
+        drawPerson(c, builder, { x: x + shiver, y: B17.y, s: B17.s, turn: 1, walk: t2 * 0.9, lean: 0.04,
           head: { expr: 'stern', look: [1, 0.1], lid: blinkLid(t2, [0.9]) ?? 0.42, tilt: 0.04 },
           armR: { hand: [lerp(40, 20, hug), lerp(150, 100, hug)], grip: 'fist', bend: -1 }, armL: { hand: [lerp(70, 50, hug), lerp(170, 120, hug)], grip: 'fist', bend: -1 } }, 170);
       } },
@@ -173,13 +173,13 @@ export function beat(words, { at, cut, q }) {
         for (let k = 0; k < 3; k++) puff(c, hd.x + 64 * B17.s, hd.y + 34 * B17.s, (t2 - 0.15 - k * 0.85) / 0.7, hash(180, k)); } },
     { depth: 1, fn: (c, lt) => { // the water in FRONT of his legs: he stands thigh-deep; front halves of the rings; his broken reflection
         const x = bx17(lt);
-        water(c, [-1000, yW, 4000, 1600], { t: lt, seed: 181, color: '#0d4796', rows: 22, lines: 1.5 });
+        water(c, [-1000, yW, 4000, 1600], { t: lt, seed: 181, color: '#0d4796', rows: 30, lines: 2.4 });
         line(c, [[-1000, yW], [4000, yW]], { w: 2.4, seed: 182, color: '#06265e', taper: 0.01 });
         c.save(); c.globalAlpha = 0.4; for (let k = 0; k < 6; k++) { c.fillStyle = k % 2 ? '#8a5a30' : P.ochre; const ww = 190 - k * 22; c.beginPath(); c.ellipse(x + Math.sin(on2(lt) * 3 + k) * 12, yW + 26 + k * 34, ww / 2, 7, 0, 0, 6.28); c.fill(); } c.restore();
         c.save(); c.beginPath(); c.rect(-2000, yW, 6000, 3000); c.clip(); ripples(c, x, yW, 120, { t: lt, n: 3, seed: 179, squash: 0.22 }); c.restore(); } },
     { depth: 0.6, blur: 3, fn: (c, lt) => { const t2 = on2(lt); for (let k = 0; k < 7; k++) reeds(c, -300 + k * 380 + (k % 2) * 90, 2600, 360 + (k % 3) * 110, 190 + k, t2); } },
     fgWipeLayer({ side: 'out', frames: 4, draw: pierWipe }),
-  ], [{ t: 0, f: frame(X17 + 40, 1540, 1.35), drift: DRIFT.slow }], { bg: DAWN_SKY, out: { type: 'fg_wipe' } });
+  ], [{ t: 0, f: frame(X17 + 40, 1540, 1.35), drift: DRIFT.med }], { bg: DAWN_SKY, out: { type: 'fg_wipe' } });
   { const cam = s17.camera; s17.camera = (lt, dur) => { // track: linear pan with the wader; small push on "freezing"
       const c = cam(lt, dur), u = ease.land(clamp01((lt - (tFr - 10 / FPS)) / (10 / FPS)));
       return { ...c, x: c.x + V17 * lt, y: c.y - 110 * u, zoom: c.zoom * (1 + 0.2 * u) }; }; }
@@ -194,7 +194,7 @@ export function beat(words, { at, cut, q }) {
         crowd(c, -1400, 1225, 3800, { rows: 3, size: 38, seed: 184, haze: '#7f9cd8' });
         water(c, [-3000, 1236, 7000, 1400], { t: lt, seed: 185, color: '#0a3f8c', rows: 16, light: { x: 760, w: 160 } }); } },
     { depth: 1.5, fn: (c, lt) => drawArch(c, lt, A) },
-    { depth: 1.15, fn: (c, lt) => water(c, [-3000, 1500, 7000, 2000], { t: lt, seed: 186, color: '#0d4796', rows: 20, lines: 1.5, light: { x: 540, w: 200 } }) },
+    { depth: 1.15, fn: (c, lt) => water(c, [-3000, 1500, 7000, 2000], { t: lt, seed: 186, color: '#0d4796', rows: 28, lines: 2.2, light: { x: 540, w: 200 } }) },
     { depth: 1, rim: true, fn: (c, lt) => { const t2 = on2(lt), s = F18.s, fy = F18.y, wl = fy - 262 * s;
         c.save(); c.beginPath(); c.rect(-2000, 0, 5000, wl); c.clip(); ripples(c, 540, wl, 70, { t: lt, n: 3, seed: 187, squash: 0.2 }); c.restore();
         drawPerson(c, builder, { x: 540, y: fy, s, turn: 0.1, head: { expr: 'neutral', look: [0, -0.6], lid: blinkLid(t2, [1.2]) ?? 0.3 },
@@ -205,7 +205,7 @@ export function beat(words, { at, cut, q }) {
         c.save(); c.beginPath(); c.rect(-2000, wl, 5000, 3000); c.clip(); ripples(c, 540, wl, 70, { t: lt, n: 3, seed: 187, squash: 0.2 }); c.restore(); } },
     fgWipeLayer({ side: 'in', frames: 2, draw: pierWipe }),
   ], [{ t: 0, f: frame(540, 1640, 1.6), drift: DRIFT.med },
-      { t: tArch, f: frame(540, 1300, 0.95), e: 'move', frames: 22, drift: -DRIFT.slow }], { bg: DAWN_SKY, out: { type: 'whip_h', dir: 1 } });
+      { t: tArch, f: frame(540, 1300, 0.95), e: 'move', frames: 22, drift: -DRIFT.med }], { bg: DAWN_SKY, out: { type: 'whip_h', dir: 1 } });
 
   // ---------- S19 — GALLERY_TRUCK: the three rivals in a row on the bank at dawn, grinning; lands on Rival B on "smiling" ----------
   const tSm = at('smiling') - c19, ROW = { y: 2150, s: 1.15 };
@@ -223,7 +223,7 @@ export function beat(words, { at, cut, q }) {
         drawPerson(c, rivalA, { ...RA, turn: 0.3, head: { expr: 'grin', look: [0.6, 0.2], lid: blinkLid(t2, [0.3]) ?? 0.6 }, armL: { hand: [60, 215], ring: true }, armR: { hand: [-70, 215] } }, 195);
         drawPerson(c, rivalB, { ...RB, turn: -0.15, head: { expr: 'grin', mouth: 'laugh', look: [-0.2, 0.2], lid: blinkLid(t2, [tSm - 0.35]) ?? lidB }, armL: { hand: [60, 200], ring: true }, armR: { hand: [-60, 200], ring: true } }, 197);
       } },
-  ], [{ t: 0, f: frame(hA.x + 60, hA.y + 72, 2.9), drift: DRIFT.slow },
+  ], [{ t: 0, f: frame(hA.x + 60, hA.y + 72, 2.9), drift: DRIFT.med },
       { t: tSm, f: frame(hB.x - 20, hB.y + 60, 3.4), e: 'move', frames: 7, drift: DRIFT.med }], { bg: DAWN_SKY, out: { type: 'whip_h', dir: 1 } });
   { const cam = s19.camera; s19.camera = (lt, dur) => ({ ...cam(lt, dur), aperture: 12, focus: 1, blur: true }); }
 

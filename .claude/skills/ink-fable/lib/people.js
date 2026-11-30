@@ -386,7 +386,8 @@ export function drawPerson(ctx, spec, pose = {}, seed = 1) {
     ctx.save(); ctx.clip(pathFrom(mp)); ctx.fillStyle = shade(mc, 0.84); ctx.beginPath(); for (let k = 0; k <= nL; k++) { const p = bot[k]; k ? ctx.lineTo(p[0], p[1] - 22) : ctx.moveTo(p[0], p[1] - 22); } ctx.lineTo(cx0 - mw * 1.2, shY + 220); ctx.lineTo(cx0 + mw * 1.2, shY + 220); ctx.closePath(); ctx.fill(); ctx.restore();
     if (fur) { for (let k = 0; k < nL; k++) { const a = bot[k], c = bot[k + 1]; for (let q = 0; q < 4; q++) { const u = (q + 0.5) / 4, px = a[0] + (c[0] - a[0]) * u, py = a[1] + (c[1] - a[1]) * u + 10; line(ctx, [[px, py - 34], [px + (rm() - 0.5) * 8, py - 14], [px + (rm() - 0.5) * 6, py + 8]], { w: 1.1, seed: hash(seed, 'fc', k, q), taper: 0.6, color: shade(mc, 0.5) }); } }
       for (let k = 0; k < 11; k++) { const a = Math.PI * (0.08 + k * 0.077 + (rm() - 0.5) * 0.04), r0 = mw * (0.5 + rm() * 0.4), tx = cx0 + Math.cos(a) * r0, ty = neckY + 30 + Math.sin(a) * (60 + rm() * 30); // ermine tails: small black teardrops, scattered (never a regular arc: it reads as a face)
-        shape(ctx, [[tx, ty - 6], [tx + 3.5, ty - 1], [tx + 2, ty + 6], [tx, ty + 12, 'c'], [tx - 2, ty + 6], [tx - 3.5, ty - 1]], INK, { line: false }); } }
+        const ek = Math.min(1, 2.4 / (Math.sqrt(Math.abs(ctx.getTransform().a * ctx.getTransform().d)) || 1)); // a tail is at most ~45 px on screen: in an ECU they stay small marks, not drops
+        shape(ctx, [[tx, ty - 6 * ek], [tx + 3.5 * ek, ty - ek], [tx + 2 * ek, ty + 6 * ek], [tx, ty + 12 * ek, 'c'], [tx - 2 * ek, ty + 6 * ek], [tx - 3.5 * ek, ty - ek]], INK, { line: false }); } }
   }
   ctx.save(); ctx.translate(fxs * 0.6, neckY - 50 * HS - 14); ctx.scale(HS, HS); const hp = { turn: tr, ...(pose.head || {}) }; drawHead(ctx, spec, hp, hash(seed, 'head')); ctx.restore();
   // front arms

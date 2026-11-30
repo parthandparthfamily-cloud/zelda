@@ -144,7 +144,7 @@ export function beat(words, { at, cut, q }) {
       { t: tBld + 0.04, f: frame((hB.x + hC.x) / 2 - 10, hC.y + 100, 2.6), e: 'move', frames: 8, drift: DRIFT.slow },
       { t: tPun, f: frame(hBl.x - 40, hBl.y + 130, 2.6), e: 'move', frames: 11, drift: DRIFT.med }],
   { bg: DAY, overlay: lateDay(0.13), out: { type: 'hard' } });
-  { const cam = s35.camera; s35.camera = (lt, d) => { const c = cam(lt, d); return { ...c, x: c.x + 22 * lt }; }; } // the truck never stops dead: slow pan right
+  { const cam = s35.camera; s35.camera = (lt, d) => { const c = cam(lt, d); return { ...c, x: c.x + 34 * lt }; }; } // the truck never stops dead: slow pan right
 
   // ---------- S36 — the builder MS: his arm rises and points off right (smear) on "points"; the whip follows the point ----------
   const dur36 = t37 - t36, tPts = at('points') - t36, tMan = at('man', 75) - t36;
@@ -174,7 +174,7 @@ export function beat(words, { at, cut, q }) {
 
   // ---------- S37 — ENDING_WALK: low angle on the bridge deck, the builder walks toward us flanked by the two liars ----------
   const tLet = at('Let', 76.9) - t37, tIt = at('it', 78.2) - t37, tEv = at('Every', 78) - t37;
-  const VPy = 1090, F = 2580, HC = 0.917, WD = 1.4, HP = 1.45, VC = 1.1; // perspective camera on the deck (metres)
+  const VPy = 1090, F = 2580, HC = 0.917, WD = 1.4, HP = 1.45, VC = 1.7; // perspective camera on the deck (metres)
   const pj = (X, Y, Z) => [540 + F * X / Z, VPy + F * (HC - Y) / Z];
   const sAt = (Z) => F * 1.75 / (Z * 581);
   // light cycle: afternoon → dusk → night, starting on "Every"; night (0.5) reached ~1.25 s later and held
@@ -239,7 +239,7 @@ export function beat(words, { at, cut, q }) {
         drawPerson(c, rB, { ...R, head: { expr: 'weary', lid: blinkLid(t2, [2.3]) ?? 0.5, look: glanceR ? [-0.8, 0.1] : [-0.1, 1], tilt: -0.05 }, armL: arms(R, -1), armR: arms(R, 1) }, 372);
         drawPerson(c, builder, { ...B, head: { expr: 'neutral', lid: blinkLid(t2, [2.0, 3.5]) ?? 0.5, look: [0, 0.05], mouth: mouthAt(lt, [[tLet, tIt + 0.05]], 'closed', 37) }, armL: arms(B, -1), armR: arms(B, 1) }, 373);
       } },
-  ], [{ t: 0, f: frame(540, 1010, 1.0), drift: 0.035 }],
+  ], [{ t: 0, f: frame(540, 1010, 1.0), drift: 0.06 }],
   { bg: DAY, overlay: (ctx, lt) => { const p = pal(phase(lt)); applyMultiply(ctx, softMul(dayLight(phase(lt)).mul, p.k)); } });
 
   return [s33, s34, s35, s36, s37];

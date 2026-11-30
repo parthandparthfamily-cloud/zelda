@@ -116,7 +116,7 @@ function throneBack(c, seed = 800) {
   for (let k = 0; k < 6; k++) { const a = Math.PI * (0.62 + k * 0.035), y0 = top + 150 + k * 90; for (const sd of [-1, 1]) shape(c, ellipsePts(cx + sd * w * (0.41 - k * 0.002), y0 + 260, 9, 9, 8), P.redOrange, { w: 1.4, seed: hash(seed, 'stud', k, sd) }); }
 }
 function armrests(c, seed = 820) {
-  const { cx } = TH, y0 = 1650, gold = P.mustard;
+  const { cx } = TH, y0 = 1800, gold = P.mustard;
   for (const sd of [-1, 1]) {
     const xi = cx + sd * 205, xo = cx + sd * 322;
     shape(c, [[xi, y0 + 10, 'c'], [xo, y0 + 10, 'c'], [xo + sd * 10, y0 + 900, 'c'], [xi, y0 + 900, 'c']], gold, { w: 3, seed: hash(seed, 'p', sd), heavy: 1.2 });
@@ -136,12 +136,15 @@ function lap(c, seed = 840) {
   c.save(); c.clip(pathFrom(lp)); c.fillStyle = rd;
   c.beginPath(); c.moveTo(cx - 40, y0 + 80); c.quadraticCurveTo(cx, y0 + 260, cx - 30, y0 + 1000); c.lineTo(cx + 60, y0 + 1000); c.quadraticCurveTo(cx + 40, y0 + 260, cx + 40, y0 + 80); c.closePath(); c.fill(); // valley between the knees
   c.fillStyle = shade(red, 0.86); c.beginPath(); c.ellipse(cx + 180, y0 + 520, 120, 420, 0.05, 0, 6.28); c.fill(); // shade side
+  const rw = mulberry32(hash('lapweave', seed)); for (let i = 0; i < 150; i++) { const px = cx - 240 + rw() * 480, py = y0 + rw() * 1000; line(c, [[px, py], [px + 10 + rw() * 10, py + (rw() - 0.5) * 4]], { w: 1.4, seed: hash(seed, 'wv', i), color: rd, taper: 0.4, minPx: 1.8 }); }
+  for (let k = 0; k < 9; k++) { const px = cx - 220 + rw() * 440, py = y0 + 420 + rw() * 500; line(c, [[px, py], [px + (rw() - 0.5) * 30, py + 120 + rw() * 160], [px + (rw() - 0.5) * 40, py + 260 + rw() * 200]], { w: 1.8, seed: hash(seed, 'sh', k), color: rd, taper: 0.4 }); } // shin folds
   c.restore();
   for (const sd of [-1, 1]) { line(c, ellipsePts(cx + sd * 120, y0 + 300, 122, 110, 20).slice(10, 21), { w: 2.4, seed: hash(seed, 'kn', sd), taper: 0.3 }); // knee domes
     for (let k = 0; k < 4; k++) line(c, [[cx + sd * (60 + k * 40), y0 + 60 + k * 20], [cx + sd * (80 + k * 50), y0 + 180 + k * 30], [cx + sd * (70 + k * 55), y0 + 260 + k * 40]], { w: 1.6, seed: hash(seed, 'tf', sd, k), taper: 0.4, color: rd }); }
   const sp = shape(c, [[cx - 46, y0 - 30, 'c'], [cx + 46, y0 - 30, 'c'], [cx + 58, y0 + 1000, 'c'], [cx - 52, y0 + 1000, 'c']], P.mustard, { w: 2.4, seed: hash(seed, 'stole') });
   for (const sd of [-1, 1]) dashed(c, [[cx + sd * 34, y0 - 20], [cx + sd * 42, y0 + 990]], { seed: hash(seed, 'sd', sd), w: 1.2, on: 0.012, off: 0.01 });
-  for (let k = 0; k < 6; k++) { const y = y0 + 60 + k * 150; shape(c, [[cx, y - 30], [cx + 22, y], [cx, y + 30], [cx - 22, y]], P.redOrange, { w: 1.6, seed: hash(seed, 'dm', k) }); }
+  for (let k = 0; k < 6; k++) { const y = y0 + 60 + k * 150; shape(c, [[cx, y - 30], [cx + 22, y], [cx, y + 30], [cx - 22, y]], P.redOrange, { w: 1.6, seed: hash(seed, 'dm', k) });
+    for (const sd of [-1, 1]) for (let q = 0; q < 3; q++) line(c, [[cx + sd * 10, y + 40 + q * 22], [cx + sd * 26, y + 50 + q * 22]], { w: 1.2, seed: hash(seed, 'em', k, sd, q), color: '#b8902a', taper: 0.4 }); } // embroidery ticks
   shape(c, [[cx - 215, y0 - 52], [cx + 215, y0 - 52], [cx + 220, y0 + 2], [cx - 220, y0 + 2]], P.mustard, { w: 2.6, seed: hash(seed, 'belt') }); // waist band covers the seam
   for (let k = 0; k < 2; k++) dashed(c, [[cx - 205, y0 - 40 + k * 26], [cx + 205, y0 - 40 + k * 26]], { seed: hash(seed, 'bd', k), w: 1.1, on: 0.02, off: 0.015 });
   shape(c, ellipsePts(cx, y0 - 25, 26, 22, 12), '#2f6fb0', { w: 2, seed: hash(seed, 'bg') });
@@ -207,8 +210,8 @@ export function beat(words, { at, cut, q }) {
   const HD6 = 0.9; // the stone hand rides a nearer plane
   const handAt = (lt) => { // wrist world position on the hand's plane (depth 0.9): rises 6 f on an ease-out arc, lands on "stone"
     const ex = 540 + (fA.x - 540) / HD6, ey = 960 + (fA.y - 960) / HD6, z = Math.pow(fA.zoom, 1 / HD6);
-    const end = [ex + (790 - 540) / z, ey + (1150 - 960) / z], start = [end[0] + 60, end[1] + 380];
-    const u = ease.land(clamp01((lt - (tSt - 6 / FPS)) / (6 / FPS))), bow = Math.sin(Math.PI * u) * 0.14 * 380;
+    const end = [ex + (805 - 540) / z, ey + (1430 - 960) / z], start = [end[0] + 50, end[1] + 300];
+    const u = ease.land(clamp01((lt - (tSt - 6 / FPS)) / (6 / FPS))), bow = Math.sin(Math.PI * u) * 0.14 * 300;
     return [lerp(start[0], end[0], u) + bow, lerp(start[1], end[1], u), u];
   };
   const s06 = multiKey(c6, c7, [
@@ -229,13 +232,13 @@ export function beat(words, { at, cut, q }) {
         const t2 = on2(lt), x0 = wx + 70, y0 = wy + 330, L = Math.hypot(wx - x0, wy - y0), dx = (wx - x0) / L, dy = (wy - y0) / L, sx = wx + dx * 92, sy = wy + dy * 92, sk = rivalA.skin[0];
         forearm(c, x0, y0, wx, wy, { robe: P.paleRose, skin: sk, grip: 'fist', ring: true, side: -1, seed: 65, w: 40, handScale: 1.3 });
         if (u > 0.5) crumbs(c, sx, sy + 30, 70, t2, tSt + 0.02, 66, 14);
-        cheapStone(c, sx, sy, 40, 67);
+        cheapStone(c, sx, sy, 34, 67);
         shape(c, [[sx - 52, sy + 34], [sx - 30, sy + 4], [sx - 12, sy + 10], [sx - 22, sy + 40], [sx - 40, sy + 56]], sk, { w: 2.2, seed: 68 }); // thumb over the stone
         shape(c, ellipsePts(sx - 24, sy + 14, 6, 8, 8, 0.6), '#f3b4b0', { w: 1, seed: 69 });
         for (const k of [0, 1, 2]) shape(c, ellipsePts(sx + 14 + k * 16, sy + 36 - k * 4, 10, 12, 10), sk, { w: 1.8, seed: hash(70, k) }); // fingertips curled round the back
       } },
-  ], [{ t: 0, f: { ...fA, zoom: fA.zoom * 0.94 }, drift: DRIFT.med },
-      { t: tGd, f: fP, e: 'move', frames: 14, drift: DRIFT.med }], { bg: P.wall, out: { type: 'whip_h', dir: 1 } });
+  ], [{ t: 0, f: { ...fA, zoom: fA.zoom * 0.9 }, drift: DRIFT.fast },
+      { t: tGd, f: fP, e: 'move', frames: 14, drift: DRIFT.fast }], { bg: P.wall, out: { type: 'whip_h', dir: 1 } });
   { const cam = s06.camera; s06.camera = (lt, d) => ({ ...cam(lt, d), aperture: 12, focus: 1 }); }
 
   // ---------- S07 — the imagined NEW bridge (pale fresh stone, scaffold) packed with townsfolk; dusk-warm light (imagined).
@@ -271,9 +274,9 @@ export function beat(words, { at, cut, q }) {
     { depth: 0.8, fn: (c, lt) => { // near bank: dark earth, reeds swaying on 2s
         bank(c, [[-1200, 1860], [100, 1800], [700, 1870], [2200, 1820], [2200, 3200], [-1200, 3200]], { color: '#4a2838', seed: 90, tufts: 180 });
         const t2 = on2(lt); for (let k = 0; k < 46; k++) { const r = mulberry32(hash(91, k)), x = -900 + r() * 2900, sway = Math.sin(t2 * 2 + k) * 8; line(c, [[x, 1900 + r() * 80], [x + sway + 8, 1700 + r() * 90]], { w: 1.8, seed: 92 + k, color: '#2a1a24', taper: 0.6 }); } } },
-  ], [{ t: 0, f: frame(600, 1120, 1.2), drift: DRIFT.med },
+  ], [{ t: 0, f: frame(600, 1120, 1.15), drift: DRIFT.fast },
       { t: tCol, f: put(crackPts[7][0], crackPts[7][1], 2.5, 540, 1000), e: 'punch', frames: 8, drift: DRIFT.slow },
-      { t: tHun, f: frame(560, 1010, 1.12), e: 'move', frames: 18, drift: DRIFT.med }],
+      { t: tHun, f: frame(560, 1010, 1.12), e: 'move', frames: 18, drift: DRIFT.fast }],
   { bg: P.sky, overlay: (ctx) => applyMultiply(ctx, dusk), out: { type: 'zoom_through' } });
 
   // ---------- the throne set (S08, S09) ----------
@@ -294,7 +297,7 @@ export function beat(words, { at, cut, q }) {
   const s08 = multiKey(c8, c9, throneLayers((c, lt) => {
       const t2 = on2(lt), lid = lerp(0.5, 0.86, ease.move((t2 - tBel) / (12 / FPS)));
       drawPerson(c, king, { ...KG, turn: 0, head: { expr: 'smug', look: [0, 0.35], lid: blinkLid(t2, [0.04]) ?? lid, mouth: 'closed' },
-        armL: { hand: [-81, 133], grip: 'relaxed', ring: true }, armR: { hand: [81, 133], grip: 'relaxed', ring: true } }, 101);
+        armL: { hand: [-70, 225], grip: 'relaxed', ring: true }, armR: { hand: [70, 225], grip: 'relaxed', ring: true } }, 101);
     }),
     [{ t: 0, f: put(HK.x, HK.y, 1.35, 540, 0.31 * H), drift: DRIFT.fast },
      { t: tBel, f: put(HK.x, eyeY, 7.4, 540, 0.38 * H), e: 'punch', frames: 8, drift: DRIFT.med }], { bg: P.wall, out: { type: 'hard' } });
@@ -305,8 +308,8 @@ export function beat(words, { at, cut, q }) {
   const tEx = at('Execute') - c9, tHim = at('him', 17) - c9 + 0.1;
   const KG9 = { ...KG, turn: 0.32 }, HK9 = headAt(KG9, king);
   const fSw = Math.round(tEx * FPS) - 3; // swing start frame: the smear frame (f+3) sits on the word
-  const ROOT = [KG.x - 118, 1500], REST = [KG.x - 262, 1665], AIM = [KG.x - 130, 1690];
-  const armAt = (u) => { const bow = Math.sin(Math.PI * clamp01(u)) * 150; return [lerp(REST[0], AIM[0], u) - bow * 0.45, lerp(REST[1], AIM[1], u) - bow, lerp(1.4, 2.6, u)]; };
+  const ROOT = [KG.x - 118, 1500], REST = [KG.x - 236, 1800], AIM = [KG.x - 100, 1650];
+  const armAt = (u) => { const bow = Math.sin(Math.PI * clamp01(u)) * 150; return [lerp(REST[0], AIM[0], u) - bow * 0.45, lerp(REST[1], AIM[1], u) - bow, lerp(1.4, 2.9, u)]; };
   const drawSleeve = (c, u, inkOn = true) => { // cone from under the mantle to a cuff opening that turns toward the lens
     const [wx, wy, sc] = armAt(u), g = Math.atan2(wy - ROOT[1], wx - ROOT[0]), nx = -Math.sin(g), ny = Math.cos(g), cw = 42 * sc, rw = 64;
     const o = inkOn ? { w: 3, seed: 110, heavy: 1.2 } : { line: false };
@@ -319,7 +322,7 @@ export function beat(words, { at, cut, q }) {
   const s09 = multiKey(c9, c8 + 99, throneLayers((c, lt) => {
       const t2 = on2(lt), f = Math.round(lt * FPS) - fSw, u = ease.smearSwing(f / 9, 10);
       drawPerson(c, king, { ...KG9, head: { expr: 'stern', look: [-0.3, 0.35], lid: 0.3, mouth: mouthAt(lt, [[tEx, tHim]], 'frown', 9) },
-        armL: { hand: [70, 110], grip: 'relaxed' }, armR: { hand: [81, 133], grip: 'relaxed', ring: true } }, 101); // armL tucked behind the robe: the swinging arm is drawn in front
+        armL: { hand: [70, 110], grip: 'relaxed' }, armR: { hand: [70, 225], grip: 'relaxed', ring: true } }, 101); // armL tucked behind the robe: the swinging arm is drawn in front
     }, (c, lt) => {
       const f = Math.round(lt * FPS) - fSw, u = ease.smearSwing(f / 9, 10), sk = king.skin[0];
       if (f === 3) { // the smear frame: ghosts along the arc + the stretched limb, blurred
@@ -329,8 +332,8 @@ export function beat(words, { at, cut, q }) {
         forearm(c, ROOT[0], ROOT[1], REST[0], REST[1], { robe: P.redOrange, skin: sk, grip: 'relaxed', ring: true, side: -1, seed: 115, w: 58, handScale: 1.4 });
       } else { const [wx, wy, sc, g] = drawSleeve(c, u); pointAtLens(c, wx + Math.cos(g) * 20 * sc, wy + Math.sin(g) * 20 * sc, sc, g - Math.PI / 2 + 0.5, sk, 114); }
     }),
-    [{ t: 0, f: put(HK9.x, HK9.y, 1.05, 540, 0.27 * H), drift: DRIFT.med },
-     { t: tEx, f: put(HK9.x - 20, HK9.y, 1.32, 560, 0.27 * H), e: 'land', frames: 9, drift: DRIFT.med }], { bg: P.wall, out: { type: 'whip_h', dir: 1 } });
+    [{ t: 0, f: put(HK9.x, HK9.y, 1.05, 540, 0.27 * H), drift: DRIFT.fast },
+     { t: tEx, f: put(HK9.x - 20, HK9.y, 1.42, 560, 0.27 * H), e: 'land', frames: 9, drift: DRIFT.fast }], { bg: P.wall, out: { type: 'whip_h', dir: 1 } });
   { const cam = s09.camera; s09.camera = (lt, d) => ({ ...cam(lt, d), aperture: 10, focus: 1 }); }
 
   return [s05, s06, s07, s08, s09];

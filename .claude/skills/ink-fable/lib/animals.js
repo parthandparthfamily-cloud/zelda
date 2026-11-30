@@ -64,7 +64,7 @@ function mk(ctx, pose, seed) {
     ln: (pts, o = {}) => line(ctx, pts, { light, ...o }),
     fill: (pts, color) => { ctx.save(); ctx.fillStyle = color; ctx.fill(pathFrom(smooth(pts, true, 8))); ctx.restore(); },
     W: (p) => [x + dir * s * p[0], y + s * p[1]],
-    call: (fn, arg) => { ctx.save(); ctx.setTransform(outer); fn(ctx, arg); ctx.restore(); },
+    call: (fn, arg, clipY = null) => { ctx.save(); ctx.setTransform(outer); if (clipY != null) { ctx.beginPath(); ctx.rect(-1e5, -1e5, 2e5, 1e5 + clipY); ctx.clip(); } fn(ctx, arg); ctx.restore(); },
     clip: (poly, fn) => { ctx.save(); ctx.clip(pathFrom(poly)); fn(); ctx.restore(); },
   };
 }
@@ -171,8 +171,15 @@ function hoofSide(K, kind, F, ang, size, col, coat, seed, feather = null) {
 }
 
 // ---------- common side drawing ----------
-function sideLeg(K, R, kind, lg, fill, hoofCol, coat, feather) {
+function sideLeg(K, R, kind, lg, fill, hoofCol, coat, feather, body = null) {
   const L = R[lg.name[1]], isH = lg.name[1] === 'H';
+  if (body) { // the leg's top merges into the barrel: clip it to (body ∪ everything below the hip) so it never bulges out
+    let a = 0; for (let i = 0; i < body.length; i++) { const p = body[i], q = body[(i + 1) % body.length]; a += p[0] * q[1] - q[0] * p[1]; }
+    const y0 = lg.hip[1] + 10, rc = [[-3000, y0], [3000, y0], [3000, 3000], [-3000, 3000]], rect = a >= 0 ? rc : rc.slice().reverse();
+    let ra = 0; for (let i = 0; i < 4; i++) { const p = rect[i], q = rect[(i + 1) % 4]; ra += p[0] * q[1] - q[0] * p[1]; }
+    const path = pathFrom(body); path.addPath(pathFrom(Math.sign(ra) === Math.sign(a) ? rect : rect.slice().reverse()));
+    K.ctx.save(); K.ctx.clip(path); sideLeg(K, R, kind, lg, fill, hoofCol, coat, feather, null); K.ctx.restore(); return;
+  }
   const top = [lg.hip[0] + (isH ? -14 : 4), lg.hip[1] - (isH ? 96 : 70)];
   const chain = [top, lg.hip, mix(lg.hip, lg.J, 0.55), lg.J, mix(lg.J, lg.F, 0.5), lg.F];
   const sd = K.S('leg', lg.name);
@@ -187,15 +194,15 @@ function sideLeg(K, R, kind, lg, fill, hoofCol, coat, feather) {
       K.ln(c, { w: 2.4, seed: hash(sd, 'm'), taper: 0.35, heavy: 0.8 });
       clusters(K, lb.poly, [lg.hip[0] - 60, lg.hip[1] - 40, 120, (lg.J[1] - lg.hip[1]) + 40], 4, { seed: hash(sd, 'cl'), len: 14, dir: Math.PI / 2 + 0.3 }); }
   }
-  const ang = lg.swing * (lg.dev * 0.8 + (isH ? 0.55 : 1.0));
+  const ang = kind === 'elephant' ? lg.swing * (lg.dev * 0.3 + 0.12) : lg.swing * (lg.dev * 0.8 + (isH ? 0.55 : 1.0));
   hoofSide(K, kind, lg.F, ang, R.hoofW, hoofCol, fill, hash(sd, 'hoof'), feather);
 }
 // tail: tapered hair mass hanging from root, segments lag the walk phase (follow-through in closed form)
-function tailMass(K, root, segs, widths, phase, amp, color, seed, { tuft = true, thin = false } = {}) {
+function tailMass(K, root, segs, widths, phase, amp, color, seed, { tuft = true, thin = false, w: tw = 8 } = {}) {
   const pts = [root]; let a = Math.PI / 2 + 0.35;
   for (let k = 0; k < segs.length; k++) { a += segs[k][1] + amp * (0.4 + k * 0.3) * Math.sin(TAU * (phase - 0.12 - k * 0.05)); const p = pts[pts.length - 1]; pts.push([p[0] + Math.cos(a) * segs[k][0], p[1] + Math.sin(a) * segs[k][0]]); }
   if (thin) { // ox / elephant: thin rope tail + tuft at the end
-    K.ln(pts, { w: 6, seed, color: shade(color, 0.9), taper: 0.05 }); K.ln(pts, { w: 2.0, seed: hash(seed, 'o'), taper: 0.05 });
+    K.ln(pts, { w: tw, seed, color: shade(color, 0.9), taper: 0.05 }); K.ln(pts.map((p) => [p[0] - tw * 0.6, p[1]]), { w: 1.6, seed: hash(seed, 'o'), taper: 0.1 });
     const e = pts[pts.length - 1], b = pts[pts.length - 2], d = Math.atan2(e[1] - b[1], e[0] - b[0]);
     const tp = K.sh([rot([e[0] - 12, e[1] - 30], d - Math.PI / 2, e), rot([e[0] + 12, e[1] - 30], d - Math.PI / 2, e), rot([e[0] + 20, e[1] + 30], d - Math.PI / 2, e), rot([e[0] + 4, e[1] + 46], d - Math.PI / 2, e), rot([e[0] - 10, e[1] + 40], d - Math.PI / 2, e), rot([e[0] - 20, e[1] + 26], d - Math.PI / 2, e)], INK, { w: 2, seed: hash(seed, 'tuft') });
     return pts;
@@ -239,7 +246,9 @@ function horseSide(ctx, spec, pose, seed) {
   ticks(K, bp, { seed: K.S('btk'), every: 30, len: 16, from: 0.0, to: 0.42 });
   ticks(K, bp, { seed: K.S('btk2'), every: 40, len: 12, from: 0.5, to: 0.75, density: 0.6 });
   for (let k = 0; k < 4; k++) dashed(K.ctx, [[-30 + k * 34, -420 + k * 4], [-12 + k * 34, -350], [-36 + k * 34, -282]], { seed: K.S('rib', k), w: 1.2, on: 0.12, off: 0.1 }); // ribs
-  clusters(K, bp, [-240, -440, 460, 170], 9, { seed: K.S('bcl'), len: 16, dir: Math.PI / 2 + 0.6 });
+  clusters(K, bp, [-240, -440, 460, 170], 16, { seed: K.S('bcl'), len: 16, dir: Math.PI / 2 + 0.6 });
+  clusters(K, bp, [-280, -320, 560, 70], 8, { seed: K.S('bcl2'), len: 12, dir: Math.PI / 2 - 0.2, color: shade(coat, 0.55) });
+  K.ln([[-150, -452], [-120, -380], [-160, -300]], { w: 2.2, seed: K.S('haunch'), taper: 0.4, heavy: 0.8 }); // haunch / stifle line
   // neck (fill + open crest/throat lines; base merges into the body), mane on the crest
   const pv = [240, -430]; ctx2.save(); ctx2.translate(pv[0], pv[1]); ctx2.rotate(nod * 0.5); ctx2.translate(-pv[0], -pv[1]);
   const crest = [[120, -466], [205, -536], [290, -616], [352, -664]], throat = [[408, -604], [356, -520], [308, -420], [282, -330]];
@@ -266,14 +275,23 @@ function horseSide(ctx, spec, pose, seed) {
     K.clip(cl, () => { K.fill([[-150, -350], [90, -360], [90, -300], [-150, -300]], tr); });
     K.ln([[-138, -350], [68, -358]], { w: 1.6, seed: K.S('st') }); dashed(K.ctx, [[-120, -440], [44, -448]], { seed: K.S('sd'), w: 1.1 });
     for (let k = 0; k < 3; k++) K.ln([[-90 + k * 50, -440], [-94 + k * 52, -360]], { w: 1.3, seed: K.S('scf', k), color: shade(sc, 0.65), taper: 0.5 });
-    K.sh([[-112, -508], [-90, -470], [-20, -462], [34, -470], [52, -500], [62, -476], [40, -440], [-100, -440], [-128, -470]], P.maroon, { w: 2.6, seed: K.S('seat') });
     out.saddle = [-36, -470 + bob];
-    if (spec.rider) { ctx2.restore(); ctx2.restore(); K.call(spec.rider, { x: K.W(out.saddle)[0], y: K.W(out.saddle)[1], s: K.s, dir: K.dir }); ctx2.save(); ctx2.translate(0, bob); ctx2.save(); ctx2.translate(pv[0], pv[1]); ctx2.rotate(nod * 0.5); ctx2.translate(-pv[0], -pv[1]); }
-    K.ln([[-6, -460], [2, -330]], { w: 7, seed: K.S('gth'), color: P.brown, taper: 0.05 }); // stirrup leather
-    K.sh([[-18, -340], [20, -340], [14, -306], [-12, -306]], P.slate, { w: 2, seed: K.S('stp') });
+    K.sh([[-118, -500], [-96, -468], [-20, -460], [30, -466], [48, -492], [60, -470], [40, -440], [-104, -440], [-132, -468]], P.maroon, { w: 2.6, seed: K.S('seat') });
+    if (spec.rider) { // rider clipped at the seat line (hips sink into the saddle); the kit draws the near leg on the flank
+      ctx2.restore(); ctx2.restore(); K.call(spec.rider, { x: K.W(out.saddle)[0], y: K.W(out.saddle)[1], s: K.s, dir: K.dir, view: 'side' }, K.W([0, -452 + bob])[1]);
+      ctx2.save(); ctx2.translate(0, bob); ctx2.save(); ctx2.translate(pv[0], pv[1]); ctx2.rotate(nod * 0.5); ctx2.translate(-pv[0], -pv[1]); }
+    K.sh([[54, -498], [64, -472], [44, -446], [26, -458]], P.maroon, { w: 2.2, seed: K.S('pommel') }); // pommel over the rider's hips
+    K.ln([[-6, -460], [2, -334]], { w: 7, seed: K.S('gth'), color: P.brown, taper: 0.05 }); // stirrup leather
+    if (spec.rider && spec.riderLeg !== null) { const lc = spec.riderLeg || P.slateDark, bc = spec.riderBoot || P.maroon; // seated near leg: thigh along the saddle, shin down the flank, boot in the stirrup
+      const th = K.sh([[-70, -486], [10, -478], [56, -456], [70, -420], [44, -400], [-10, -432], [-74, -440]], lc, { w: 2.6, seed: K.S('thigh') });
+      K.sh([[40, -436], [70, -420], [58, -360], [36, -330], [8, -334], [22, -380]], lc, { w: 2.6, seed: K.S('shin') });
+      K.ln([[-40, -470], [20, -456], [52, -432]], { w: 1.4, seed: K.S('thf'), taper: 0.5, color: shade(lc, 0.6) });
+      K.sh([[6, -350], [44, -350], [62, -326], [78, -314], [74, -300], [8, -302], [0, -326]], bc, { w: 2.4, seed: K.S('boot') }); }
+    K.sh([[-16, -318], [26, -318], [20, -296], [-10, -296]], P.slate, { w: 2, seed: K.S('stp') });
   }
   ctx2.restore(); ctx2.restore();
-  for (const lg of legs.filter((l) => !l.far)) sideLeg(K, R, 'horse', lg, coat, hoofC, coat, feather);
+  const bodyB = bp.map((p) => [p[0], p[1] + bob]);
+  for (const lg of legs.filter((l) => !l.far)) sideLeg(K, R, 'horse', lg, coat, hoofC, coat, feather, bodyB);
   // head (in front of everything)
   ctx2.save(); ctx2.translate(0, bob); ctx2.translate(pv[0], pv[1]); ctx2.rotate(nod * 0.5); ctx2.translate(-pv[0], -pv[1]);
   ctx2.save(); ctx2.translate(352, -664); const th = 0.98 + nod + (hp.pitch || 0); ctx2.rotate(th);
@@ -326,14 +344,14 @@ function horseFront(ctx, spec, pose, seed) {
   const bob = A * 5 * Math.cos(2 * TAU * w), sway = A * 7 * Math.sin(TAU * w), nod = A * 10 * Math.sin(2 * TAU * (w - 0.06));
   const feet = [];
   // hind legs (behind, smaller, higher on screen)
-  frontLegPair(K, 'H', { x: 96, top: -360, knee: -190, ground: -34, sc: 0.84, w: [118, 80, 58, 44] }, w, g, A, shade(coat, 0.8), hoofC, 'horse', feet, sway);
+  frontLegPair(K, 'H', { x: 100, top: -360, knee: -190, ground: -34, sc: 0.84, w: [130, 92, 68, 56] }, w, g, A, shade(coat, 0.8), hoofC, 'horse', feet, sway);
   const ctx2 = K.ctx; ctx2.save(); ctx2.translate(sway, bob);
   const bar = K.sh(ellipsePts(0, -380, 168, 118, 18), shade(coat, 0.92), { w: 3, seed: K.S('bar') });
   inside(K, bar, [[-200, -330], [200, -330], [200, -200], [-200, -200]], shade(coat, 0.8));
   let out = { kind: 'horse', gait: pose.gait, head: [0, -640], top: -880, saddle: [0, -500 + bob], hitch: null };
   if (spec.saddle || spec.rider) { const sc = spec.saddle?.color || P.redOrange, tr = spec.saddle?.trim || P.mustard;
     for (const sd of [-1, 1]) { const cl = K.sh([[sd * 120, -480], [sd * 176, -440], [sd * 186, -330], [sd * 140, -320]], sc, { w: 2.4, seed: K.S('scf', sd) }); K.clip(cl, () => K.fill([[sd * 100, -350], [sd * 200, -350], [sd * 200, -300], [sd * 100, -300]], tr)); }
-    if (spec.rider) { ctx2.restore(); K.call(spec.rider, { x: K.W([sway, -500 + bob])[0], y: K.W([sway, -500 + bob])[1], s: K.s, dir: K.dir, view: 'front' }); ctx2.save(); ctx2.translate(sway, bob); } }
+    if (spec.rider) { ctx2.restore(); K.call(spec.rider, { x: K.W([sway, -500 + bob])[0], y: K.W([sway, -500 + bob])[1], s: K.s, dir: K.dir, view: 'front' }, K.W([0, -470 + bob])[1]); ctx2.save(); ctx2.translate(sway, bob); } }
   // chest
   const ch = K.sh([[-122, -486], [-150, -410], [-140, -330], [-92, -276], [0, -262], [92, -276], [140, -330], [150, -410], [122, -486], [60, -520], [-60, -520]], coat, { w: 3.2, heavy: 1.2, seed: K.S('chest') });
   K.ln([[0, -470], [-4, -380], [0, -290]], { w: 1.8, seed: K.S('cgr'), taper: 0.4 });
@@ -342,13 +360,14 @@ function horseFront(ctx, spec, pose, seed) {
   clusters(K, ch, [-130, -470, 260, 180], 6, { seed: K.S('ccl'), len: 14, dir: Math.PI / 2 });
   if (spec.harness) { const hc = spec.harness.color || P.maroon; K.sh([[-96, -560], [0, -600], [96, -560], [118, -470], [80, -440], [64, -500], [0, -540], [-64, -500], [-80, -440], [-118, -470]], hc, { w: 2.6, seed: K.S('col') }); }
   ctx2.restore();
-  frontLegPair(K, 'F', { x: 70, top: -300, knee: -168, ground: 0, sc: 1, w: [96, 70, 56, 48] }, w, g, A, coat, hoofC, 'horse', feet, sway, shade(coat, 0.9));
+  frontLegPair(K, 'F', { x: 74, top: -300, knee: -168, ground: 0, sc: 1, w: [112, 84, 68, 58] }, w, g, A, coat, hoofC, 'horse', feet, sway, shade(coat, 0.9));
   // neck + head
   ctx2.save(); ctx2.translate(sway * 1.2, bob + nod);
   const nk = K.sh([[-72, -500], [-62, -610], [-44, -668], [44, -668], [62, -610], [72, -500]], coat, { line: false });
   for (const sd of [-1, 1]) K.ln([[sd * 44, -668], [sd * 62, -610], [sd * 72, -500]], { w: 3, heavy: 1.1, seed: K.S('nk', sd) });
   { const mp = K.sh([[40, -690], [76, -640], [92, -560], [100, -500], [86, -510], [80, -470], [66, -520], [58, -490], [52, -560]], mane, { w: 2.4, seed: K.S('fmane') });
     hairStrokes(K.ctx, mp, [30, -700, 80, 230], { n: Math.round(18 * K.dk), len: 50, dir: Math.PI / 2 + 0.2, seed: K.S('fmh'), width: 1, color: shade(mane, 1.6) }); }
+  ctx2.save(); ctx2.translate(0, -540); ctx2.scale(1.14, 1.14); ctx2.translate(0, 540); // caricature: big head
   for (const sd of [-1, 1]) { const tw = A * 0.1 * Math.sin(TAU * (w - 0.15) + (sd > 0 ? 1 : 0)); const b = [sd * 36, -770];
     const ep = [[b[0] - sd * 14, b[1] + 6], rot([sd * 52, -830], tw * sd, b), rot([sd * 60, -872], tw * sd, b), rot([sd * 70, -820], tw * sd, b), [b[0] + sd * 22, b[1] + 10]];
     K.sh(ep, coat, { w: 2.4, seed: K.S('fear', sd) }); K.ln([[sd * 40, -780], rot([sd * 56, -830], tw * sd, b), rot([sd * 60, -856], tw * sd, b)], { w: 1.4, seed: K.S('feari', sd), taper: 0.5 }); }
@@ -363,7 +382,7 @@ function horseFront(ctx, spec, pose, seed) {
   hairStrokes(K.ctx, fl, [-30, -800, 60, 90], { n: Math.round(8 * K.dk), len: 36, dir: Math.PI / 2, seed: K.S('ffh'), width: 0.9, color: shade(mane, 1.6) });
   dashed(K.ctx, [[-20, -650], [0, -644], [20, -650]], { seed: K.S('fbd'), w: 1.2 });
   if (spec.saddle || spec.harness || spec.bridle) { const bc = spec.bridle || spec.saddle?.trim || spec.harness?.trim || P.mustard; K.ln([[-48, -600], [0, -592], [48, -600]], { w: 6, color: bc, seed: K.S('fnb'), taper: 0.05 }); }
-  ctx2.restore();
+  ctx2.restore(); ctx2.restore();
   out.head = [sway, -640 + bob + nod];
   const res = { saddle: K.W(out.saddle), head: K.W(out.head), feet, hitch: null, top: K.y - 880 * K.s, stride: strideOf('horse', pose.gait || 'walk') * K.s };
   ctx.restore(); return res;
@@ -417,7 +436,7 @@ function elephantSide(ctx, spec, pose, seed) {
   const legs = legsFor(R, w, gait, bob, walking);
   for (const lg of legs.filter((l) => l.far)) sideLeg(K, R, 'elephant', lg, shade(coat, 0.8), null, shade(coat, 0.8));
   const ctx2 = K.ctx; ctx2.save(); ctx2.translate(0, bob);
-  tailMass(K, [-338, -650], [[80, 0.1], [80, 0.05], [70, 0.0]], null, w, A * 0.1, coat, K.S('tail'), { thin: true });
+  tailMass(K, [-340, -640], [[90, -0.25], [90, -0.12], [70, -0.05]], null, w, A * 0.1, coat, K.S('tail'), { thin: true, w: 11 });
   const body = [[260, -700], [110, -775], [-60, -768], [-210, -735], [-322, -660], [-356, -548], [-340, -440], [-272, -372], [-130, -334], [60, -330], [210, -356], [312, -430], [336, -560], [318, -660]];
   const bp = K.sh(body, coat, { w: 3.6, heavy: 1.3, seed: K.S('body'), gaps: 0.25 });
   inside(K, bp, [[-380, -420], [-150, -390], [60, -380], [340, -420], [340, -300], [-380, -300]], cd);
@@ -427,7 +446,8 @@ function elephantSide(ctx, spec, pose, seed) {
   const out = { kind: 'elephant', gait, head: [430, -650 + bob], top: -810 + bob, saddle: null, hitch: null };
   if (spec.howdah || spec.rider) out.saddle = [-30, -800 + bob], howdahSide(K, spec, out, ctx2, bob);
   ctx2.restore();
-  for (const lg of legs.filter((l) => !l.far)) sideLeg(K, R, 'elephant', lg, coat, null, coat);
+  const bodyB = bp.map((p) => [p[0], p[1] + bob]);
+  for (const lg of legs.filter((l) => !l.far)) sideLeg(K, R, 'elephant', lg, coat, null, coat, null, bodyB);
   // head: far tusk, ear, dome, trunk, near tusk, eye
   ctx2.save(); ctx2.translate(0, bob); const pv = [300, -600]; ctx2.translate(pv[0], pv[1]); ctx2.rotate(nod); ctx2.translate(-pv[0], -pv[1]);
   if (spec.tusks !== false) tusk(K, [450, -505], -8, 0.9, K.S('tk2'), true);
@@ -436,11 +456,11 @@ function elephantSide(ctx, spec, pose, seed) {
   hide(K, hpoly, [260, -800, 240, 300], 12, { seed: K.S('hh') });
   K.clip(hpoly, () => wrinkles(K.ctx, [330, -790, 150, 70], { rows: 3, seed: K.S('fw'), width: 1.2, dash: [0.25, 0.55], curve: 0.25 }));
   // trunk: chain with follow-through swing (closed form, lag per segment)
-  { const segs = 6, pts = [[482, -560]]; let a = Math.PI / 2 - 0.12;
-    for (let k = 0; k < segs; k++) { a += (k >= 4 ? -0.32 : 0.02) + A * 0.07 * Math.sin(TAU * (w - 0.1 - k * 0.06)); const p = pts[k]; pts.push([p[0] + Math.cos(a) * 70, p[1] + Math.sin(a) * 70]); }
-    const wd = [112, 98, 86, 74, 62, 52, 44];
-    const tb = limb(K, pts, wd, coat, K.S('trunk'), { from: 0, w: 3.2 });
-    for (let i = 1; i < 26; i++) { const u = i / 26, f = u * segs, k = Math.floor(f), t = f - k, p = mix(pts[k], pts[Math.min(segs, k + 1)], t), L = mix(tb.Lp[k], tb.Lp[Math.min(segs, k + 1)], t), Rr = mix(tb.Rp[k], tb.Rp[Math.min(segs, k + 1)], t);
+  { const segs = 6, pts = [[472, -640]]; let a = Math.PI / 2 - 0.12;
+    for (let k = 0; k < segs; k++) { a += (k >= 4 ? -0.32 : 0.02) + A * 0.07 * Math.sin(TAU * (w - 0.1 - k * 0.06)); const p = pts[k]; pts.push([p[0] + Math.cos(a) * (k ? 72 : 90), p[1] + Math.sin(a) * (k ? 72 : 90)]); }
+    const wd = [130, 104, 88, 74, 62, 52, 44];
+    const tb = limb(K, pts, wd, coat, K.S('trunk'), { from: 1, w: 3.2 });
+    for (let i = 5; i < 26; i++) { const u = i / 26, f = u * segs, k = Math.floor(f), t = f - k, p = mix(pts[k], pts[Math.min(segs, k + 1)], t), L = mix(tb.Lp[k], tb.Lp[Math.min(segs, k + 1)], t), Rr = mix(tb.Rp[k], tb.Rp[Math.min(segs, k + 1)], t);
       const a0 = mix(L, p, 0.12), b0 = mix(Rr, p, 0.35 + (i % 3) * 0.1); K.ln([a0, [(a0[0] + b0[0]) / 2, (a0[1] + b0[1]) / 2 + 4], b0], { w: 1.3, seed: K.S('ring', i), taper: 0.5 }); }
     const e = pts[segs]; K.sh(ellipsePts(e[0] + 6, e[1] + 6, 22, 14, 12, a), cd, { w: 2.2, seed: K.S('tip') }); K.sh(ellipsePts(e[0] + 8, e[1] + 8, 8, 5, 10, a), '#1d1426', { line: false }); }
   if (spec.tusks !== false) tusk(K, [462, -500], 0, 1, K.S('tk1'), false);
@@ -476,11 +496,11 @@ function howdahSide(K, spec, out, ctx2, bob) {
   for (let k = 0; k < 4; k++) K.ln([[-120 + k * 80, -760], [-126 + k * 82, -620]], { w: 1.3, color: shade(c, 0.6), seed: K.S('capf', k), taper: 0.5 });
   // box: back panel (inside), rider, near panel, posts, canopy
   K.sh([[-150, -900], [100, -900], [100, -790], [-150, -790]], shade(c, 0.55), { w: 2.4, seed: K.S('boxb') });
-  if (spec.rider) { ctx2.restore(); K.call(spec.rider, { x: K.W(out.saddle)[0], y: K.W(out.saddle)[1], s: K.s, dir: K.dir }); ctx2.save(); ctx2.translate(0, bob); }
+  if (spec.rider) { ctx2.restore(); K.call(spec.rider, { x: K.W(out.saddle)[0], y: K.W(out.saddle)[1], s: K.s, dir: K.dir, view: 'side' }, K.W([0, -846 + bob])[1]); ctx2.save(); ctx2.translate(0, bob); }
   for (const x0 of [-150, 100]) K.sh([[x0 - 9, -1040], [x0 + 9, -1040], [x0 + 9, -800], [x0 - 9, -800]], tr, { w: 2, seed: K.S('post', x0) });
-  const bx = K.sh([[-166, -862], [116, -862], [116, -780], [-166, -780]], c, { w: 2.8, heavy: 1.1, seed: K.S('box') });
-  K.clip(bx, () => { K.fill([[-170, -862], [120, -862], [120, -846], [-170, -846]], tr); K.fill([[-170, -796], [120, -796], [120, -780], [-170, -780]], tr); });
-  for (let k = 0; k < 4; k++) { const x0 = -140 + k * 68; K.sh(ellipsePts(x0 + 24, -820, 16, 12, 12), tr, { w: 1.6, seed: K.S('med', k) }); }
+  const bx = K.sh([[-166, -880], [116, -880], [116, -776], [-166, -776]], c, { w: 2.8, heavy: 1.1, seed: K.S('box') });
+  K.clip(bx, () => { K.fill([[-170, -880], [120, -880], [120, -862], [-170, -862]], tr); K.fill([[-170, -794], [120, -794], [120, -776], [-170, -776]], tr); });
+  for (let k = 0; k < 4; k++) { const x0 = -140 + k * 68; K.sh(ellipsePts(x0 + 24, -828, 16, 13, 12), tr, { w: 1.6, seed: K.S('med', k) }); }
   const cp = K.sh([[-200, -1040], [-110, -1100], [-30, -1124], [60, -1100], [150, -1040], [130, -1030], [-180, -1030]], cn, { w: 2.8, heavy: 1.1, seed: K.S('can') });
   for (let k = 0; k < 9; k++) { const x0 = -190 + k * 38; K.sh([[x0, -1034], [x0 + 38, -1034], [x0 + 19, -1006]], tr, { w: 1.4, seed: K.S('scal', k) }); }
   K.clip(cp, () => { for (let k = 0; k < 4; k++) K.ln([[-30, -1122], [-170 + k * 100, -1036]], { w: 1.3, seed: K.S('cr', k), color: shade(cn, 0.6) }); });
@@ -499,7 +519,7 @@ function elephantFront(ctx, spec, pose, seed) {
   const out = { saddle: [0, -800 + bob], top: -820 };
   if (spec.howdah || spec.rider) { const h = spec.howdah || {}, c = h.color || P.redOrange, tr = h.trim || P.mustard, cn = h.canopy || P.teal;
     K.sh([[-130, -920], [130, -920], [130, -800], [-130, -800]], shade(c, 0.55), { w: 2.4, seed: K.S('fbb') });
-    if (spec.rider) { ctx2.restore(); K.call(spec.rider, { x: K.W([sway, -800 + bob])[0], y: K.W([sway, -800 + bob])[1], s: K.s, dir: K.dir, view: 'front' }); ctx2.save(); ctx2.translate(sway, bob); }
+    if (spec.rider) { ctx2.restore(); K.call(spec.rider, { x: K.W([sway, -800 + bob])[0], y: K.W([sway, -800 + bob])[1], s: K.s, dir: K.dir, view: 'front' }, K.W([0, -866 + bob])[1]); ctx2.save(); ctx2.translate(sway, bob); }
     for (const x0 of [-140, 140]) K.sh([[x0 - 9, -1060], [x0 + 9, -1060], [x0 + 9, -820], [x0 - 9, -820]], tr, { w: 2, seed: K.S('fp', x0) });
     const bx = K.sh([[-150, -880], [150, -880], [150, -790], [-150, -790]], c, { w: 2.8, seed: K.S('fbx') });
     K.clip(bx, () => { K.fill([[-160, -880], [160, -880], [160, -864], [-160, -864]], tr); });
@@ -525,7 +545,7 @@ function elephantFront(ctx, spec, pose, seed) {
     for (let k = 0; k < 2; k++) K.ln([[sd * 132, -650 + k * 9], [sd * 150, -656 + k * 13]], { w: 1.2, seed: K.S('fcw', sd, k), taper: 0.5 }); }
   const tsw = A * 26 * Math.sin(TAU * (w - 0.12));
   if (spec.tusks !== false) for (const sd of [-1, 1]) K.sh([[sd * 50, -506], [sd * 92, -460], [sd * 118, -392], [sd * 112, -320, 'c'], [sd * 96, -380], [sd * 70, -440], [sd * 44, -480]], BONE, { w: 2.6, seed: K.S('ftk', sd) });
-  { const pts = [[0, -600]]; for (let k = 1; k <= 6; k++) { const u = k / 6; pts.push([tsw * Math.pow(u, 1.6) * Math.sin(TAU * (w - 0.12 - u * 0.15)) / Math.max(1e-3, Math.abs(Math.sin(TAU * (w - 0.12)))) * 0 + tsw * Math.pow(u, 1.5) + (k === 6 ? 24 : 0), -600 + u * 400 - (k === 6 ? 14 : 0)]); }
+  { const pts = [[0, -600]]; for (let k = 1; k <= 6; k++) { const u = k / 6; pts.push([tsw * Math.pow(u, 1.5) + (k === 6 ? 24 : 0), -600 + u * 400 - (k === 6 ? 14 : 0)]); }
     const tb = limb(K, pts, [120, 104, 90, 76, 62, 52, 46], coat, K.S('ftr'), { from: 1, w: 3.2 });
     for (let i = 2; i < 22; i++) { const u = i / 22, y = -600 + u * 390, x = tsw * Math.pow(u, 1.5), hw = (120 - u * 74) / 2; K.ln([[x - hw * 0.8, y], [x, y + 5], [x + hw * 0.8, y]], { w: 1.3, seed: K.S('frg', i), taper: 0.5 }); }
     const e = pts[6]; K.sh(ellipsePts(e[0], e[1] + 6, 24, 16, 12), cd, { w: 2.2, seed: K.S('ftip') }); K.sh(ellipsePts(e[0] - 7, e[1] + 6, 5, 6, 8), '#1d1426', { line: false }); K.sh(ellipsePts(e[0] + 7, e[1] + 6, 5, 6, 8), '#1d1426', { line: false }); }
@@ -560,7 +580,8 @@ function oxSide(ctx, spec, pose, seed) {
   for (let k = 0; k < 3; k++) K.ln([[330 + k * 16, -330 + k * 6], [320 + k * 14, -280], [300 + k * 10, -240]], { w: 1.3, seed: K.S('dwf', k), taper: 0.5 });
   const out = { kind: 'ox', gait, head: [420, -360 + bob], top: -560 + bob, saddle: [-40, -440 + bob], hitch: null };
   ctx2.restore();
-  for (const lg of legs.filter((l) => !l.far)) sideLeg(K, R, 'ox', lg, coat, hoofC, coat);
+  const bodyB = bp.map((p) => [p[0], p[1] + bob]);
+  for (const lg of legs.filter((l) => !l.far)) sideLeg(K, R, 'ox', lg, coat, hoofC, coat, null, bodyB);
   ctx2.save(); ctx2.translate(0, bob); const pv = [320, -420]; ctx2.translate(pv[0], pv[1]); ctx2.rotate(nod); ctx2.translate(-pv[0], -pv[1]);
   // thick neck (fill only), head pitched down
   K.sh([[200, -478], [300, -470], [380, -450], [392, -380], [330, -330], [260, -330]], coat, { line: false });
@@ -584,16 +605,17 @@ function oxSide(ctx, spec, pose, seed) {
   const ft = K.sh([[-4, -40], [30, -50], [60, -40], [56, -20], [34, -26], [20, -14], [6, -24]], shade(coat, 0.75), { w: 2, seed: K.S('tuft') });
   hairStrokes(K.ctx, ft, [-6, -52, 70, 40], { n: Math.round(8 * K.dk), len: 18, dir: 0.4, curl: 1.2, seed: K.S('tfh'), width: 0.9 });
   ctx2.restore();
-  if (spec.harness) { const hc = spec.harness.color || P.brown, tr = spec.harness.trim || P.mustard;
-    K.sh([[230, -510], [420, -510], [424, -486], [228, -484]], hc, { w: 2.6, seed: K.S('yoke') }); // yoke beam across the neck
-    for (let k = 0; k < 6; k++) K.ln([[250 + k * 30, -506], [262 + k * 30, -490]], { w: 1.2, color: shade(hc, 0.6), seed: K.S('yg', k) });
-    K.ln([[300, -486], [292, -420], [320, -360], [352, -400], [356, -486]], { w: 5, seed: K.S('bow'), color: tr, taper: 0.05 }); // oxbow
+  if (spec.harness) { const hc = spec.harness.color || P.brown, tr = spec.harness.trim || P.mustard; // yoke beam end-on (it runs across, into the screen) + oxbow
+    K.ln([[318, -474], [300, -420], [322, -366], [356, -392], [362, -456]], { w: 5, seed: K.S('bow'), color: tr, taper: 0.05 });
+    K.sh([[258, -528], [342, -536], [352, -496], [264, -488]], shade(hc, 0.7), { w: 2.4, seed: K.S('yokeS') });
+    const yk = K.sh([[300, -534], [356, -540], [372, -520], [366, -492], [312, -486], [296, -506]], hc, { w: 2.8, heavy: 1.2, seed: K.S('yoke') });
+    for (let k = 0; k < 3; k++) K.sh(ellipsePts(336, -514, 8 + k * 9, 6 + k * 7, 14), null, { w: 1.1, color: shade(hc, 0.55), seed: K.S('yr', k) });
     out.hitch = [330, -390 + bob]; }
   ctx2.restore();
   const res = anchorsOut(K, R, legs, out); ctx.restore(); return res;
 }
 function oxHorn(K, th, b, sc, far) {
-  const up = [-Math.sin(th), -Math.cos(th)], fw = [Math.sin(th) * 0 + Math.cos(-th), Math.sin(-th)]; // screen forward (+x) in head frame
+  const up = [-Math.sin(th), -Math.cos(th)], fw = [Math.cos(th), -Math.sin(th)]; // screen forward (+x) in head frame
   const P1 = [b[0] + (up[0] * 40 + fw[0] * 30) * sc, b[1] + (up[1] * 40 + fw[1] * 30) * sc], P2 = [b[0] + (up[0] * 92 + fw[0] * 60) * sc, b[1] + (up[1] * 92 + fw[1] * 60) * sc], T = [b[0] + (up[0] * 120 + fw[0] * 40) * sc, b[1] + (up[1] * 120 + fw[1] * 40) * sc];
   const n = (p, k) => [p[0] - fw[0] * k, p[1] - fw[1] * k];
   K.sh([n(b, -16 * sc), n(P1, -12 * sc), n(P2, -7 * sc), [T[0], T[1], 'c'], n(P2, 7 * sc), n(P1, 13 * sc), n(b, 18 * sc)], far ? shade(BONE, 0.8) : BONE, { w: 2.4, seed: K.S('horn', far ? 1 : 0) });
@@ -612,6 +634,8 @@ function oxFront(ctx, spec, pose, seed) {
   ctx2.restore();
   frontLegPair(K, 'F', { x: 82, top: -280, knee: -150, ground: 0, sc: 1, w: [104, 74, 62, 52] }, w, g, A, coat, hoofC, 'ox', feet, sway);
   ctx2.save(); ctx2.translate(sway * 1.1, bob);
+  if (spec.harness) { const hc = spec.harness.color || P.brown; const yk = K.sh([[-280, -486], [280, -486], [286, -446], [-286, -446]], hc, { w: 2.6, heavy: 1.2, seed: K.S('fyoke') });
+    for (let k = 0; k < 4; k++) K.ln([[-270, -478 + k * 8], [270, -478 + k * 8]], { w: 1.1, color: shade(hc, 0.6), seed: K.S('fyg', k), gaps: 0.4 }); }
   const dw = K.sh([[-40, -400], [40, -400], [46, -300], [20, -230], [-20, -230], [-46, -300]], coat, { w: 2.4, seed: K.S('fdew') });
   for (let k = 0; k < 3; k++) K.ln([[-20 + k * 20, -380], [-14 + k * 14, -300], [-8 + k * 8, -240]], { w: 1.3, seed: K.S('fdf', k), taper: 0.5 });
   if (spec.horns !== false) for (const sd of [-1, 1]) K.sh([[sd * 56, -540], [sd * 130, -560], [sd * 190, -600], [sd * 212, -660, 'c'], [sd * 176, -620], [sd * 120, -588], [sd * 58, -576]], BONE, { w: 2.4, seed: K.S('fhorn', sd) });
@@ -625,9 +649,8 @@ function oxFront(ctx, spec, pose, seed) {
   const ft = K.sh([[-50, -566], [0, -580], [50, -566], [40, -530], [14, -520], [0, -536], [-14, -520], [-40, -530]], shade(coat, 0.75), { w: 2, seed: K.S('ftuft') });
   hairStrokes(K.ctx, ft, [-50, -580, 100, 60], { n: Math.round(10 * K.dk), len: 18, curl: 1.2, dir: Math.PI / 2, seed: K.S('ftfh'), width: 0.9 });
   K.ln([[-34, -306], [0, -300], [34, -306]], { w: 2, seed: K.S('fm'), taper: 0.3 });
-  if (spec.harness) { const hc = spec.harness.color || P.brown; K.sh([[-240, -620], [240, -620], [240, -590], [-240, -590]], hc, { w: 2.6, seed: K.S('fyoke') }); }
   ctx2.restore();
-  const res = { saddle: K.W([sway, -480 + bob]), head: K.W([sway, -430 + bob]), feet, hitch: spec.harness ? K.W([0, -600]) : null, top: K.y - 660 * K.s, stride: strideOf('ox', pose.gait || 'walk') * K.s };
+  const res = { saddle: K.W([sway, -480 + bob]), head: K.W([sway, -430 + bob]), feet, hitch: spec.harness ? K.W([0, -466]) : null, top: K.y - 660 * K.s, stride: strideOf('ox', pose.gait || 'walk') * K.s };
   ctx.restore(); return res;
 }
 

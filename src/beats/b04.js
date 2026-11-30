@@ -73,8 +73,8 @@ function nearGround(c, lt, { shore = 1745, seed = 460 } = {}) {
   const g = '#e48a7c';
   shape(c, [[-3200, shore + 30, 'c'], [-1200, shore - 10], [200, shore + 20], [1400, shore - 6], [3200, shore + 24, 'c'], [3200, 4200, 'c'], [-3200, 4200, 'c']], g, { w: 3, seed });
   const r = mulberry32(hash('ng', seed));
-  c.save(); c.fillStyle = shade(g, 0.78); for (let i = 0; i < 420; i++) { c.beginPath(); c.ellipse(-3000 + r() * 6200, shore + 40 + r() * 2400, 4 + r() * 10, 2 + r() * 5, 0, 0, 6.28); c.fill(); } c.restore();
-  for (let i = 0; i < 260; i++) { const x = -3000 + r() * 6200, y = shore + 40 + r() * 2400, L = 14 + r() * 34; line(c, [[x, y], [x + L, y + (r() - 0.5) * 6]], { w: 1.4, color: shade(g, 0.55), seed: hash(seed, 'sc', i), taper: 0.5 }); }
+  c.save(); c.fillStyle = shade(g, 0.78); for (let i = 0; i < 900; i++) { c.beginPath(); c.ellipse(-3000 + r() * 6200, shore + 40 + r() * 2400, 4 + r() * 10, 2 + r() * 5, 0, 0, 6.28); c.fill(); } c.restore();
+  for (let i = 0; i < 700; i++) { const x = -3000 + r() * 6200, y = shore + 40 + r() * 2400, L = 14 + r() * 34; line(c, [[x, y], [x + L, y + (r() - 0.5) * 6]], { w: 1.4, color: shade(g, 0.55), seed: hash(seed, 'sc', i), taper: 0.5 }); }
   for (let i = 0; i < 14; i++) crack(c, -2600 + r() * 5600, shore + 200 + r() * 2000, 120 + r() * 160, { seed: hash(seed, 'ck', i), width: 1.8, angle: r() * 0.6 - 0.3, color: shade(g, 0.4) });
   for (let i = 0; i < 70; i++) { const x = -3000 + r() * 6200, y = shore + 10 + r() * 50; shape(c, ellipsePts(x, y, 14 + r() * 22, 8 + r() * 10, 9), r() < 0.5 ? '#c86f6a' : '#a85a62', { w: 1.6, seed: hash(seed, 'st', i) }); } // shoreline stones
   for (let i = 0; i < 90; i++) { const x = -3000 + r() * 6200, y = shore + 20 + r() * 40, h = 40 + r() * 90; line(c, [[x, y], [x + (r() - 0.5) * 20, y - h]], { w: 1.8, color: '#5a3a40', seed: hash(seed, 'rd', i), taper: 0.6 }); }
@@ -87,6 +87,13 @@ function nearGround(c, lt, { shore = 1745, seed = 460 } = {}) {
   { // the builder's cut stones stacked on the right
     const sx = 1540, sy = shore + 330; castShadow(c, [[sx - 300, sy], [sx + 300, sy], [sx + 1100, sy + 260], [sx + 500, sy + 260]], { color: 'rgba(40,70,160,0.55)' });
     for (let k = 0; k < 6; k++) { c.save(); c.translate(sx - 220 + (k % 3) * 200 + Math.floor(k / 3) * 90, sy - Math.floor(k / 3) * 150); stoneBlock(c, 190, 150, { seed: hash(seed, 'sb', k), color: k % 2 ? '#e9a08e' : '#d88a80', cut: 0.6 }); c.restore(); } }
+  { // a rope cordon on short posts keeps the crowd back: posts + sagging rope + long post shadows
+    const cy = shore + 520; for (const sd of [-1, 1]) for (let k = 0; k < 7; k++) { const px = 540 + sd * (420 + k * 300), py = cy + k * 40;
+      castShadow(c, [[px - 7, py], [px + 7, py], [px + 420, py + 150], [px + 404, py + 158]], { color: 'rgba(40,70,160,0.55)' });
+      line(c, [[px, py], [px, py - 150]], { w: 5, color: '#3a2416', seed: hash(seed, 'cp', sd, k) });
+      if (k < 6) { const qx = 540 + sd * (420 + (k + 1) * 300), qy = cy + (k + 1) * 40; line(c, [[px, py - 140], [(px + qx) / 2, (py + qy) / 2 - 100], [qx, qy - 140]], { w: 2.2, color: '#c9a46a', seed: hash(seed, 'cr', sd, k) }); } } }
+  for (let i = 0; i < 26; i++) { const x = -2600 + r() * 5600, y = shore + 300 + r() * 1800; // straw wisps + footprints in the dust
+    for (let k = 0; k < 5; k++) line(c, [[x + k * 9, y], [x + k * 9 + 30 + r() * 20, y - 6 + r() * 12]], { w: 1.3, color: '#c8742c', seed: hash(seed, 'sw', i, k), taper: 0.5 }); }
   for (const [tx, sd] of [[-380, 1], [1460, 2]]) { // torch posts: long shadows to the lower right, flames burnt low at dawn
     castShadow(c, [[tx - 8, 1820], [tx + 8, 1820], [tx + 760, 2250], [tx + 730, 2262]], { color: 'rgba(40,70,160,0.6)' });
     line(c, [[tx, 1820], [tx, 1520]], { w: 4, seed: 30 + sd, color: '#3a2416' }); flame(c, tx, 1510, 24, lt, { seed: sd });
@@ -170,7 +177,7 @@ export function beat(words, { at, cut, q }) {
         line(c, [[-1000, yW], [4000, yW]], { w: 2.4, seed: 182, color: '#06265e', taper: 0.01 });
         c.save(); c.globalAlpha = 0.4; for (let k = 0; k < 6; k++) { c.fillStyle = k % 2 ? '#8a5a30' : P.ochre; const ww = 190 - k * 22; c.beginPath(); c.ellipse(x + Math.sin(on2(lt) * 3 + k) * 12, yW + 26 + k * 34, ww / 2, 7, 0, 0, 6.28); c.fill(); } c.restore();
         c.save(); c.beginPath(); c.rect(-2000, yW, 6000, 3000); c.clip(); ripples(c, x, yW, 120, { t: lt, n: 3, seed: 179, squash: 0.22 }); c.restore(); } },
-    { depth: 0.6, blur: 3, fn: (c, lt) => { const t2 = on2(lt); for (let k = 0; k < 7; k++) reeds(c, -300 + k * 380 + (k % 2) * 90, 2600, 560 + (k % 3) * 140, 190 + k, t2); } },
+    { depth: 0.6, blur: 3, fn: (c, lt) => { const t2 = on2(lt); for (let k = 0; k < 7; k++) reeds(c, -300 + k * 380 + (k % 2) * 90, 2600, 360 + (k % 3) * 110, 190 + k, t2); } },
     fgWipeLayer({ side: 'out', frames: 4, draw: pierWipe }),
   ], [{ t: 0, f: frame(X17 + 40, 1540, 1.35), drift: DRIFT.slow }], { bg: DAWN_SKY, out: { type: 'fg_wipe' } });
   { const cam = s17.camera; s17.camera = (lt, dur) => { // track: linear pan with the wader; small push on "freezing"
@@ -178,31 +185,31 @@ export function beat(words, { at, cut, q }) {
       return { ...c, x: c.x + V17 * lt, y: c.y - 110 * u, zoom: c.zoom * (1 + 0.2 * u) }; }; }
 
   // ---------- S18 — low angle from the water: the huge central arch towering over the tiny builder ----------
-  const tArch = at('arch', 38) - c18, A = { cx: 540, spring: 1380, R: 470, rise: 560, deck: 560 };
+  const tArch = at('arch', 38) - c18, A = { cx: 540, spring: 1286, R: 470, rise: 782, deck: 380, wl: 1440 }, F18 = { y: 1763, s: 0.42 };
   const s18 = multiKey(c18, c19, [
-    { depth: 5, fn: (c) => { sky(c, { rect: [-6000, -6000, 13000, 12000], color: DAWN_SKY }); dawnStreaks(c, 1, { y0: 980, seed: 403 }); moon(c, 600, 1040, 92, { seed: 18 }); } },
+    { depth: 5, fn: (c) => { sky(c, { rect: [-6000, -6000, 13000, 12000], color: DAWN_SKY }); dawnStreaks(c, 1, { y0: 900, seed: 403 }); moon(c, 760, 760, 84, { seed: 18 }); } },
     { depth: 3, fn: (c, lt) => { // seen through the arch: the far bank and its crowd
-        skyline(c, -1400, 1300, 3800, 220, { seed: 181, towers: 3, color: P.wallShade }); houses(c, -1400, 1500, 3800, { h: 80, seed: 182 });
-        shape(c, [[-1400, 1500, 'c'], [2400, 1500, 'c'], [2400, 1600, 'c'], [-1400, 1600, 'c']], '#d87e78', { w: 2, seed: 183 });
-        crowd(c, -1400, 1580, 3800, { rows: 3, size: 34, seed: 184, haze: '#7f9cd8' });
-        water(c, [-3000, 1600, 7000, 1400], { t: lt, seed: 185, color: '#0a3f8c', rows: 16, light: { x: 600, w: 160 } }); } },
+        skyline(c, -1400, 950, 3800, 200, { seed: 181, towers: 3, color: P.wallShade }); houses(c, -1400, 1150, 3800, { h: 80, seed: 182 });
+        shape(c, [[-1400, 1150, 'c'], [2400, 1150, 'c'], [2400, 1240, 'c'], [-1400, 1240, 'c']], '#d87e78', { w: 2, seed: 183 });
+        crowd(c, -1400, 1225, 3800, { rows: 3, size: 38, seed: 184, haze: '#7f9cd8' });
+        water(c, [-3000, 1236, 7000, 1400], { t: lt, seed: 185, color: '#0a3f8c', rows: 16, light: { x: 760, w: 160 } }); } },
     { depth: 1.5, fn: (c, lt) => drawArch(c, lt, A) },
-    { depth: 1.15, fn: (c, lt) => water(c, [-3000, A.spring + 400, 7000, 2000], { t: lt, seed: 186, color: '#0d4796', rows: 20, lines: 1.5, light: { x: 540, w: 200 } }) },
-    { depth: 1, rim: true, fn: (c, lt) => { const t2 = on2(lt), s = 0.42, fy = 2010, wl = fy - 262 * s;
+    { depth: 1.15, fn: (c, lt) => water(c, [-3000, 1500, 7000, 2000], { t: lt, seed: 186, color: '#0d4796', rows: 20, lines: 1.5, light: { x: 540, w: 200 } }) },
+    { depth: 1, rim: true, fn: (c, lt) => { const t2 = on2(lt), s = F18.s, fy = F18.y, wl = fy - 262 * s;
         c.save(); c.beginPath(); c.rect(-2000, 0, 5000, wl); c.clip(); ripples(c, 540, wl, 70, { t: lt, n: 3, seed: 187, squash: 0.2 }); c.restore();
         drawPerson(c, builder, { x: 540, y: fy, s, turn: 0.1, head: { expr: 'neutral', look: [0, -0.6], lid: blinkLid(t2, [1.2]) ?? 0.3 },
           armL: { hand: [-60, 230], grip: 'relaxed' }, armR: { hand: [60, 230], grip: 'relaxed' } }, 188); } },
-    { depth: 1, fn: (c, lt) => { const s = 0.42, wl = 2010 - 262 * s;
+    { depth: 1, fn: (c, lt) => { const wl = F18.y - 262 * F18.s;
         water(c, [-2000, wl, 5000, 1400], { t: lt, seed: 189, color: '#0d4796', rows: 16, lines: 1.6 });
         line(c, [[-2000, wl], [3000, wl]], { w: 2, seed: 190, color: '#06265e', taper: 0.01 });
         c.save(); c.beginPath(); c.rect(-2000, wl, 5000, 3000); c.clip(); ripples(c, 540, wl, 70, { t: lt, n: 3, seed: 187, squash: 0.2 }); c.restore(); } },
     fgWipeLayer({ side: 'in', frames: 2, draw: pierWipe }),
-  ], [{ t: 0, f: frame(540, 1880, 1.7), drift: DRIFT.med },
+  ], [{ t: 0, f: frame(540, 1640, 1.6), drift: DRIFT.med },
       { t: tArch, f: frame(540, 1300, 0.95), e: 'move', frames: 22, drift: -DRIFT.slow }], { bg: DAWN_SKY, out: { type: 'whip_h', dir: 1 } });
 
   // ---------- S19 — GALLERY_TRUCK: the three rivals in a row on the bank at dawn, grinning; lands on Rival B on "smiling" ----------
   const tSm = at('smiling') - c19, ROW = { y: 2150, s: 1.15 };
-  const RA = { ...ROW, x: 160 }, RB = { ...ROW, x: 600, s: 1.2 }, RC = { ...ROW, x: 1010 };
+  const RA = { ...ROW, x: 180 }, RB = { ...ROW, x: 660, s: 1.2 }, RC = { ...ROW, x: 430, y: 2060 }; // C stands a step back, between them
   const hA = headAt({ ...RA, turn: 0.3 }, rivalA), hB = headAt({ ...RB, turn: -0.15 }, rivalB);
   const s19 = multiKey(c19, at('The', 40.5) - 6 / FPS, [
     { depth: 3, fn: (c, lt) => { sky(c, { rect: [-6000, -6000, 13000, 12000], color: DAWN_SKY }); dawnStreaks(c, 1, { y0: 760, seed: 404 });
@@ -210,14 +217,14 @@ export function beat(words, { at, cut, q }) {
         water(c, [-3000, 1260, 7000, 1200], { t: lt, seed: 192, color: '#0a3f8c', rows: 14 }); } },
     { depth: 1.7, fn: (c) => { shape(c, [[-3000, 1380, 'c'], [4000, 1380, 'c'], [4000, 3200, 'c'], [-3000, 3200, 'c']], '#d87e78', { w: 2.4, seed: 193 });
         crowd(c, -2400, 1640, 5600, { rows: 6, size: 92, seed: 194, haze: '#7f9cd8' }); } },
+    { depth: 1.3, rim: { strength: 0.6 }, fn: (c, lt) => drawPerson(c, rivalC, { ...RC, turn: 0.2, head: { expr: 'smug', look: [0.3, 0.1], lid: blinkLid(on2(lt), [1.0]) ?? 0.7 }, armL: { hand: [70, 215] }, armR: { hand: [-70, 215], ring: true } }, 196) },
     { depth: 1, rim: { strength: 0.8 }, fn: (c, lt) => { const t2 = on2(lt);
         const lidB = lerp(0.55, 0.78, clamp01((t2 - tSm) / 0.5)); // smug lids lower after the landing (on 2s)
         drawPerson(c, rivalA, { ...RA, turn: 0.3, head: { expr: 'grin', look: [0.6, 0.2], lid: blinkLid(t2, [0.3]) ?? 0.6 }, armL: { hand: [60, 215], ring: true }, armR: { hand: [-70, 215] } }, 195);
-        drawPerson(c, rivalC, { ...RC, turn: -0.4, head: { expr: 'smug', look: [-0.6, 0.1] }, armL: { hand: [70, 215] }, armR: { hand: [-70, 215], ring: true } }, 196);
-        drawPerson(c, rivalB, { ...RB, turn: -0.15, head: { expr: 'grin', look: [-0.2, 0.2], lid: blinkLid(t2, [tSm - 0.35]) ?? lidB }, armL: { hand: [60, 200], ring: true }, armR: { hand: [-60, 200], ring: true } }, 197);
+        drawPerson(c, rivalB, { ...RB, turn: -0.15, head: { expr: 'grin', mouth: 'laugh', look: [-0.2, 0.2], lid: blinkLid(t2, [tSm - 0.35]) ?? lidB }, armL: { hand: [60, 200], ring: true }, armR: { hand: [-60, 200], ring: true } }, 197);
       } },
-  ], [{ t: 0, f: frame(hA.x + 40, hA.y + 120, 2.1), drift: DRIFT.slow },
-      { t: tSm, f: frame(hB.x, hB.y + 130, 2.3), e: 'move', frames: 7, drift: DRIFT.med }], { bg: DAWN_SKY, out: { type: 'whip_h', dir: 1 } });
+  ], [{ t: 0, f: frame(hA.x + 60, hA.y + 72, 2.9), drift: DRIFT.slow },
+      { t: tSm, f: frame(hB.x - 20, hB.y + 60, 3.4), e: 'move', frames: 7, drift: DRIFT.med }], { bg: DAWN_SKY, out: { type: 'whip_h', dir: 1 } });
   { const cam = s19.camera; s19.camera = (lt, dur) => ({ ...cam(lt, dur), aperture: 12, focus: 1, blur: true }); }
 
   return [s16, s17, s18, s19];
@@ -225,7 +232,7 @@ export function beat(words, { at, cut, q }) {
 
 // ---- the central arch from below (S18): voussoir ring, the vault's coral-lit underside, blocky piers, spandrels,
 // parapet with townsfolk looking down; dark interior shade only along the soffit edge ----
-function drawArch(c, lt, { cx, spring, R, rise, deck }) {
+function drawArch(c, lt, { cx, spring, R, rise, deck, wl }) {
   const top = spring - rise, stone = P.coral, shadeS = '#c8606e', jc = shade(stone, 0.55);
   const arc = (rad, rr, n = 32) => Array.from({ length: n + 1 }, (_, k) => { const a = Math.PI + (k / n) * Math.PI; return [cx + Math.cos(a) * rad, spring + Math.sin(a) * rr]; });
   // the whole elevation with the opening cut out
@@ -262,7 +269,7 @@ function drawArch(c, lt, { cx, spring, R, rise, deck }) {
   line(c, [[-1400, deck], [2500, deck]], { w: 2.4, seed: 78, taper: 0.01 });
   crowd(c, -1400, deck - 150, 3900, { rows: 2, size: 64, seed: 79, haze: '#7f9cd8' });
   // moss and wet stone at the waterline
-  for (let k = 0; k < 140; k++) { const x0 = -1400 + r() * 3900; if (Math.abs(x0 - cx) < R) continue; line(c, [[x0, spring + 400], [x0 + 3, spring + 370 - r() * 40]], { w: 1.8, color: '#1d4a3a', seed: hash(7, 'ms', k), taper: 0.6 }); }
+  for (let k = 0; k < 140; k++) { const x0 = -1400 + r() * 3900; if (Math.abs(x0 - cx) < R) continue; line(c, [[x0, wl], [x0 + 3, wl - 30 - r() * 40]], { w: 1.8, color: '#1d4a3a', seed: hash(7, 'ms', k), taper: 0.6 }); }
   void lt;
 }
 const inkLine2 = (c, pts, w, seed) => line(c, pts, { w, seed, taper: 0.03, poly: true });

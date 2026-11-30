@@ -56,6 +56,7 @@ measured number with its tolerance band. `ref_stills/index.md` lists the referen
 | `timing.js` | `FPS`, `frameOf`, `on2/on3` drawing-rate quantising, word helpers |
 | `ink.js` | `inkLine`, `shape`, `line`, `wrinkles`, `stubble`, `hairStrokes`, `crack`, `blocks`, `straw`, `dashed`, `tufted` |
 | `people.js` | parametric original characters, expressions, blink, lip-flap, 2-bone IK arms, hands |
+| `animals.js` | parametric original quadrupeds (`drawHorse`, `drawElephant`, `drawOx`: side + front views, closed-form walk/trot with planted hooves, saddle/rider/harness/howdah/tusks/horns, returns anchors) and `drawWagon` (rolling spoked wheels, load callback) |
 | `env.js` / `light.js` / `palette.js` | places, crowds, moon, torches, windows, shafts, shadows; day cycles, glints, spotlight; measured palette |
 | `captions.js` | chunker, scheduler, renderer exactly per CAPTIONS.md |
 | `rng.js` | mulberry32, hash, value noise |

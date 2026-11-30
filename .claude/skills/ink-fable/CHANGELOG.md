@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 0.7.0 — animals + SC24 PROCESSION (built for a script with an army crossing; reviewed before entry)
+- New `lib/animals.js`: parametric quadruped rig — `drawHorse`, `drawElephant`, `drawOx` (side + front views,
+  walk/trot gaits in closed form from a phase, planted feet via `strideOf`, secondary motion by phase lag, riders
+  via a clipped `rider` callback, saddle/harness/howdah/yoke), `drawWagon` (rolling spoked wheels, load callback),
+  `hitchOf`; every draw returns anchors (saddle, head, feet, hitch).
+- New shot SC24 PROCESSION (`shots.procession` + `shots.column`): a column crossing frame on 2s while the camera
+  trucks against it; one framing per counted item; the next unit's nearest body wipes the lens to carry the cut.
+- Review: horse/elephant/ox read at a glance; 8-drawing walk strips planted; procession wipe covers 80–90% of the
+  frame at the cut; deterministic in both render orders.
+
 ## 0.6.1 — figure pass (after the first style-lock gate)
 - Moustache `walrus` rebuilt: a smooth lobed mass with a darker underside + 12 overlapping tapered locks with strand
   lines (was a jagged tufted slab that read as a paper cut-out).

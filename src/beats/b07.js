@@ -2,7 +2,7 @@
 // two liars toward the lens · S35 gallery truck across the kneeling rivals' drooping faces → the builder standing calm ·
 // S36 the builder points at the bridge (smear) → whip_h · S37 ENDING_WALK on the bridge deck, low angle, the light
 // cycles day → dusk → night on "Every day", moon + halo, ends mid-step (no end card, no fade).
-import { multiKey, frame, DRIFT, FPS, on2, ease, lerp, clamp01, P, drawPerson, drawHead, drawHat, headAt, blinkLid, mouthAt,
+import { multiKey, frame, DRIFT, FPS, on2, ease, lerp, clamp01, P, drawPerson, drawHead, drawHat, drawHand, headAt, blinkLid, mouthAt,
   sky, moon, flame, castShadow, skyline, crowd, water, treeClump, houses, line, shape, ellipsePts, pathFrom, shade, mixHex,
   dayLight, applyMultiply, mulberry32, hash, dashed, crack, hairStrokes, W, H } from '../kit.js';
 import { builder, king, rivalA, rivalB, rivalC } from '../cast.js';
@@ -92,9 +92,9 @@ export function beat(words, { at, cut, q }) {
     const sK = lerp(1.5, 1.86, u) + 0.06 * yank, yK = 1500 + (sK - 1.5) * 700;
     const K = { x: 540, y: yK, s: sK, walk: t2 * 0.9, turn: 0 };
     const stumble = (k) => 0.04 * Math.sin(t2 * 9.1 + k) + 0.03 * Math.sin(t2 * 15.7 + 2 * k);
-    const sR = sK * 0.86, dip = (k) => (110 + 40 * Math.abs(Math.sin(t2 * 5.3 + k))) * sR; // knees buckle: bodies sink on 2s
-    const A = { x: 540 - 330 * sK / 1.6 + 50 * yank, y: yK + dip(1) + 60 * yank, s: sR, lean: 0.17 + stumble(1) + 0.1 * yank, walk: t2 * 1.3 + 0.2 * Math.sin(t2 * 6), turn: 0.35 };
-    const B = { x: 540 + 335 * sK / 1.6 - 50 * yank, y: yK + dip(3) + 60 * yank, s: sR, lean: -0.15 + stumble(4) - 0.1 * yank, walk: t2 * 1.25 + 0.5 + 0.2 * Math.sin(t2 * 7), turn: -0.35 };
+    const sR = sK * 0.86, dip = (k) => (40 + 35 * Math.abs(Math.sin(t2 * 5.3 + k))) * sR; // knees buckle: bodies sink on 2s
+    const A = { x: 540 - 330 * sK / 1.6, y: yK + dip(1) + 40 * yank, s: sR, lean: 0.17 + stumble(1) + 0.1 * yank, walk: t2 * 1.3 + 0.2 * Math.sin(t2 * 6), turn: 0.35 };
+    const B = { x: 540 + 335 * sK / 1.6, y: yK + dip(3) + 40 * yank, s: sR, lean: -0.15 + stumble(4) - 0.1 * yank, walk: t2 * 1.25 + 0.5 + 0.2 * Math.sin(t2 * 7), turn: -0.35 };
     return { K, A, B, yank };
   };
   const s34 = multiKey(t34, t35, [
@@ -104,12 +104,15 @@ export function beat(words, { at, cut, q }) {
         const lagP = pose34(Math.max(0, lt - 2 / FPS)); // sleeves follow the body 2 f late (closed form: pose at t − lag)
         castShadow(c, [[K.x - 520, K.y - 10], [K.x + 520, K.y - 10], [K.x + 760, K.y + 600], [K.x - 300, K.y + 640]], { color: 'rgba(30,60,150,0.5)' });
         const flail = (P0, side, ph) => [side * (90 + 60 * Math.sin(ph)), 120 - 70 * Math.max(0, Math.cos(ph)) - 120 * lagP.yank];
-        drawPerson(c, rA, { ...A, head: { expr: 'alert', look: [0.5, 0.6], lid: 0.3, tilt: 0.1 }, armL: { hand: flail(lagP.A, -1, lagP.A.walk * 6.28), grip: 'open' }, armR: { hand: [40, 200], grip: 'relaxed' } }, 341);
-        drawPerson(c, rB, { ...B, head: { expr: 'shock', look: [-0.4, 0.4], tilt: -0.08 }, armR: { hand: flail(lagP.B, 1, lagP.B.walk * 6.28 + 1), grip: 'open' }, armL: { hand: [-40, 200], grip: 'relaxed' } }, 342);
         // the king grips both collars: hand targets = each rival's collar, converted into his shoulder's local units
-        const cA = ptOn(A, 26, -455), cB = ptOn(B, -26, -455), shL = shoulderW(king, K, -1), shR = shoulderW(king, K, 1);
+        const cA = ptOn(A, 70, -440), cB = ptOn(B, -70, -440), shL = shoulderW(king, K, -1), shR = shoulderW(king, K, 1);
         drawPerson(c, king, { ...K, head: { expr: 'stern', look: [0, 0.15], lid: blinkLid(t2, [0.9]) ?? 0.42 },
-          armL: { hand: [(cA[0] - shL[0]) / K.s, (cA[1] - shL[1]) / K.s], grip: 'fist', bend: 1 }, armR: { hand: [(cB[0] - shR[0]) / K.s, (cB[1] - shR[1]) / K.s], grip: 'fist', bend: -1, ring: true } }, 343);
+          armL: { hand: [(cA[0] - shL[0]) / K.s, (cA[1] - shL[1]) / K.s], grip: 'fist' }, armR: { hand: [(cB[0] - shR[0]) / K.s, (cB[1] - shR[1]) / K.s], grip: 'fist', ring: true } }, 343);
+        // the liars stumble ahead of him; his fists stay on their collars (drawn over the collar, on 2s with the bodies)
+        drawPerson(c, rA, { ...A, head: { expr: 'alert', look: [0.5, 0.6], lid: 0.3, tilt: 0.1 }, armL: { hand: flail(lagP.A, -1, lagP.A.walk * 6.28), grip: 'open' }, armR: { hand: [-6, 235], grip: 'relaxed' } }, 341);
+        drawPerson(c, rB, { ...B, head: { expr: 'shock', look: [-0.4, 0.4], tilt: -0.08 }, armR: { hand: flail(lagP.B, 1, lagP.B.walk * 6.28 + 1), grip: 'open' }, armL: { hand: [6, 235], grip: 'relaxed' } }, 342);
+        for (const [cc, sh, sd] of [[cA, shL, -1], [cB, shR, 1]]) { const g = Math.atan2(cc[1] - sh[1], cc[0] - sh[0]), hs = 0.8 * K.s;
+          drawHand(c, cc[0] - Math.cos(g) * 30 * hs, cc[1] - Math.sin(g) * 30 * hs, g, 'fist', king.skin[0], sd, hash(349, sd), sd > 0, hs); }
       } },
     { depth: 0.62, fn: (c) => { // the near crowd parts for them: a band of soft onlookers' heads and shoulders hides every leg
         const cols = [P.tealDark, P.redOrange, P.ochre, P.slate, P.teal, P.mustard, P.maroon, P.lilac];
@@ -117,8 +120,8 @@ export function beat(words, { at, cut, q }) {
           shape(c, [[x - 170 * sz, 2600], [x - 160 * sz, y + 120], [x - 70 * sz, y + 60], [x + 70 * sz, y + 60], [x + 160 * sz, y + 120], [x + 170 * sz, 2600]], cols[k % cols.length], { w: 3, seed: hash(346, k) });
           shape(c, ellipsePts(x, y - 10, 78 * sz, 92 * sz, 14), [P.rose, '#e39a6a', '#f08a90', '#c87e8a'][k % 4], { w: 3, seed: hash(347, k) });
           if (r() < 0.6) shape(c, [[x - 84 * sz, y - 40], [x - 60 * sz, y - 110], [x + 60 * sz, y - 110], [x + 84 * sz, y - 40]], [P.bone, P.slateDark, P.teal][k % 3], { w: 3, seed: hash(348, k) }); } } },
-  ], [{ t: 0, f: frame(540, 1010, 1.25), drift: DRIFT.med },
-      { t: tFwd, f: frame(540, 980, 1.5), e: 'land', frames: 12, drift: DRIFT.med }],
+  ], [{ t: 0, f: frame(540, 1000, 1.45), drift: DRIFT.med },
+      { t: tFwd, f: frame(540, 990, 1.7), e: 'land', frames: 12, drift: DRIFT.med }],
   { bg: DAY, overlay: lateDay(0.11), out: { type: 'hard' } });
   { const cam = s34.camera; s34.camera = (lt, d) => ({ ...cam(lt, d), aperture: 12, focus: 1 }); }
 
@@ -137,18 +140,18 @@ export function beat(words, { at, cut, q }) {
         kneel(c, rC, { ...KC, head: { expr: 'ashamed', eyes: droop(tBld + 0.25) > 0.5 ? 'closed' : 'almond', lid: lerp(0.55, 0.95, droop(tBld + 0.25)), look: [-0.2, 0.9], tilt: -0.14 }, armL: { hand: [40, 175] }, armR: { hand: [-40, 175] } }, 353);
         drawPerson(c, builder, { ...BL, head: { expr: 'neutral', lid: blinkLid(t2, [tPun - 0.55]) ?? 0.52, look: [-0.6, 0.35] }, armL: { hand: [18, 245] }, armR: { hand: [-18, 245] } }, 354);
       } },
-  ], [{ t: 0, f: frame(hA.x + 20, hA.y + 150, 2.3), drift: DRIFT.slow },
-      { t: tBld + 0.04, f: frame((hB.x + hC.x) / 2 - 10, hC.y + 150, 2.2), e: 'move', frames: 8, drift: DRIFT.slow },
-      { t: tPun, f: frame(hBl.x - 60, hBl.y + 230, 2.0), e: 'move', frames: 11, drift: DRIFT.med }],
+  ], [{ t: 0, f: frame(hA.x + 30, hA.y + 95, 3.0), drift: DRIFT.slow },
+      { t: tBld + 0.04, f: frame((hB.x + hC.x) / 2 - 10, hC.y + 100, 2.6), e: 'move', frames: 8, drift: DRIFT.slow },
+      { t: tPun, f: frame(hBl.x - 40, hBl.y + 130, 2.6), e: 'move', frames: 11, drift: DRIFT.med }],
   { bg: DAY, overlay: lateDay(0.13), out: { type: 'hard' } });
-  { const cam = s35.camera; s35.camera = (lt, d) => { const c = cam(lt, d); return { ...c, x: c.x + 40 * lt }; }; } // the truck never stops dead: slow pan right
+  { const cam = s35.camera; s35.camera = (lt, d) => { const c = cam(lt, d); return { ...c, x: c.x + 22 * lt }; }; } // the truck never stops dead: slow pan right
 
   // ---------- S36 — the builder MS: his arm rises and points off right (smear) on "points"; the whip follows the point ----------
   const dur36 = t37 - t36, tPts = at('points') - t36, tMan = at('man', 75) - t36;
-  const BM = { x: 400, y: 2000, s: 2.0, turn: 0.3 }, hM = headAt(BM, builder);
+  const BM = { x: 400, y: 2000, s: 2.0, turn: 0.45 }, hM = headAt(BM, builder);
   const sw0 = tPts - 3 / FPS; // swing frames: 0,1,2 hold (from sw0), frame 3 = smear (lands on the word), 6-f tail
   const swingAt = (lt) => ease.smearSwing((lt - sw0) / (9 / FPS), 10);
-  const REST = [-15, 245], PT = [235, -70];
+  const REST = [-15, 245], PT = [158, -150];
   const s36 = multiKey(t36, t37, [
     ...bankLayers({ seed: 780, bx: 200, by: 640, bw: 2600, crowdY: 1320, crowdSize: 66 }),
     { depth: 1, rim: { strength: 0.8 }, fn: (c, lt) => {
@@ -159,18 +162,19 @@ export function beat(words, { at, cut, q }) {
           const sh = shoulderW(builder, BM, 1); c.save(); c.filter = 'blur(6px)'; c.globalAlpha = 0.85;
           const pts = []; for (let k = 0; k <= 8; k++) { const uu = 0.7 * k / 8, h = [lerp(REST[0], PT[0], uu), lerp(REST[1], PT[1], uu) - 60 * Math.sin(Math.PI * uu)]; pts.push([sh[0] + h[0] * BM.s * 1.08, sh[1] + h[1] * BM.s * 1.08]); }
           c.fillStyle = builder.body.robe[0]; c.beginPath(); c.moveTo(sh[0], sh[1]); for (const p of pts) c.lineTo(p[0], p[1]); c.closePath(); c.fill();
-          c.fillStyle = builder.skin[0]; c.beginPath(); for (let k = 3; k <= 8; k++) { const p = pts[k]; c.ellipse(p[0], p[1], 46, 30, 0, 0, 6.28); } c.fill(); c.restore();
+          c.restore(); c.save(); c.filter = 'blur(4px)'; c.globalAlpha = 0.9; const q0 = pts[4], q1 = pts[8], g = Math.atan2(q1[1] - q0[1], q1[0] - q0[0]);
+          c.fillStyle = builder.skin[0]; c.beginPath(); c.ellipse((q0[0] + q1[0]) / 2, (q0[1] + q1[1]) / 2, Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) / 2 + 30, 34, g, 0, 6.28); c.fill(); c.restore(); // the hand stretched along its path
         }
         drawPerson(c, builder, { ...BM, head: { expr: 'neutral', lid: blinkLid(t2, [0.3]) ?? 0.5, look, tilt: 0.03 * u },
           armR: { hand, grip: u > 0.5 ? 'point' : 'relaxed' }, armL: { hand: [15, 245], grip: 'relaxed' } }, 361);
       } },
-  ], [{ t: 0, f: frame(hM.x + 170, hM.y + 280, 1.45), drift: DRIFT.med },
-      { t: tPts + 0.02, f: frame(hM.x + 250, hM.y + 230, 1.62), e: 'land', frames: 12, drift: DRIFT.fast }],
+  ], [{ t: 0, f: frame(hM.x + 150, hM.y + 330, 1.15), drift: DRIFT.med },
+      { t: tPts + 0.02, f: frame(hM.x + 262, hM.y + 230, 1.27), e: 'land', frames: 12, drift: DRIFT.fast }],
   { bg: DAY, overlay: lateDay(0.15), out: { type: 'whip_h', dir: 1 } });
 
   // ---------- S37 — ENDING_WALK: low angle on the bridge deck, the builder walks toward us flanked by the two liars ----------
   const tLet = at('Let', 76.9) - t37, tIt = at('it', 78.2) - t37, tEv = at('Every', 78) - t37;
-  const VPy = 1090, F = 2580, HC = 0.917, WD = 1.55, HP = 1.45, VC = 1.1; // perspective camera on the deck (metres)
+  const VPy = 1090, F = 2580, HC = 0.917, WD = 1.4, HP = 1.45, VC = 1.1; // perspective camera on the deck (metres)
   const pj = (X, Y, Z) => [540 + F * X / Z, VPy + F * (HC - Y) / Z];
   const sAt = (Z) => F * 1.75 / (Z * 581);
   // light cycle: afternoon → dusk → night, starting on "Every"; night (0.5) reached ~1.25 s later and held
@@ -180,7 +184,7 @@ export function beat(words, { at, cut, q }) {
       wall: m3(P.coral, '#d8646e', '#cf6672'), wallJ: m3('#9a4452', '#8a3a4a', '#7a2e48'), hill: m3('#2e5aa8', '#6a4a86', '#0d2a5e'), k: d < 1 ? lerp(1, 0.62, clamp01(d)) : lerp(0.62, 0.8, n) }; };
   const postsZ = (lt) => { const out = []; for (let m = -3; m < 14; m++) { const Z = 2.2 + m * 4.6 + VC * lt; if (Z > 1.2 && Z < 48) out.push({ Z, m }); } return out; };
   const walkers = (lt) => { // closed form: they approach slowly (camera tracks back almost as fast), walk on 2s
-    const t2 = on2(lt), Zb = 4.7 - 0.12 * t2, ZR = Zb + 0.4;
+    const t2 = on2(lt), Zb = 5.4 - 0.13 * t2, ZR = Zb + 0.4;
     const at3 = (X, Z) => { const [x, y] = pj(X, 0, Z); return { x, y, s: sAt(Z) }; };
     return { t2, B: { ...at3(0, Zb), walk: t2 * 24 / 28 + 0.1 }, A: { ...at3(-0.56, ZR), walk: t2 * 24 / 24 + 0.55, turn: 0.18 }, R: { ...at3(0.58, ZR), walk: t2 * 24 / 25 + 0.3, turn: -0.18 } };
   };
@@ -204,8 +208,9 @@ export function beat(words, { at, cut, q }) {
         // torch-light pools on the deck at night (coral on navy, ref ending)
         if (p.n > 0) for (const { Z } of postsZ(lt)) for (const sd of [-1, 1]) { const [x, y] = pj(sd * (WD - 0.5), 0, Z + 0.4); c.save(); c.globalAlpha = 0.55 * p.n; c.fillStyle = P.coral; c.beginPath(); c.ellipse(x, y, F * 0.75 / Z, F * 0.16 / Z, 0, 0, 6.28); c.fill(); c.restore(); }
         // flat blue shadows: the left parapet's band and each pier post's long diagonal (light from behind-left)
-        castShadow(c, [pj(-WD, 0, 1.0), pj(-WD + 0.55, 0, 1.0), pj(-WD + 0.55, 0, 60), pj(-WD, 0, 60)], { color: 'rgba(40,80,170,0.55)' });
-        for (const { Z } of postsZ(lt)) castShadow(c, [pj(-WD, 0, Z), pj(-WD, 0, Z + 0.5), pj(-WD + 2.2, 0, Z - 2.0), pj(-WD + 2.2, 0, Z - 2.6)], { color: 'rgba(40,80,170,0.6)' });
+        castShadow(c, [pj(-WD, 0, 1.0), pj(-WD + 0.55, 0, 1.0), pj(-WD + 0.55, 0, 60), pj(-WD, 0, 60)], { color: 'rgba(22,48,130,0.55)' });
+        for (const { Z } of postsZ(lt)) castShadow(c, [pj(-WD, 0, Z), pj(-WD, 0, Z + 0.5), pj(-WD + 2.2, 0, Z - 2.0), pj(-WD + 2.2, 0, Z - 2.6)], { color: 'rgba(22,48,130,0.6)' });
+        { const { B, A, R } = walkers(lt); for (const w of [A, R, B]) castShadow(c, [[w.x - 55 * w.s, w.y - 8], [w.x + 55 * w.s, w.y - 8], [w.x + 150 * w.s, w.y + 380], [w.x + 10 * w.s, w.y + 400]], { color: 'rgba(22,48,130,0.72)' }); } // walkers' flat shadows toward us
         // parapet walls (inner faces) with block courses, joints flowing past, coping lip
         for (const sd of [-1, 1]) {
           const X = sd * WD, face = [pj(X, 0, 1.0), pj(X, HP, 1.0), pj(X, HP, 60), pj(X, 0, 60)];
@@ -228,8 +233,7 @@ export function beat(words, { at, cut, q }) {
       } },
     { depth: 1, rim: true, fn: (c, lt) => {
         const { t2, B, A, R } = walkers(lt);
-        for (const w of [A, R, B]) castShadow(c, [[w.x - 60 * w.s, w.y - 8], [w.x + 60 * w.s, w.y - 8], [w.x + 190 * w.s, w.y + 420], [w.x - 10 * w.s, w.y + 450]], { color: 'rgba(40,80,170,0.7)' });
-        const arms = (w, side, k) => { const ph = Math.sin(w.walk * Math.PI * 2 + (side > 0 ? 0 : Math.PI)); return { hand: [-side * (16 + 8 * ph), 245 - 20 * Math.max(0, ph)], grip: 'relaxed' }; };
+        const arms = (w, side, k) => { const ph = Math.sin(w.walk * Math.PI * 2 + (side > 0 ? 0 : Math.PI)); return { hand: [side * (8 + 6 * ph), 248 - 18 * Math.max(0, ph)], grip: 'relaxed' }; };
         const glanceR = t2 > tEv + 0.1 && t2 < tEv + 0.6; // one nervous glance up at the builder, then back to the stones
         drawPerson(c, rA, { ...A, head: { expr: 'alert', lid: blinkLid(t2, [1.1, 3.0]) ?? 0.4, look: [0.15, 1], tilt: 0.06 }, armL: arms(A, -1), armR: arms(A, 1) }, 371);
         drawPerson(c, rB, { ...R, head: { expr: 'weary', lid: blinkLid(t2, [2.3]) ?? 0.5, look: glanceR ? [-0.8, 0.1] : [-0.1, 1], tilt: -0.05 }, armL: arms(R, -1), armR: arms(R, 1) }, 372);

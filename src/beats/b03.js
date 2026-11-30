@@ -38,6 +38,23 @@ function guardWithSpear(c, k, pose, side, seed, head = {}) {
   drawPerson(c, guard(k), { ...pose, head: { expr: 'stern', ...head }, [side < 0 ? 'armL' : 'armR']: { hand: [hx, hy], grip: 'fist' }, [side < 0 ? 'armR' : 'armL']: { hand: [side * 50, 215], grip: 'relaxed' } }, seed);
 }
 
+// ---------- heavier ink in close-ups: draw the layer at 1/k resolution and scale it back up, so every stroke is k×
+// wider on screen (STYLE_GUIDE §3: lines thicken in CUs, not 1:1). k follows the camera's zoom; pure function of the
+// camera, the pooled canvas is fully cleared on every use (no state between frames).
+const pool = new Map();
+function offscreen(name, w, h) { let cv = pool.get(name); if (!cv) { cv = document.createElement('canvas'); pool.set(name, cv); } if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } return cv; }
+const inkK = (cam) => Math.max(1, Math.min(1.7, 0.78 + 0.16 * cam.zoom * (cam.lens || 1)));
+function heavy(fn) {
+  return (c, lt, info) => {
+    const k = inkK(info.cam); if (k < 1.04) { fn(c, lt, info); return; }
+    const w = Math.round(W / k), h = Math.round(H / k), cv = offscreen('heavy', w, h), o = cv.getContext('2d');
+    o.setTransform(1, 0, 0, 1, 0, 0); o.globalAlpha = 1; o.globalCompositeOperation = 'source-over'; o.filter = 'none'; o.clearRect(0, 0, w, h);
+    const m = c.getTransform(), sx = w / W, sy = h / H; o.setTransform(m.a * sx, m.b * sy, m.c * sx, m.d * sy, m.e * sx, m.f * sy);
+    fn(o, lt, info);
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(cv, 0, 0, w, h, 0, 0, W, H); c.restore();
+  };
+}
+
 // ---------- gesture-insert hand: palm toward the lens, INDEX finger up on the thumb side, three fingers curled with the
 // thumb folded across them (a centred lone finger reads as a rude sign — never use drawHand 'point' this big)
 function pointHand(c, x, y, ang, sc, skin, seed) { // (x,y) = wrist, ang = direction the finger points
@@ -162,13 +179,13 @@ export function beat(words, { at, cut, q }) {
     { depth: 1.15, fn: (c) => hallFloor(c) },
     { depth: 1, fn: (c) => { // flat blue cast shadows of the three on the coral floor (light from the upper left windows)
         for (const [x, y, w] of [[G10a.x, G10a.y, 110], [B10.x, B10.y, 150], [G10b.x, G10b.y, 110]]) castShadow(c, [[x - w, y - 8], [x + w, y - 8], [x + w + 520, y + 300], [x - w + 420, y + 330]], { color: 'rgba(30,60,150,0.55)' }); } },
-    { depth: 1, rim: true, fn: (c, lt) => {
+    { depth: 1, rim: true, fn: heavy((c, lt) => {
         const t2 = on2(lt);
         guardWithSpear(c, 0, G10a, 1, 61, { look: [0.6, 0.2], lid: blinkLid(t2, [1.4], 0.4) ?? 0.4 });
         guardWithSpear(c, 3, G10b, -1, 62, { look: [-0.6, 0.2], lid: blinkLid(t2, [2.3], 0.4) ?? 0.4, expr: 'sceptic' });
         kneel(c, builder, { ...B10, head: { expr: 'weary', look: [0, 0.1], lid: blinkLid(t2, [tArg - c10 - 0.05], 0.6) ?? 0.6 }, ...BOUND }, 9);
         kneelRope(c, B10, 63);
-      } },
+      }) },
     { depth: 1, fn: (c, lt) => { // GESTURE_INSERT: his own bound hands rise from the bottom edge, ONE finger up (screen space, perspective-large)
         const fr = 6 / FPS, u = clamp01((lt - (tOne - c10 - fr)) / fr); if (u <= 0) return;
         const e = families.pout(3)(u), grow = 1 + 0.035 * Math.max(0, lt - (tOne - c10)); // ease-out arc; then creeps with the camera
@@ -188,7 +205,7 @@ export function beat(words, { at, cut, q }) {
       } },
   ], [{ t: 0, f: frame(B10.x, 1260, 1.22), drift: DRIFT.med },
       { t: tBld - c10, f: frame(H10.x, H10.y + 130, 2.15), e: 'land', frames: 12, drift: DRIFT.med },
-      { t: tOne - c10, f: frame(H10.x + 40, H10.y + 70, 3.0), e: 'move', frames: 22, drift: DRIFT.slow }], { bg: P.wall, out: { type: 'orbit', dir: 1 } });
+      { t: tOne - c10, f: frame(H10.x + 40, H10.y + 70, 3.0), e: 'move', frames: 22, drift: DRIFT.med }], { bg: P.wall, out: { type: 'orbit', dir: 1 } });
   { const cam = s10.camera; s10.camera = (lt, d) => ({ ...cam(lt, d), aperture: 9, focus: 1 }); } // soft hall behind (DOF)
 
   // ================= S11 — "Before you kill me march your army across my bridge" =================
@@ -210,14 +227,14 @@ export function beat(words, { at, cut, q }) {
       } },
     { depth: 1.3, fn: (c, lt) => { hallBack(c, lt, { windows: [[-560, 420]], seed: 120 }); openWindow(c, ...WIN, 121); } },
     { depth: 1.12, fn: (c) => { hallFloor(c, { seed: 130 }); castShadow(c, [[B11.x - 160, B11.y - 6], [B11.x + 160, B11.y - 6], [B11.x + 700, B11.y + 300], [B11.x + 300, B11.y + 330]], { color: 'rgba(30,60,150,0.55)' }); } },
-    { depth: 1, rim: { strength: 1.1 }, fn: (c, lt) => {
+    { depth: 1, rim: { strength: 1.1 }, fn: heavy((c, lt) => {
         const t2 = on2(lt), m = mouthAt(t2, sp11, 'closed', 11);
         const pose = { ...B11, head: { expr: 'weary', look: [0.6, -0.15], lid: blinkLid(t2, [1.05]) ?? 0.55, brow: 0.05 }, ...BOUND };
         kneel(c, builder, pose, 9); kneelRope(c, B11, 64);
         talkMouth(c, builder, { ...pose, y: B11.y + 150 * B11.s }, m, 11);
-      } },
-  ], [{ t: 0, f: frame(H11.x + 40, H11.y + 80, 3.0), drift: DRIFT.slow },
-      { t: tBr - c11, f: F11, e: 'move', frames: 22, drift: -DRIFT.slow }], { bg: P.wall, out: { type: 'hard' } });
+      }) },
+  ], [{ t: 0, f: frame(H11.x + 40, H11.y + 80, 3.0), drift: DRIFT.med },
+      { t: tBr - c11, f: F11, e: 'move', frames: 22, drift: -DRIFT.med }], { bg: P.wall, out: { type: 'hard' } });
   { const cam = s11.camera; s11.camera = (lt, d) => ({ ...cam(lt, d), aperture: 7, focus: 1 }); }
 
   // ================= S12 — ECU "And let me stand underneath it" (3/4, window light behind) =================
@@ -225,13 +242,13 @@ export function beat(words, { at, cut, q }) {
   const sp12 = [[at('And', 24.5) - c12, at('it', 26) + 0.08 - c12]];
   const s12 = multiKey(c12, c13, [
     { depth: 1.6, fn: (c, lt) => hallBack(c, lt, { windows: [[620, 600]], seed: 140 }) },
-    { depth: 1, rim: { strength: 0.9 }, fn: (c, lt) => {
+    { depth: 1, rim: { strength: 0.9 }, fn: heavy((c, lt) => {
         const t2 = on2(lt), pose = { ...B12, head: { expr: 'neutral', lid: blinkLid(t2, [0.25]) ?? 0.52, brow: 0, look: [-0.45, -0.05] }, ...BOUND };
         kneel(c, builder, pose, 9);
         talkMouth(c, builder, { ...pose, y: B12.y + 150 * B12.s }, mouthAt(t2, sp12, 'closed', 12), 12);
-      } },
+      }) },
   ], [{ t: 0, f: frame(H12.x + 20, H12.y + 70, 3.4), drift: DRIFT.med },
-      { t: at('underneath') - c12, f: frame(H12.x - 10, H12.y + 30, 6.0), e: 'punch', frames: 8, drift: DRIFT.slow }], { bg: P.wall, out: { type: 'hard' } });
+      { t: at('underneath') - c12, f: frame(H12.x - 10, H12.y + 30, 6.0), e: 'punch', frames: 8, drift: DRIFT.med }], { bg: P.wall, out: { type: 'hard' } });
   { const cam = s12.camera; s12.camera = (lt, d) => ({ ...cam(lt, d), aperture: 12, focus: 1 }); }
 
   // ================= S13 — the king laughs (low angle, throne) =================
@@ -241,7 +258,7 @@ export function beat(words, { at, cut, q }) {
   const s13 = multiKey(c13, c14, [
     { depth: 1.5, fn: (c, lt) => hallBack(c, lt, { windows: [[-60, 330], [920, 330]], seed: 150 }) },
     { depth: 1.08, fn: (c) => throneBack(c, TH.x, TH.y, TH.s, 151) },
-    { depth: 1, rim: true, fn: (c, lt) => {
+    { depth: 1, rim: true, fn: heavy((c, lt) => {
         const t2 = on2(lt), st = t2 < lA - 0.27 ? 0 : t2 < lA - 0.13 ? 1 : t2 < lA - 0.01 ? 2 : 3; // laugh built in 2s steps: neutral → squint → closed smile → open laugh
         const head = [{ expr: 'smug', lid: blinkLid(t2, [0.15], 0.6) ?? 0.6, look: [0, 0.3], tilt: 0 },
           { expr: 'smug', lid: 0.84, look: [0, 0.2], mouth: 'closed', tilt: -0.03 },
@@ -249,7 +266,7 @@ export function beat(words, { at, cut, q }) {
           { expr: 'laugh', tilt: -0.11 - 0.02 * Math.min(2, Math.floor((t2 - lA) / 0.17)), mouth: Math.floor((t2 - lA) * FPS / 4) % 2 ? 'open' : 'laugh' }][st];
         seated(c, king, { ...K13, turn: 0, head, armL: { hand: [58, 162], grip: 'relaxed', ring: true }, armR: { hand: [-58, 166], grip: 'relaxed', ring: true } }, 58);
         throneFront(c, TH.x, TH.y, TH.s, 152);
-      } },
+      }) },
     { depth: 0.8, fn: (c) => { // dais steps under the throne, seen from below (low angle)
         for (let k = 0; k < 3; k++) { const y0 = 1770 + k * 150, x0 = -700 - k * 200, x1 = 1780 + k * 200;
           shape(c, [[x0, y0, 'c'], [x1, y0, 'c'], [x1, y0 + 150, 'c'], [x0, y0 + 150, 'c']], k % 2 ? P.coral : P.coralLit, { w: 3, seed: hash(153, k) });
@@ -284,20 +301,20 @@ export function beat(words, { at, cut, q }) {
         for (let k = 0; k < 16; k++) line(c, [[-2400 + k * 380, 1905 - k * 9], [-2380 + k * 380, 3600]], { w: 1.4, seed: hash(167, k), color: shade(P.coral, 0.5), taper: 0.02 });
       } },
     { depth: 1, fn: (c) => { for (const [x, y, w] of [[B14.x - 230, B14.y - 6, 90], [B14.x, B14.y, 120], [B14.x + 230, B14.y - 6, 90]]) castShadow(c, [[x - w, y], [x + w, y], [x + w + 330, y + 240], [x - w + 260, y + 260]], { color: 'rgba(30,60,150,0.6)' }); } },
-    { depth: 1, rim: true, fn: (c, lt) => {
+    { depth: 1, rim: true, fn: heavy((c, lt) => {
         const t2 = on2(lt);
         c.translate(0, B14.y); c.scale(1, SQ); c.translate(0, -B14.y);
         guardWithSpear(c, 1, { x: B14.x - 230, y: B14.y - 6, s: 0.8, turn: 0.4 }, 1, 81, { look: [0.5, 0.4] });
         guardWithSpear(c, 2, { x: B14.x + 230, y: B14.y - 6, s: 0.8, turn: -0.4 }, -1, 82, { look: [-0.5, 0.4] });
         kneel(c, builder, { ...B14, head: { expr: 'weary', look: [0.1, -1], lid: blinkLid(t2, [0.9], 0.3) ?? 0.3 }, ...BOUND }, 9);
         kneelRope(c, B14, 65);
-      } },
+      }) },
     { depth: 0.68, fn: (c, lt) => { // the king in the foreground, soft: crown + fur mantle, profile, looking down; his mouth moves (quoted line)
         const t2 = on2(lt);
         drawPerson(c, king, { ...K14, head: { expr: 'smug', look: [-1, 0.6], tilt: 0.12, mouth: mouthAt(t2, sp14, 'smile', 14) }, armL: { hand: [60, 240] }, armR: { hand: [40, 240] } }, 58);
       } },
-  ], [{ t: 0, f: F14a, drift: DRIFT.slow },
-      { t: at('falls', 28) + 0.1 - c14, f: F14b, e: 'move', frames: 14, drift: -DRIFT.slow },
+  ], [{ t: 0, f: F14a, drift: DRIFT.med },
+      { t: at('falls', 28) + 0.1 - c14, f: F14b, e: 'move', frames: 14, drift: -DRIFT.med },
       { t: at('you', 29) - c14, f: frame(H14.x, B14.y - 370 * B14.s * SQ, 4.4), e: 'land', frames: 13, drift: DRIFT.med }], { bg: '#c8606e', out: { type: 'hard' } });
   { const cam = s14.camera; s14.camera = (lt, d) => ({ ...cam(lt, d), aperture: 14, focus: 1 }); }
 
@@ -306,12 +323,12 @@ export function beat(words, { at, cut, q }) {
   const sp15 = [[at('Fine') - c15, at('Fine') + 0.3 - c15]];
   const s15 = multiKey(c15, c16, [
     { depth: 1.7, fn: (c, lt) => hallBack(c, lt, { windows: [[300, 560]], seed: 170 }) },
-    { depth: 1, rim: { strength: 0.9 }, fn: (c, lt) => {
+    { depth: 1, rim: { strength: 0.9 }, fn: heavy((c, lt) => {
         const t2 = on2(lt), pose = { ...B15, head: { expr: 'weary', lid: 0.58, look: [0, 0] }, ...BOUND };
         kneel(c, builder, pose, 9);
         talkMouth(c, builder, { ...pose, y: B15.y + 150 * B15.s }, mouthAt(t2, sp15, 'closed', 15), 15);
-      } },
-  ], [{ t: 0, f: frame(H15.x, H15.y + 30, 6.2), drift: DRIFT.slow * 0.5 }], { bg: P.wall, out: { type: 'hard' } });
+      }) },
+  ], [{ t: 0, f: frame(H15.x, H15.y + 30, 6.2), drift: DRIFT.slow }], { bg: P.wall, out: { type: 'hard' } });
   { const cam = s15.camera; s15.camera = (lt, d) => ({ ...cam(lt, d), aperture: 12, focus: 1 }); }
 
   return [s10, s11, s12, s13, s14, s15];

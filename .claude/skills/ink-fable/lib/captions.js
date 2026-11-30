@@ -29,11 +29,13 @@ export function chunkWords(words) {
     const next = words[i + 1];
     const curWords = cur.map((k) => words[k]);
     const pause = next ? next.start - w.end : 9;
-    let brk = !next || endsClause(w.word) || pause >= 0.25 || cur.length >= CAP.maxWords;
+    let brk = !next || endsClause(w.word) || pause >= 0.25 || cur.length >= CAP.maxWords || !!next.sentence_start; // never run a chunk across a sentence start
     if (!brk && next) {
       const withNext = len([...curWords, next]);
-      if (withNext > CAP.maxChars) brk = true;
-      else if (len(curWords) >= CAP.targetChars && cur.length >= 2) brk = true;
+      const after = words[i + 2], nextIsTail = !after || after.start - next.end >= 0.25 || !!after.sentence_start || endsClause(next.word);
+      const shortTail = nextIsTail && captionText(next.word).length <= 3;
+      if (withNext > CAP.maxChars + (shortTail ? 2 : 0)) brk = true;
+      else if (len(curWords) >= CAP.targetChars && cur.length >= 2 && !(nextIsTail && captionText(next.word).length <= 3 && cur.length < CAP.maxWords)) brk = true; // never strand a short tail word ("it") alone
     }
     if (brk) { chunks.push(cur); cur = []; }
   }
@@ -41,7 +43,7 @@ export function chunkWords(words) {
   return chunks.map((ix) => ({ idx: ix, text: ix.map((k) => captionText(words[k].word)).join(' '), start: words[ix[0]].start, end: words[ix[ix.length - 1]].end, sentenceEnd: endsSentence(words[ix[ix.length - 1]].word) }));
 }
 // Visible intervals in frames
-export function scheduleCaptions(chunks) {
+export function scheduleCaptions(chunks, { duration = null } = {}) { // duration: the Short's length — its last 3 frames carry no caption
   const out = [];
   for (let k = 0; k < chunks.length; k++) {
     const c = chunks[k], n = chunks[k + 1];
@@ -50,6 +52,7 @@ export function scheduleCaptions(chunks) {
     const nextF0 = n ? Math.max(0, Math.round(n.start * FPS) - (CAP.leadFrames - 1)) : Infinity;
     if (n && n.start - c.end <= CAP.pauseGap) f1 = nextF0 - CAP.gapFrames;
     else f1 = Math.min(Math.round((c.end + CAP.pauseHold) * FPS), nextF0 - CAP.gapFrames);
+    if (duration != null) f1 = Math.min(f1, Math.round(duration * FPS) - 3);
     out.push({ ...c, f0, fullF: f0 + CAP.fadeFrames - 1, f1: Math.max(f0 + 2, f1) });
   }
   return out;

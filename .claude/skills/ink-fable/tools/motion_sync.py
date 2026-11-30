@@ -19,7 +19,10 @@ def sentences(words, gap=0.6):
     starts = [0]
     for i in range(1, len(words)):
         prev = words[i - 1]
-        if prev['word'].rstrip('"”’\'').endswith(SENT_END) or words[i]['start'] - prev['end'] > gap or words[i]['word'][:1].isupper() and words[i]['start'] - prev['end'] > 0.25:
+        if 'sentence_start' in words[i]:  # words.json from script_to_words.py carries the flags: one rule everywhere
+            if words[i]['sentence_start']: starts.append(i)
+            continue
+        if prev['word'].rstrip('"”’\'').endswith(SENT_END) or words[i]['start'] - prev['end'] > gap or words[i]['word'][:1].isupper() and words[i]['start'] - prev['end'] > 0.2:
             starts.append(i)
     return starts
 

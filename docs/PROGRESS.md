@@ -1,5 +1,21 @@
 # PROGRESS
 
+## CURRENT PROJECT — new Short "the bridge builder" (81.03 s) — started 2026-11-30
+Phase: section 8 style lock (opening 0–9.3 s). GATE after it: stop and show the user.
+Done:
+- CLAUDE.md: user's rules for this Short appended.
+- Probed inputs: `input/script.json` word-level JSON (238 words, no punctuation), `input/voiceover.mp3` 81.03 s mono 44.1 kHz.
+- `input/words.json` via script_to_words.py (no warnings; tail gap 0.30 s). 38 sentences (kit v0.6 capitalisation rule).
+- Kit fixes so far (→ v0.6.0): sentence starts from capitalisation when a script has no punctuation
+  (script_to_words.py, motion_sync.py, timing.js); chunker never runs across a sentence start, never strands a
+  ≤3-char tail word; scheduleCaptions({duration}) keeps the last 3 frames caption-free.
+- `docs/shotlist.md`: 37 shots, all 14 fingerprint traits assigned; needs SC24 PROCESSION, animals rig, water.
+Next: project skeleton at repo root (index.html, src/) → build S01–S05 → render out/opening.mp4 → critique loop.
+Open: captions show the script as written (no punctuation) — mention at the gate.
+
+---
+# (previous phases — kit build)
+
 ## Phase
 5 — Kit PROVEN (motion-match 9/10; cold-start 30/30 metrics, all scores ≥ 8). Kit `ink-fable` v0.5.0 at `.claude/skills/ink-fable/`. Inputs still missing → stop before section 6.
 

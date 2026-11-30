@@ -18,3 +18,19 @@
 - Study notes: `docs/study_notes.md` — append after every 3–4 sheets; write the kit from notes + measurements, never memory.
 - There is a GATE after the style-lock opening (section 8): stop and wait for the user's OK.
 - Temporary files go in the session scratchpad, not the repo.
+
+## Rules for the new Short (from the user's request — on top of the kit's own)
+- Use any tools and workflow that help, subagents and background tasks included. Any subagent works from the kit,
+  and I review everything it makes before it goes in.
+- No sound effects and no music. The voiceover is the only audio and is never retimed.
+- No speech recognition (no Whisper or similar). Use the script's timestamps.
+- All characters and objects are original designs built with the kit's rules. Nothing comes from the reference video.
+- The kit (`.claude/skills/ink-fable/`) replaces the reference video: don't look for it. All style comparisons use
+  `ref_stills/`, `metrics.json` and `style_distance`.
+- Process: probe → `script_to_words.py` → shot list (every fingerprint trait assigned) → build + render the first
+  8–10 s → critique loop until every score ≥ 8 and style_distance in band → **STOP and show the user** the shot list,
+  the opening's contact sheet, its style_diff sheet, scores and `out/opening.mp4` → after OK, finish the Short →
+  deliver `out/final.mp4`, `out/poster.png`, `out/contact.png`, `docs/review_log.md`.
+- A shot type the kit lacks: design it from STYLE_GUIDE, MOTION_GUIDE, WIT_PATTERNS; once it passes critique add it
+  to SHOT_CATALOG and `lib/`, bump the kit version, log it in CHANGELOG.md. Keep the kit video-agnostic.
+- This Short's project lives at the repo root (`index.html`, `src/`, `out/`), per the kit's template.

@@ -15,7 +15,8 @@ export function sentenceStarts(words) {
   const s = [0];
   for (let i = 1; i < words.length; i++) {
     const p = words[i - 1];
-    if (/[.?!]["”’']?$/.test(p.word) || words[i].start - p.end > 0.6) s.push(i);
+    if ('sentence_start' in words[i]) { if (words[i].sentence_start) s.push(i); continue; } // flags from script_to_words.py
+    if (/[.?!]["”’']?$/.test(p.word) || words[i].start - p.end > 0.6 || (/^[A-Z]/.test(words[i].word) && words[i].start - p.end > 0.2)) s.push(i);
   }
   return s;
 }

@@ -69,9 +69,12 @@ def main():
                     if len(near): s = float(near[np.argmin(np.abs(near - s))])
                 words.append(dict(word=t, start=round(s, 3), end=round(e, 3), line=li, estimated=k > 0))
             for k in range(len(words) - len(toks), len(words) - 1): words[k]['end'] = min(words[k]['end'], words[k + 1]['start'])
+    punct = any(re.search(r'[.?!]', w['word']) for w in words)
     sent = [0]
     for i in range(1, len(words)):
-        if re.search(r'[.?!]["”’\']?$', words[i - 1]['word']) or words[i]['start'] - words[i - 1]['end'] > 0.6: sent.append(i)
+        gap = words[i]['start'] - words[i - 1]['end']
+        # punctuation, a long pause, or (scripts written without punctuation) a capitalised word after a short pause
+        if re.search(r'[.?!]["”’\']?$', words[i - 1]['word']) or gap > 0.6 or (not punct and words[i]['word'][:1].isupper() and gap > 0.2): sent.append(i)
     for i, w in enumerate(words): w['sentence_start'] = i in sent; w.setdefault('line', None)
     pauses = [dict(after=i, start=words[i]['end'], end=words[i + 1]['start'], dur=round(words[i + 1]['start'] - words[i]['end'], 3)) for i in range(len(words) - 1) if words[i + 1]['start'] - words[i]['end'] >= 0.25]
     checks = {}

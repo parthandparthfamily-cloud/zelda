@@ -5,5 +5,5 @@ import { install } from './.claude/skills/ink-fable/lib/runtime.js';
 import { buildTimeline } from './src/timeline.js';
 const words = await (await fetch('./input/words.json')).json();
 const q = new URLSearchParams(location.search);
-install(buildTimeline(words, { only: q.get('only') }), { base: './.claude/skills/ink-fable' });
+install(await buildTimeline(words), { base: './.claude/skills/ink-fable' });
 </script></body></html>

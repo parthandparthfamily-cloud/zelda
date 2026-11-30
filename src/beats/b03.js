@@ -204,7 +204,7 @@ export function beat(words, { at, cut, q }) {
           for (let q2 = 0; q2 < 5; q2++) line(c, [[bx - nx * (110 - q2 * 55), by - ny * (110 - q2 * 55)], [bx - nx * (92 - q2 * 55) - Math.cos(g) * 16, by - ny * (92 - q2 * 55) - Math.sin(g) * 16]], { w: 1.2, seed: hash(75, k, q2), color: '#6a4a2a' }); }
       } },
   ], [{ t: 0, f: frame(B10.x, 1260, 1.22), drift: DRIFT.med },
-      { t: tBld - c10, f: frame(H10.x, H10.y + 130, 2.15), e: 'land', frames: 12, drift: DRIFT.med },
+      { t: tBld - c10, f: frame(H10.x, H10.y + 130, 2.15), e: 'land', frames: 18, drift: DRIFT.med },
       { t: tOne - c10, f: frame(H10.x + 40, H10.y + 70, 3.0), e: 'move', frames: 22, drift: DRIFT.med }], { bg: P.wall, out: { type: 'orbit', dir: 1 } });
   { const cam = s10.camera; s10.camera = (lt, d) => ({ ...cam(lt, d), aperture: 9, focus: 1 }); } // soft hall behind (DOF)
 
@@ -233,7 +233,8 @@ export function beat(words, { at, cut, q }) {
         kneel(c, builder, pose, 9); kneelRope(c, B11, 64);
         talkMouth(c, builder, { ...pose, y: B11.y + 150 * B11.s }, m, 11);
       }) },
-  ], [{ t: 0, f: frame(H11.x + 40, H11.y + 80, 3.0), drift: DRIFT.med },
+  ], [{ t: 0, f: frame(H11.x + 70, H11.y + 110, 2.4), drift: DRIFT.med },
+      { t: at('kill') - c11, f: frame(H11.x + 40, H11.y + 80, 3.1), e: 'land', frames: 14, drift: DRIFT.med },
       { t: tBr - c11, f: F11, e: 'move', frames: 22, drift: -DRIFT.med }], { bg: P.wall, out: { type: 'hard' } });
   { const cam = s11.camera; s11.camera = (lt, d) => ({ ...cam(lt, d), aperture: 7, focus: 1 }); }
 
@@ -247,7 +248,7 @@ export function beat(words, { at, cut, q }) {
         kneel(c, builder, pose, 9);
         talkMouth(c, builder, { ...pose, y: B12.y + 150 * B12.s }, mouthAt(t2, sp12, 'closed', 12), 12);
       }) },
-  ], [{ t: 0, f: frame(H12.x + 20, H12.y + 70, 3.4), drift: DRIFT.med },
+  ], [{ t: 0, f: frame(H12.x + 20, H12.y + 70, 3.4), drift: DRIFT.fast },
       { t: at('underneath') - c12, f: frame(H12.x - 10, H12.y + 30, 6.0), e: 'punch', frames: 8, drift: DRIFT.med }], { bg: P.wall, out: { type: 'hard' } });
   { const cam = s12.camera; s12.camera = (lt, d) => ({ ...cam(lt, d), aperture: 12, focus: 1 }); }
 
@@ -275,7 +276,7 @@ export function beat(words, { at, cut, q }) {
           c.save(); c.fillStyle = 'rgba(30,60,150,0.55)'; c.fillRect(x0, y0 + 110, x1 - x0, 40); c.restore(); }
       } },
   ], [{ t: 0, f: frame(540, K13h.y + 330, 1.2), drift: DRIFT.med },
-      { t: lA, f: frame(K13h.x, K13h.y + 80, 2.9), e: 'land', frames: 12, drift: DRIFT.med }], { bg: P.wall, out: { type: 'whip_v', dir: 1 } });
+      { t: lA, f: frame(K13h.x, K13h.y + 80, 2.9), e: 'land', frames: 16, drift: DRIFT.med }], { bg: P.wall, out: { type: 'whip_v', dir: 1 } });
 
   // ================= S14 — OTS from the throne down to the kneeling builder; crane up, then drop back down =================
   const B14 = { x: 560, y: 1150, s: 0.78 }, H14 = kneelHead(B14, builder), SQ = 0.84; // figures squashed: seen from above
@@ -315,7 +316,7 @@ export function beat(words, { at, cut, q }) {
       } },
   ], [{ t: 0, f: F14a, drift: DRIFT.med },
       { t: at('falls', 28) + 0.1 - c14, f: F14b, e: 'move', frames: 14, drift: -DRIFT.med },
-      { t: at('you', 29) - c14, f: frame(H14.x, B14.y - 370 * B14.s * SQ, 4.4), e: 'land', frames: 13, drift: DRIFT.med }], { bg: '#c8606e', out: { type: 'hard' } });
+      { t: at('you', 29) - c14, f: frame(H14.x, B14.y - 370 * B14.s * SQ, 4.4), e: 'land', frames: 18, drift: DRIFT.med }], { bg: '#c8606e', out: { type: 'hard' } });
   { const cam = s14.camera; s14.camera = (lt, d) => ({ ...cam(lt, d), aperture: 14, focus: 1 }); }
 
   // ================= S15 — ECU "Fine" (frontal, eyes band), then a true hold =================

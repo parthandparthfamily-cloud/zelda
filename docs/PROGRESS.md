@@ -3,7 +3,9 @@
 ## CURRENT PROJECT — new Short "the bridge builder" (81.03 s) — started 2026-11-30
 Phase: FULL BUILD (user OK'd the gate). Parallel subagents work from docs/beat_brief.md; I review every beat.
 - Running: kit animals.js + SC24 procession (dev/animals-lookdev), b02 S06–S09, b03 S10–S15, b04 S16–S19, b07 S33–S37.
-- After the animal rig passes review: b05 S20–S27 (procession, elephants), b06 S28–S32 (king on horseback).
+- Kit v0.7.0 animals rig + SC24 PROCESSION: reviewed and accepted (dev/animals-lookdev).
+- Also running now: b05 S20–S27 (procession, elephants), b06 S28–S32 (king on horseback).
+- A usage-limit pause (~11:20 UTC) stopped all agents once; they were resumed from their saved state.
 - Timeline loads beats independently (stub on import failure); beat renders go to out/beats/bNN.mp4.
 Done:
 - CLAUDE.md: user's rules for this Short appended.

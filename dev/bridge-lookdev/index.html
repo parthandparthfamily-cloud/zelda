@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style></head><body><canvas id="view"></canvas>
+<script type="module">
+import { install } from '../../.claude/skills/ink-fable/lib/runtime.js';
+import { heldDrift, frame, P, sky, moon, wall, floor, drawPerson, drawHead, headAt, water } from '../../src/kit.js';
+import { builder, builderYoung, king, rivalA, rivalB, rivalC, guard } from '../../src/cast.js';
+import { bridge, stoneBlock, mallet, purse, chopBlock } from '../../src/props.js';
+const cast = [builder, king, rivalA, rivalB, rivalC, guard(0), builderYoung];
+const shots = [
+  heldDrift(0, 1, [{ depth: 1, fn: (c) => { wall(c, [-200, -200, 1500, 2400], { seed: 3 }); floor(c, [-200, 1500, 1500, 600], {}); cast.slice(0, 4).forEach((s, i) => drawPerson(c, s, { x: 160 + i * 255, y: 1500, s: 0.78 }, 10 + i)); } }], { f: frame(540, 1100, 1), rate: 0 }),
+  heldDrift(1, 2, [{ depth: 1, fn: (c) => { wall(c, [-200, -200, 1500, 2400], { seed: 4, color: P.wallShade }); cast.slice(4).forEach((s, i) => drawPerson(c, s, { x: 200 + i * 340, y: 1500, s: 0.9 }, 20 + i)); } }], { f: frame(540, 1100, 1), rate: 0 }),
+  ...cast.slice(0, 4).map((s, i) => heldDrift(2 + i, 3 + i, [{ depth: 1, fn: (c) => { wall(c, [-200, -200, 1500, 2400], { seed: 5 + i, block: 300 }); c.save(); c.translate(540, 900); c.scale(5.2, 5.2); drawHead(c, s, { expr: ['neutral', 'smug', 'grin', 'sceptic'][i] }, 30 + i); c.restore(); } }], { f: frame(540, 960, 1), rate: 0 })),
+  heldDrift(6, 7, [{ depth: 1, fn: (c, lt) => { sky(c); moon(c, 820, 300, 70); water(c, [-200, 1300, 1500, 800], { t: lt, light: { x: 820, w: 160 } }); bridge(c, { x: -150, y: 800, w: 1400, h: 520, arches: 3, torches: 3, t: lt }); stoneBlock(c.save() || c, 240, 150); c.restore(); } }], { f: frame(540, 960, 1), rate: 0 }),
+  heldDrift(7, 8, [{ depth: 1, fn: (c) => { wall(c, [-200, -200, 1500, 2400], { seed: 9 }); c.save(); c.translate(300, 900); stoneBlock(c, 300, 180); c.restore(); c.save(); c.translate(700, 700); mallet(c, 260); c.restore(); c.save(); c.translate(300, 1300); purse(c, 2); c.restore(); c.save(); c.translate(760, 1500); chopBlock(c); c.restore(); } }], { f: frame(540, 960, 1), rate: 0 }),
+];
+install({ duration: 8, shots, captions: [] }, { base: '../../.claude/skills/ink-fable' });
+</script></body></html>

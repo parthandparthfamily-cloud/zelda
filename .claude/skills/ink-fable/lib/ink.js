@@ -8,12 +8,15 @@ export const INK = '#05180d';
 export const LIGHT_DIR = [-0.45, -0.89];
 // Line weight calibration (tools/linework.py on the ref: stroke width p25/50/75 = 2.9/4.1/7.0 px at 1080 wide, in CUs AND
 // wide shots alike) => screen width nearly constant: w * LINE_K * scale^LINE_EXP, clamped.
-export const LINE_K = 1.7, LINE_EXP = 0.12; // light from upper-left (normal pointing toward light = lit = thin)
+export const LINE_K = 2.3, LINE_EXP = 0.12; // v0.6: 2.3 (was 1.7) after the 2-point-line fix made thin texture strokes visible // light from upper-left (normal pointing toward light = lit = thin)
 
 // ---------- geometry ----------
 // Catmull-Rom through points -> dense polyline. pts: [[x,y],...]; closed: loop. Points marked [x,y,'c'] are corners.
 export function smooth(pts, closed = false, seg = 8) {
   const n = pts.length, out = [];
+  // 2-point open lines are subdivided: with only 2 vertices both ends taper to 0 and the stroke has no width (bug
+  // before v0.6: every straight 2-point line() — poles, chips, joints — rendered invisible)
+  if (n === 2 && !closed) return Array.from({ length: seg + 1 }, (_, k) => [pts[0][0] + (pts[1][0] - pts[0][0]) * k / seg, pts[0][1] + (pts[1][1] - pts[0][1]) * k / seg]);
   if (n < 3) return pts.map((p) => [p[0], p[1]]);
   const P = (i) => (closed ? pts[(i + n) % n] : pts[Math.max(0, Math.min(n - 1, i))]);
   const last = closed ? n : n - 1;
@@ -49,6 +52,7 @@ export function inkLine(ctx, poly, o = {}) {
   const { w = 3.2, heavy = 0.9, taper = 0.18, wobble = 0.9, gaps = 0.35, seed = 1, closed = false, color = INK,
     minPx = 2.4, maxPx = 12, light = LIGHT_DIR, alpha = 1, scaleWithZoom = LINE_EXP } = o;
   if (poly.length < 2) return;
+  if (poly.length === 2 && !closed) poly = smooth(poly, false, 8); // a 2-vertex stroke would taper to nothing
   const s = ctxScale(ctx);
   // width in local units: screen width follows zoom only partially (ref: lines thicken in CUs but not 1:1)
   const screenW = Math.max(minPx, Math.min(maxPx, w * LINE_K * Math.pow(s, scaleWithZoom)));

@@ -90,7 +90,7 @@ export function drawHead(ctx, spec, pose = {}, seed = 1) {
     const far = tr * side < -0.3; const sq = far ? 1 - Math.min(0.5, Math.abs(tr) * 0.5) : 1;
     const cx = fx + side * sep * (far ? 0.8 : 1) + tr * 4, cy = eyY;
     const lid = side > 0 && ex.lidR != null ? ex.lidR : ex.lid;
-    drawEye(ctx, cx, cy, ew * sq, eh, { lid, mode: ex.eyes, look, skin, side, seed: S('eye' + side), age });
+    drawEye(ctx, cx, cy, ew * sq, eh, { lid, mode: ex.eyes, look, skin, side, seed: S('eye' + side), age, sclera: spec.sclera || P.lilacSclera }); // antagonists: spec.sclera yellow
     // brow
     const bAng = (side > 0 && ex.browR != null ? ex.browR : ex.brow) || 0, bY = (side > 0 && ex.browYR != null ? ex.browYR : ex.browY) || 0;
     const by = cy - eh * 1.6 + bY * 0.8, bw = ew * 1.25 * sq;
@@ -179,7 +179,7 @@ export function drawHead(ctx, spec, pose = {}, seed = 1) {
   const my = ry * 0.66, mw = rx * 0.4;
   drawMouth(ctx, fx + tr * 8, my, mw, ex.mouth || 'closed', { skin: skinD, seed: S('m') });
   // moustache over mouth
-  if (spec.moustache && spec.moustache !== 'none') drawMoustache(ctx, nx, ny + nw * 0.7, rx, spec.moustache, spec.moustacheColor || INK, S('mo'));
+  if (spec.moustache && spec.moustache !== 'none') drawMoustache(ctx, nx, ny + nw * 0.7, rx * (spec.moustacheScale || 1), spec.moustache, spec.moustacheColor || INK, S('mo'));
   // cheek creases
   for (const side of [-1, 1]) {
     line(ctx, [[nx + side * nw * 1.15, ny - nl * 0.15], [nx + side * nw * 1.75, ny + nw * 0.9], [nx + side * rx * 0.62, my + 4]], { w: 1.9, seed: S('ck' + side), taper: 0.45 });
@@ -195,9 +195,9 @@ export function drawHead(ctx, spec, pose = {}, seed = 1) {
   ctx.restore();
   return { rx, ry, fx, eyeY: eyY, mouthY: my, chinY: ry };
 }
-export function drawEye(ctx, cx, cy, ew, eh, { lid = 0.45, mode = 'almond', look = [0, 0], skin = P.rose, side = 1, seed = 1, age = 0.5 } = {}) {
+export function drawEye(ctx, cx, cy, ew, eh, { lid = 0.45, mode = 'almond', look = [0, 0], skin = P.rose, side = 1, seed = 1, age = 0.5, sclera = P.lilacSclera } = {}) {
   if (mode === 'disc') { // shock eyes: big lilac discs + dot pupil
-    const r = ew * 0.78; shape(ctx, ellipsePts(cx, cy, r, r * 1.05, 16), P.lilacSclera, { w: 3, seed });
+    const r = ew * 0.78; shape(ctx, ellipsePts(cx, cy, r, r * 1.05, 16), sclera, { w: 3, seed });
     ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(cx + look[0] * r * 0.3, cy + look[1] * r * 0.3, r * 0.17, 0, 6.28); ctx.fill(); return;
   }
   if (mode === 'arc' || lid >= 0.97 || mode === 'closed') { // closed: lid line (arc up for happy, flat for closed)
@@ -207,7 +207,7 @@ export function drawEye(ctx, cx, cy, ew, eh, { lid = 0.45, mode = 'almond', look
   }
   const al = [[cx - ew, cy, 'c'], [cx - ew * 0.4, cy - eh], [cx + ew * 0.45, cy - eh * 0.95], [cx + ew, cy - eh * 0.05, 'c'], [cx + ew * 0.4, cy + eh * 0.75], [cx - ew * 0.45, cy + eh * 0.7]];
   const poly = smooth(al, true, 8);
-  ctx.save(); ctx.fillStyle = P.lilacSclera; ctx.fill(pathFrom(poly)); ctx.clip(pathFrom(poly));
+  ctx.save(); ctx.fillStyle = sclera; ctx.fill(pathFrom(poly)); ctx.clip(pathFrom(poly));
   const pr = eh * 0.62; ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(cx + look[0] * ew * 0.45, cy + eh * 0.05 + look[1] * eh * 0.4, pr, 0, 6.28); ctx.fill();
   // upper lid (skin) covering `lid` fraction from the top
   const ly = cy - eh + lid * eh * 1.8; ctx.fillStyle = skin; ctx.fillRect(cx - ew * 1.2, cy - eh * 2, ew * 2.4, ly - (cy - eh * 2));
@@ -242,6 +242,15 @@ export function drawMouth(ctx, x, y, w, kind, { skin = P.roseDark, seed = 1 } = 
   }
 }
 export function drawMoustache(ctx, x, y, rx, kind, color, seed) {
+  if (kind === 'walrus') { // one bushy mass hiding the mouth, tufted lower edge drooping past the mouth corners
+    const w = rx * 0.72; let poly = smooth([[x, y - 2], [x + w * 0.45, y - 6], [x + w * 0.85, y + 8], [x + w * 1.02, y + 34], [x + w * 0.86, y + 50], [x + w * 0.6, y + 34], [x + w * 0.3, y + 30], [x, y + 36], [x - w * 0.3, y + 30], [x - w * 0.6, y + 34], [x - w * 0.86, y + 50], [x - w * 1.02, y + 34], [x - w * 0.85, y + 8], [x - w * 0.45, y - 6]], true);
+    poly = tufted(poly, { amp: 7, every: 9, seed: hash(seed, 'wt'), from: 0.2, to: 0.85, irregular: true });
+    shape(ctx, poly, color, { poly: true, w: 2.0, gaps: 0.2, seed: hash(seed, 'w'), heavy: 0.8 });
+    ctx.save(); ctx.clip(pathFrom(poly)); ctx.fillStyle = shade(color, 0.78); ctx.fill(pathFrom(smooth([[x - w * 1.1, y + 22], [x, y + 18], [x + w * 1.1, y + 22], [x + w * 1.1, y + 60], [x - w * 1.1, y + 60]], true))); ctx.restore();
+    for (const s of [-1, 1]) hairStrokes(ctx, poly, [x + Math.min(0, s * w * 1.1), y - 14, w * 1.1, 74], { n: 150, len: 26, seed: hash(seed, 'wh', s), dir: Math.PI / 2 + s * 0.6, curl: 0.45, width: 1.0, color: INK, alpha: 0.85 });
+    for (const s of [-1, 1]) hairStrokes(ctx, poly, [x + Math.min(0, s * w), y - 10, w, 40], { n: 30, len: 16, seed: hash(seed, 'wl', s), dir: Math.PI / 2 + s * 0.5, curl: 0.3, width: 1.4, color: '#f4f7f8', alpha: 0.55 });
+    return;
+  }
   const w = rx * (kind === 'curl' ? 1.05 : 0.75);
   for (const side of [-1, 1]) {
     const s = side;
@@ -307,8 +316,8 @@ export function drawPerson(ctx, spec, pose = {}, seed = 1) {
   // fold lines (2–4 long thin lines), collar
   const rr = mulberry32(hash(seed, 'folds'));
   for (let k = 0; k < 7; k++) { const x0 = -b.hem * 0.42 + k * b.hem * 0.14 + (rr() - 0.5) * 20; const top = -300 + rr() * 140; line(ctx, [[x0 * 0.55 + fxs * 0.4, top], [x0 * 0.8 + sw * 0.5 + (rr() - 0.5) * 16, (top + hemY) / 2], [x0 + sw, hemY - 6 - rr() * 40]], { w: 1.6, seed: hash(seed, 'fold', k), taper: 0.4 }); }
-  for (let k = 0; k < 16; k++) { const u = (k + 0.5) / 16, xb = -b.hem / 2 + u * b.hem + (rr() - 0.5) * 14, xt = (-b.sh / 2 + u * b.sh) * 0.9 + fxs * 0.5; const top = shY + 60 + rr() * 200, len = 0.45 + rr() * 0.5;
-    line(ctx, [[xt + (xb - xt) * 0.0, top], [xt + (xb - xt) * 0.5 + (rr() - 0.5) * 8, top + (hemY - top) * len * 0.5], [xt + (xb - xt) * len + sw * len, top + (hemY - top) * len]], { w: 1.0, seed: hash(seed, 'tf', k), taper: 0.45 }); }
+  for (let k = 0; k < 7; k++) { const u = (k + 0.5) / 7, xb = -b.hem / 2 + u * b.hem + (rr() - 0.5) * 14, xt = (-b.sh / 2 + u * b.sh) * 0.9 + fxs * 0.5; const top = shY + 60 + rr() * 200, len = 0.45 + rr() * 0.5;
+    line(ctx, [[xt + (xb - xt) * 0.0, top], [xt + (xb - xt) * 0.5 + (rr() - 0.5) * 8, top + (hemY - top) * len * 0.5], [xt + (xb - xt) * len + sw * len, top + (hemY - top) * len]], { w: 1.5, seed: hash(seed, 'tf', k), taper: 0.45 }); }
   { const fc = shade(robe, 0.68); for (let k = 0; k < 6; k++) { const x0 = -b.hem * 0.38 + k * b.hem * 0.15 + (rr() - 0.5) * 30; line(ctx, [[x0 * 0.5 + fxs * 0.4, -330 + rr() * 80], [x0 * 0.85 + sw * 0.5, -150], [x0 + sw * 0.9, hemY - 20]], { w: 2.2, seed: hash(seed, 'sfold', k), color: fc, taper: 0.4 }); }
     // (neckline drawn with the neck, below)
     for (let k = 0; k < 2; k++) dashed(ctx, [[-b.hem / 2 + sw + 8, hemY - 14 - k * 9], [sw, hemY - 10 - k * 9], [b.hem / 2 + sw - 8, hemY - 14 - k * 9]], { seed: hash(seed, 'hem', k), w: 1.1, on: 0.04, off: 0.03 }); }
@@ -321,6 +330,15 @@ export function drawPerson(ctx, spec, pose = {}, seed = 1) {
     shape(ctx, [[fxs - 18, sy - 4], [fxs + 14, sy - 4], [fxs + 20 + sw, sy + 120], [fxs + 4 + sw, sy + 132], [fxs - 12 + sw, sy + 118]], sc, { w: 2, seed: hash(seed, 'tail') });
     line(ctx, [[fxs - 2, sy + 10], [fxs + 4 + sw, sy + 115]], { w: 1.3, seed: hash(seed, 'tl'), color: sf, taper: 0.4 });
   }
+  if (spec.body?.apron) { // work apron / tabard: flat panel from chest to knee with a neck strap, stains and grain (worker trades)
+    const ac = spec.body.apron, af = shade(ac, 0.7), aw = b.sh * 0.27 + bel * 30;
+    const ap = shape(ctx, [[-aw * 0.7 + fxs * 0.5, shY + 40], [aw * 0.7 + fxs * 0.5, shY + 40], [aw + fxs * 0.3 + sw * 0.3, -250], [aw * 1.25 + sw * 0.7, -70, 'c'], [-aw * 1.25 + sw * 0.7, -70, 'c'], [-aw + fxs * 0.3 + sw * 0.3, -250]], ac, { w: 2.6, seed: hash(seed, 'apron') });
+    for (const sd of [-1, 1]) line(ctx, [[sd * aw * 0.55 + fxs * 0.5, shY + 42], [sd * 26 + fxs * 0.6, neckY + 16]], { w: 4, seed: hash(seed, 'strap', sd), color: af });
+    const ra = mulberry32(hash(seed, 'apst')); ctx.save(); ctx.clip(pathFrom(ap));
+    for (let k = 0; k < 9; k++) { const x0 = -aw + ra() * aw * 2, y0 = shY + 80 + ra() * 300; line(ctx, [[x0, y0], [x0 + (ra() - 0.5) * 10, y0 + 60 + ra() * 120]], { w: 1.3, seed: hash(seed, 'ag', k), color: af, taper: 0.5 }); }
+    ctx.fillStyle = shade(ac, 0.8); for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.ellipse(-aw * 0.8 + ra() * aw * 1.6, -330 + ra() * 230, 10 + ra() * 22, 6 + ra() * 12, ra() * 3, 0, 6.28); ctx.fill(); }
+    ctx.restore(); line(ctx, [[-aw * 0.9 + sw * 0.3, -240], [aw * 0.9 + sw * 0.3, -240]], { w: 2, seed: hash(seed, 'apb'), color: af });
+  }
   if (bel) dashed(ctx, [[-b.sh * 0.45, -230], [0, -150], [b.sh * 0.45, -230]], { seed: hash(seed, 'belly'), w: 1.6 });
   // head on neck
   { // neck: skin column with tendon lines (head no longer sits straight on the collar)
@@ -330,6 +348,14 @@ export function drawPerson(ctx, spec, pose = {}, seed = 1) {
     ctx.save(); ctx.fillStyle = shade(sk, 0.85); ctx.fill(pathFrom(smooth([[cx0 - nw * 0.85, top], [cx0 + nw * 0.85, top], [cx0 + nw * 0.7, neckY - 30], [cx0 - nw * 0.7, neckY - 30]], true))); ctx.restore(); // shadow under the jaw
     for (let k = 0; k < 2; k++) line(ctx, [[cx0 - nw * (0.7 - k * 0.1), neckY - 34 + k * 16], [cx0, neckY - 26 + k * 16], [cx0 + nw * (0.7 - k * 0.1), neckY - 34 + k * 16]], { w: 1.2, seed: hash(seed, 'nf', k), taper: 0.5 });
     shape(ctx, [[cx0 - nw * 1.9, neckY - 2], [cx0 - nw * 0.9, neckY + 2], [cx0, neckY + 14], [cx0 + nw * 0.9, neckY + 2], [cx0 + nw * 1.9, neckY - 2], [cx0 + nw * 2.1, neckY + 22], [cx0, neckY + 40], [cx0 - nw * 2.1, neckY + 22]], robe, { w: 2.0, seed: hash(seed, 'collar') }); // robe collar band overlaps the neck base
+  }
+  if (spec.body?.mantle) { // shoulder mantle / fur collar: wide band over the shoulders, tufted lower edge when fur
+    const mc = spec.body.mantle, fur = spec.body.mantleFur ?? true, mw = b.sh * 0.62 + bel * 20, cx0 = fxs * 0.6;
+    let mp = smooth([[cx0 - 40, neckY - 4], [cx0 - mw * 0.85, neckY + 14], [cx0 - mw * 1.02, shY + 70], [cx0 - mw * 0.8, shY + 120], [cx0, shY + 140], [cx0 + mw * 0.8, shY + 120], [cx0 + mw * 1.02, shY + 70], [cx0 + mw * 0.85, neckY + 14], [cx0 + 40, neckY - 4], [cx0, neckY + 20]], true);
+    if (fur) mp = tufted(mp, { amp: 9, every: 12, seed: hash(seed, 'mft'), irregular: true });
+    shape(ctx, mp, mc, { poly: true, w: 2.4, seed: hash(seed, 'mantle') });
+    if (fur) { hairStrokes(ctx, mp, [cx0 - mw * 1.1, neckY - 10, mw * 2.2, shY + 150 - neckY], { n: 140, len: 16, seed: hash(seed, 'mfh'), dir: Math.PI / 2, curl: 0.6, width: 1.0, color: shade(mc, 0.55), alpha: 0.9 });
+      const rm = mulberry32(hash(seed, 'ermine')); ctx.fillStyle = INK; for (let k = 0; k < 12; k++) { const a = rm() * Math.PI, rr = mw * (0.35 + rm() * 0.5); ctx.beginPath(); ctx.ellipse(cx0 - Math.cos(a) * rr, neckY + 30 + Math.sin(a) * 60 + rm() * 30, 3, 6, 0, 0, 6.28); ctx.fill(); } }
   }
   ctx.save(); ctx.translate(fxs * 0.6, neckY - 50 * HS - 14); ctx.scale(HS, HS); const hp = { turn: tr, ...(pose.head || {}) }; drawHead(ctx, spec, hp, hash(seed, 'head')); ctx.restore();
   // front arms
@@ -364,7 +390,7 @@ function armAt(ctx, spec, a, sx, sy, side, robe, robeD, seed) {
   // dark opening of the cuff
   shape(ctx, ellipsePts(cx0 + ux * 4, cy0 + uy * 4, cuff * 0.85, 11, 12, Math.atan2(by, bx)), '#1a1424', { w: 1.8, seed: hash(seed, 'open') });
   const ang = Math.atan2(uy, ux);
-  drawHand(ctx, cx0 + ux * 2, cy0 + uy * 2, ang, a.grip || 'relaxed', spec.skin?.[0] || P.rose, side, hash(seed, 'hand'), a.ring, 0.62);
+  drawHand(ctx, cx0 + ux * 2, cy0 + uy * 2, ang, a.grip || 'relaxed', spec.skin?.[0] || P.rose, side, hash(seed, 'hand'), a.ring, spec.handScale ?? 0.8); // v0.6: big hands (STYLE_GUIDE §5), was 0.62
 }
 // hand: palm + long fingers with knuckle creases + nails; grips: relaxed, point (index up), fist, open, hold
 export function drawHand(ctx, x, y, ang, grip = 'relaxed', skin = P.rose, side = 1, seed = 1, ring = false, scale = 1) {
@@ -410,13 +436,13 @@ export function clothTexture(ctx, poly, [x, y, w, h], color, seed, turn = 0, dir
   ctx.save(); ctx.clip(pathFrom(poly));
   ctx.fillStyle = shade(color, 0.8); ctx.beginPath(); const sx = x + w * (0.66 - turn * 0.15);
   ctx.moveTo(sx, y); ctx.bezierCurveTo(sx - w * 0.08, y + h * 0.4, sx + w * 0.05, y + h * 0.7, sx - w * 0.04, y + h); ctx.lineTo(x + w + 50, y + h); ctx.lineTo(x + w + 50, y); ctx.closePath(); ctx.fill();
-  const r = mulberry32(hash('cl', seed)), n = Math.round(34 * density);
+  const r = mulberry32(hash('cl', seed)), n = Math.round(15 * density); // v0.6: fewer, bolder folds (ref k01/k29: robes carry a handful of long lines, not hatching)
   for (let i = 0; i < n; i++) {
     // folds in groups: pick a group centre, strokes fan slightly from it; long (35–85% of the garment) and directed
     const g = Math.floor(r() * 7), gx = x + (g + 0.5) / 7 * w, px = gx + (r() - 0.5) * w * 0.09, py = y + r() * h * 0.35, L = h * (0.35 + r() * 0.5),
       d = dir + (gx - (x + w / 2)) / w * 0.25 + (r() - 0.5) * 0.08, bend = (r() - 0.5) * 0.15;
     const pts = []; for (let k = 0; k <= 4; k++) { const u = k / 4; pts.push([px + Math.cos(d + bend * u) * L * u, py + Math.sin(d + bend * u) * L * u]); }
-    inkLine(ctx, pts, { w: 1.1 + r() * 0.7, taper: 0.5, wobble: 0.3, heavy: 0, gaps: 0, seed: hash(seed, i), minPx: 1.6 });
+    inkLine(ctx, pts, { w: 1.6 + r() * 1.0, taper: 0.45, wobble: 0.3, heavy: 0, gaps: 0, seed: hash(seed, i), minPx: 2.4 });
   }
   ctx.restore();
 }

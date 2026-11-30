@@ -54,3 +54,18 @@ export const lowAngle = punchIn;
 // shot simply ends mid-step (no stop, no end card)
 export const endingWalk = (t0, t1, layers, { f = frame(W / 2, H / 2, 1), rate = 0.02, ...o } = {}) =>
   base(t0, t1, layers, (lt) => ({ ...drift(f, lt, rate), focus: 1, aperture: o.aperture ?? 0 }), o);
+
+// fg_wipe helper (MOTION_GUIDE §3, strips T06): an out-of-focus foreground body crosses the lens and carries the cut.
+// Returns a layer for the OUTGOING shot (side 'out': enters over its last `frames`) or the INCOMING shot (side 'in':
+// leaves over its first `frames`). draw(ctx, x) paints the body in SCREEN space with its leading edge at x px
+// (x = W: just off the right edge, x = 0: covering the frame from the left edge, x < 0: leaving). dir -1 mirrors.
+export function fgWipeLayer({ side = 'out', frames = 4, blur = 16, dir = 1, draw }) {
+  return { depth: 1, blur, fn: (ctx, lt, info) => {
+    const fr = side === 'out' ? (info.dur - lt) * FPS : lt * FPS; // frames to the cut
+    if (fr > frames + 0.01) return;
+    // out: leading edge travels W → 0 accelerating (whipOut); in: it continues 0 → -1.1 W decelerating (whipIn)
+    const x = side === 'out' ? W * (1 - ease.whipOut(1 - fr / frames)) : -W * 1.1 * ease.whipIn(fr / frames);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); if (dir < 0) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+    draw(ctx, x);
+  } };
+}

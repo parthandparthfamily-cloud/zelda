@@ -106,3 +106,48 @@ export function doorway(ctx, x, y, w, h, { frame = P.coral, seed = 1, depth = '#
   shape(ctx, pts, depth, { w: 3, seed: seed + 1 });
   line(ctx, [[x + 6, y + h - 4], [x + w - 6, y + h - 4]], { w: 3, seed: seed + 2 });
 }
+
+// water surface (river, pond): flat colour + rows of short ink ripple dashes that thin out toward the horizon,
+// pale highlight dashes, optional reflection band (e.g. under a moon). Ripples drift on 1s (closed form of t).
+export function water(ctx, rect, { color = '#0b3f8c', t = 0, seed = 8, rows = 18, flow = 30, light = null, lines = 1 } = {}) {
+  const [x, y, w, h] = rect; ctx.fillStyle = color; ctx.fillRect(x, y, w, h);
+  const r = mulberry32(hash('water', seed)), dk = shade(color, 0.5), lt = shade(color, 1.6);
+  if (light) { ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = light.color || '#cfe6f7'; for (let k = 0; k < 26; k++) { const yy = y + (k / 26) * h, ww = (light.w || 120) * (0.4 + r() * 0.8) * (0.5 + k / 26); ctx.fillRect(light.x - ww / 2 + (r() - 0.5) * 30, yy, ww, 3 + k * 0.25); } ctx.restore(); }
+  for (let i = 0; i < rows; i++) {
+    const v = i / rows, yy = y + Math.pow(v, 1.6) * h, n = Math.round((6 + v * 14) * lines * w / 1080), L = 18 + v * 90;
+    for (let k = 0; k < n; k++) { const xx = x + ((((k + r()) / n) * w + t * flow * (0.5 + v)) % w + w) % w, yj = yy + (r() - 0.5) * (8 + v * 30);
+      line(ctx, [[xx - L / 2, yj], [xx, yj - 2 - v * 3], [xx + L / 2, yj]], { w: 1.2 + v * 1.4, color: r() < 0.72 ? dk : lt, seed: hash(seed, 'rp', i, k), taper: 0.5, minPx: 1.4 }); }
+  }
+}
+// ripple rings around something standing in water (cx, cy = waterline centre); u = phase, rings expand on 1s
+export function ripples(ctx, cx, cy, rx, { t = 0, n = 3, color = '#cfe6f7', seed = 9, squash = 0.28 } = {}) {
+  for (let k = 0; k < n; k++) { const ph = ((t * 0.6 + k / n) % 1), rr = rx * (1 + ph * 1.6), a = 0.7 * (1 - ph);
+    line(ctx, ellipsePts(cx, cy, rr, rr * squash, 24).concat([ellipsePts(cx, cy, rr, rr * squash, 24)[0]]), { w: 1.8, color, alpha: a, seed: hash(seed, k), taper: 0.05, gaps: 0 }); }
+}
+
+// ---- landscape (v0.6): every distant surface still carries marks (edge density ≈ 0.08 of pixels) ----
+// round tree clump: flat dark-teal blob, ink contour, a lit cap on the upper left, leaf dashes, a trunk stub
+export function treeClump(ctx, x, y, r, { seed = 1, color = P.tealDark, lit = P.teal } = {}) {
+  const rr = mulberry32(hash('tree', seed)); const pts = []; const n = 9;
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, k = 0.8 + rr() * 0.35; pts.push([x + Math.cos(a) * r * k, y + Math.sin(a) * r * k * 0.85]); }
+  line(ctx, [[x, y + r * 0.6], [x + 2, y + r * 1.25]], { w: 2.4, seed: hash(seed, 'tr') });
+  const p = shape(ctx, pts, color, { w: 2.2, seed, gaps: 0.2 });
+  ctx.save(); ctx.clip(pathFrom(p)); ctx.fillStyle = lit; ctx.beginPath(); ctx.ellipse(x - r * 0.35, y - r * 0.4, r * 0.7, r * 0.5, -0.4, 0, 6.28); ctx.fill(); ctx.restore();
+  for (let k = 0; k < 6 + r / 6; k++) { const a = rr() * 6.28, d = rr() * r * 0.7, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d * 0.8; line(ctx, [[px - r * 0.12, py], [px, py - r * 0.06], [px + r * 0.12, py]], { w: 1.2, seed: hash(seed, 'lf', k), taper: 0.5, color: shade(color, 0.5) }); }
+}
+// ploughed field: a flat quad with furrow lines converging toward its far edge
+export function fieldStrip(ctx, quad, { color = '#3e6fb8', seed = 1, rows = 9 } = {}) {
+  shape(ctx, quad, color, { w: 2, seed, poly: false }); const [a, b, c, d] = quad; // a,b near edge; d,c far edge
+  for (let k = 1; k < rows; k++) { const u = k / rows; line(ctx, [[a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], [d[0] + (c[0] - d[0]) * u, d[1] + (c[1] - d[1]) * u]], { w: 1.2, seed: hash(seed, 'fu', k), color: shade(color, 0.6), taper: 0.1 }); }
+}
+// row of small houses (city on a hill, villages): blocks with pitched roofs, dark windows/doors, varied heights
+export function houses(ctx, x, y, w, { h = 90, seed = 1, colors = [P.coral, P.paleRose, P.ochre, '#c8606e'], roof = P.maroon } = {}) {
+  const rr = mulberry32(hash('houses', seed)); let xx = x;
+  while (xx < x + w) {
+    const hw = h * (0.7 + rr() * 0.8), hh = h * (0.7 + rr() * 0.9), col = colors[Math.floor(rr() * colors.length)];
+    shape(ctx, [[xx, y, 'c'], [xx, y - hh, 'c'], [xx + hw, y - hh, 'c'], [xx + hw, y, 'c']], col, { w: 1.8, seed: hash(seed, 'h', xx) });
+    shape(ctx, [[xx - 6, y - hh, 'c'], [xx + hw / 2, y - hh - hw * 0.45, 'c'], [xx + hw + 6, y - hh, 'c']], rr() < 0.6 ? roof : P.slateDark, { w: 1.8, seed: hash(seed, 'r', xx) });
+    for (let k = 0; k < 2; k++) { const wx = xx + hw * (0.2 + k * 0.4), wy = y - hh * 0.7; shape(ctx, [[wx, wy, 'c'], [wx + hw * 0.18, wy, 'c'], [wx + hw * 0.18, wy + hh * 0.25, 'c'], [wx, wy + hh * 0.25, 'c']], '#0a1420', { w: 1.2, seed: hash(seed, 'w', xx, k) }); }
+    xx += hw + rr() * h * 0.15;
+  }
+}

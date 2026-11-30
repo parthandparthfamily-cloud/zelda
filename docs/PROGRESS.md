@@ -1,17 +1,24 @@
 # PROGRESS
 
 ## CURRENT PROJECT — new Short "the bridge builder" (81.03 s) — started 2026-11-30
-Phase: section 8 style lock (opening 0–9.3 s). GATE after it: stop and show the user.
+Phase: GATE — opening 0–9.33 s (S01–S05) rendered; WAITING for the user's OK before building S06–S37.
 Done:
 - CLAUDE.md: user's rules for this Short appended.
-- Probed inputs: `input/script.json` word-level JSON (238 words, no punctuation), `input/voiceover.mp3` 81.03 s mono 44.1 kHz.
-- `input/words.json` via script_to_words.py (no warnings; tail gap 0.30 s). 38 sentences (kit v0.6 capitalisation rule).
-- Kit fixes so far (→ v0.6.0): sentence starts from capitalisation when a script has no punctuation
-  (script_to_words.py, motion_sync.py, timing.js); chunker never runs across a sentence start, never strands a
-  ≤3-char tail word; scheduleCaptions({duration}) keeps the last 3 frames caption-free.
-- `docs/shotlist.md`: 37 shots, all 14 fingerprint traits assigned; needs SC24 PROCESSION, animals rig, water.
-Next: project skeleton at repo root (index.html, src/) → build S01–S05 → render out/opening.mp4 → critique loop.
-Open: captions show the script as written (no punctuation) — mention at the gate.
+- Inputs probed: `input/script.json` word-level (238 words, no punctuation), `input/voiceover.mp3` 81.03 s mono.
+- `input/words.json` (no warnings; tail gap 0.30 s), 38 sentences.
+- `docs/shotlist.md`: 37 shots, all 14 fingerprint traits assigned.
+- Project at repo root: `index.html`, `src/timeline.js`, `src/kit.js`, `src/cast.js`, `src/props.js`, `src/beats/b01.js`
+  (S01–S04), `src/beats/b02.js` (S05). Look-dev page `dev/bridge-lookdev/`.
+- Kit v0.6.0 (CHANGELOG): 2-point stroke bug, LINE_K 2.3, no-punctuation sentences, caption tails, motion_sync clip,
+  timeline_cuts.mjs, people/env/shots additions.
+- Opening: 30/30 style_distance, deterministic; scores Same creator 7, Motion 8, Sync 8, Pacing 8, Drawing 7,
+  Captions 9, Phone 9, Polish 7 (review_log.md).
+Next (after OK): optional figure-drawing pass → b02 rest (S06–S09) → b03…b07 → SC24 PROCESSION + animals rig →
+  assemble, mux, full review → out/final.mp4, poster.png, contact.png.
+How to measure: `node .claude/skills/ink-fable/tools/timeline_cuts.mjs src/timeline.js input/words.json CUTS --to T`,
+  then `style_distance.py VIDEO --words input/words.json --cuts CUTS` (needs pip: opencv-python-headless scipy
+  matplotlib scikit-image scikit-learn; INKFABLE_CACHE=scratch dir).
+Open: captions show the script as written (no punctuation in the script).
 
 ---
 # (previous phases — kit build)

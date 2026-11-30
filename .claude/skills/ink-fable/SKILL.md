@@ -65,7 +65,7 @@ Measurement: `frame_stats.py`, `cuts.py`, `camera_residual.py`, `camera.py`, `dr
 `ease_fit.py`, `palette.py`, `captions.py`, `motion_sync.py`, `layout.py`, `hook_loop_blur.py`, `linework.py`.
 Review: `style_distance.py` (all of the above vs metrics.json bands), `style_diff.py`, `phone_test.py`,
 `sync_sheet.py`, `sheets.py` (contact / frames / shots / strip / onion), `cut_boundaries.py`.
-Pipeline: `script_to_words.py`, `concat.sh`, `mux.sh`. Cache dir for decoded video: `$INKFABLE_CACHE`.
+Pipeline: `script_to_words.py`, `concat.sh`, `mux.sh`, `timeline_cuts.mjs` (exact cut list → `style_distance.py --cuts`). Cache dir for decoded video: `$INKFABLE_CACHE`.
 
 ## Review gate
 A render passes when every CRITIQUE score is ≥ 8 and every `style_distance.py` metric is inside its band. Log every

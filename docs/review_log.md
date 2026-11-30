@@ -100,3 +100,29 @@ Scores (round 34): Same creator **8**, Motion **8**, Sync 8, Pacing 8, Drawing *
 Why 8 and not more: (1) at the finest scale (hands, dough, the CU face) the reference is still more densely
 hand-rendered than the procedural rig; (2) skin is uniformly flat where the ref occasionally varies tone; (3) the
 10-s test has one character — the kit's animal rig and crowd acting are not yet exercised.
+
+---
+# Short: "the bridge builder" (81.03 s) — style lock, opening 0–9.33 s (S01–S05), kit v0.6.0
+
+| round | style_distance | change |
+|---|---|---|
+| 1 | 26/30 | first build. OUT: flow 0.17, edge density 0.050, blur share 0.20, pauses 0.08 (tool bug: counted pauses past the clip) |
+| 2 | 27/30 | motion_sync clipped to the video; per-shot edge: valley 0.025, bridge 0.049 |
+| 3 | 28/30 | valley rebuilt (fields, trees, villages, 6 bridges), bridge detail, reeds/boat, S01 crane-in, S02 one long crane |
+| 4 | 29/30 | rack focus in S05 dropped (blurred 13 frames); S03 night softened 25% |
+| 5–6 | 29/30 | LINE_K 2.0 → 2.3; S05 truck removed (events 1.18 → 1.08) |
+| 7 | 30/30 | robes: 15 bolder folds instead of 50 hair-thin strokes (stroke width 4.4 → 5.05) |
+| 8–12 | 30/30 | bigger hands, S05 foreground king as a profile figure, whisper pose → steepled hands, tighter S01 MCU |
+Determinism: identical frames in both render orders (9 times incl. fg-wipe, whip and cut frames).
+Sheets: `out/opening_contact_000.png`, `out/opening_style_diff.png` (vs k01, k30, k03, k13, k21, k14),
+`out/opening_phone.png`, `out/opening_sync.png`, `out/opening_everyframe_whip_000.png`, `out/opening_style_distance.md`.
+
+Scores (round 12): Same creator **7**, Motion 8, Sync 8, Pacing 8, Drawing **7**, Captions 9, Phone 9, Polish **7**.
+Top problems:
+1. (0–1.6 s, 7.1–9.3 s) figures: robes are big flat bells, arms are tubes, the walrus moustache reads as a grey
+   paper cut-out; next to k01/k14 the ref's faces/hands carry several times the marks.
+2. (7.1–9.3 s) the whisper is staged weakly (steepled hands, small lean); the foreground king's fur mantle reads as a
+   spotted cloud.
+3. (5.5–7.1 s) the valley's bridges stack in one column — reads as a pattern.
+Not at 8 on Same creator / Drawing / Polish → gate shown to the user with these scores stated.
+General rules learned (in kit 0.6.0): 2-point strokes bug; robes = few bold folds; partial renders need clipped sync.

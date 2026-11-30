@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## 0.6.0 — first real script (word-level, no punctuation, 81 s)
+- **Bug: 2-point strokes rendered invisible.** `inkLine`/`smooth` gave a 2-vertex open line zero width (both ends taper
+  to 0). Every straight `line()` — torch poles, wall/block vertical joints, chips, crack branches — was missing. Fixed
+  (subdivided); walls now show their joints. `LINE_K` recalibrated 1.7 → 2.3 (mean stroke back in band).
+- Sentence starts for scripts without punctuation: a capitalised word after a > 0.2 s pause (script_to_words.py
+  writes `sentence_start`; motion_sync.py and `timing.sentenceStarts` read the flags — one rule everywhere).
+- Captions: chunks never run across a sentence start; a ≤ 3-char tail word ("it") is never stranded alone (+2 chars
+  allowed); `scheduleCaptions(chunks, {duration})` keeps the last 3 frames caption-free.
+- motion_sync.py: partial renders only count the words inside the video (pause metric was wrong on openings).
+- New `tools/timeline_cuts.mjs`: a project's exact cut list for `style_distance.py --cuts`.
+- people: `spec.sclera` (yellow antagonist eyes), `moustacheScale`, moustache `walrus`, `body.apron`, `body.mantle`
+  (fur collar), `spec.handScale` (default 0.8, was 0.62 — big hands); robes carry ~15 bolder folds instead of 34+16
+  hair-thin strokes (they read as hatching and pulled the stroke width below band).
+- env: `water` (ripple rows, moon reflection), `ripples`, `treeClump`, `fieldStrip`, `houses` (distances need marks).
+- shots: `fgWipeLayer` — the blurred foreground body that carries an fg_wipe cut (out/in halves).
+
 ## 0.1.0 — initial kit
 - Measured the reference (cuts, transitions, drawing rate, camera, easing fits for 25 moves, palette, captions, sync,
   layout, blur, linework) → metrics.json with tolerance bands; style_distance validated 29/29 on a ref slice.

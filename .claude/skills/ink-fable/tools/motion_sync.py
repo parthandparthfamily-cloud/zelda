@@ -33,6 +33,7 @@ def main():
     a = ap.parse_args()
     S = np.load(a.stats); fps = float(S['fps']); mad = S['mad_nocap']; n = len(mad)
     words = json.load(open(a.words))['words']; cuts = json.load(open(a.cuts))['cuts']; cam = json.load(open(a.camera))
+    words = [w for w in words if w['end'] < n / fps]  # partial renders (style-lock openings, beats): only the words inside the video
     res = {}
     res['moving_share'] = float((mad[1:] > 1).mean())
     runs = []; r = 0

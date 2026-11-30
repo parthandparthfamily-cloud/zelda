@@ -5,8 +5,8 @@ import { crownHat } from './props.js';
 // The builder: stocky mason, wide head, bald crown with an ash temple fringe, ENORMOUS drooping ash moustache over a
 // stubble jaw, heavy ash brows, tan skin with a rose bulb nose; ochre work robe, fitted sleeves, dark leather apron.
 export const builder = { skin: SKINS.tan, headShape: 'wide', nose: 'bulb', noseColor: '#e2735e', hair: 'fringe', hairColor: P.ash,
-  beard: 'none', moustache: 'walrus', moustacheColor: '#b4c3cc', moustacheScale: 1.1, stubble: true, age: 0.92, brows: 2, browColor: '#6f7f8a',
-  body: { build: 'broad', robe: CLOTH.ochre, sash: '#6e4636' } };
+  beard: 'none', moustache: 'walrus', moustacheColor: '#b4c3cc', moustacheScale: 1.1, stubble: true, age: 0.92, brows: 2, browColor: '#6f7f8a', headScale: 0.9,
+  body: { build: 'broad', robe: CLOTH.ochre, sash: '#6e4636', patches: 2 } };
 // the same man forty years younger (light-cycle montages): dark hair, dark moustache, fewer lines
 export const builderYoung = { ...builder, hairColor: '#2b2a3c', moustacheColor: '#2b2a3c', browColor: '#1d1a26', age: 0.25, stubble: false };
 

@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style></head><body><canvas id="view"></canvas>
+<script type="module">
+import { install } from '../../.claude/skills/ink-fable/lib/runtime.js';
+import { heldDrift, frame, P, sky, wall, drawPerson, drawHead, headAt } from '../../src/kit.js';
+import { builder, king, rivalA, rivalB } from '../../src/cast.js';
+const B = { x: 540, y: 2180, s: 1.7 }, HB = headAt(B, builder);
+const bg = (c) => { sky(c, { rect: [-4000, -4000, 9000, 9000] }); };
+const shots = [
+  heldDrift(0, 1, [{ depth: 1, rim: true, fn: (c) => { bg(c); drawPerson(c, builder, { ...B, head: { expr: 'weary' }, armL: { hand: [102, 250] }, armR: { hand: [-102, 250] } }, 9); } }], { f: frame(HB.x, HB.y + 90, 3.3), rate: 0 }),
+  heldDrift(1, 2, [{ depth: 1, rim: true, fn: (c) => { bg(c); drawPerson(c, builder, { x: 540, y: 1750, s: 1.2, head: { expr: 'stern' }, armR: { hand: [120, -120], grip: 'fist' }, armL: { hand: [-40, 240] } }, 9); } }], { f: frame(540, 1150, 1.0), rate: 0 }),
+  heldDrift(2, 3, [{ depth: 1, rim: true, fn: (c) => { bg(c); drawPerson(c, king, { x: 600, y: 2150, s: 1.6, turn: -0.95, head: { expr: 'sceptic', look: [-1, 0] }, armL: { hand: [60, 240] }, armR: { hand: [40, 240] } }, 58); } }], { f: frame(560, 1200, 1.25), rate: 0 }),
+  heldDrift(3, 4, [{ depth: 1, rim: true, fn: (c) => { wall(c, [-1000, -1000, 3000, 4000], {}); drawPerson(c, rivalA, { x: 320, y: 1800, s: 1.3, turn: 0.55, lean: 0.05, head: { expr: 'smug', look: [0.9, -0.2], mouth: 'smallOpen' }, armR: { hand: [-45, -62], grip: 'relaxed', bend: 1 }, armL: { hand: [70, 215] } }, 51);
+      drawPerson(c, rivalB, { x: 720, y: 1830, s: 1.34, turn: 0.45, lean: 0.04, head: { expr: 'grin', look: [-0.6, -0.1] }, armR: { hand: [-40, -55], grip: 'relaxed', bend: 1 }, armL: { hand: [60, 200], ring: true } }, 52); } }], { f: frame(540, 1150, 1.9), rate: 0 }),
+];
+install({ duration: 4, shots, captions: [] }, { base: '../../.claude/skills/ink-fable' });
+</script></body></html>

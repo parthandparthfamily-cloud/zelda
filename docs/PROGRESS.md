@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## CURRENT PROJECT — new Short "the bridge builder" (81.03 s) — started 2026-11-30
-Phase: GATE — opening 0–9.33 s (S01–S05) rendered; WAITING for the user's OK before building S06–S37.
+Phase: GATE (2nd showing) — figure pass done at the user's request (kit v0.6.1); opening re-rendered; WAITING for OK.
 Done:
 - CLAUDE.md: user's rules for this Short appended.
 - Inputs probed: `input/script.json` word-level (238 words, no punctuation), `input/voiceover.mp3` 81.03 s mono.
@@ -11,9 +11,9 @@ Done:
   (S01–S04), `src/beats/b02.js` (S05). Look-dev page `dev/bridge-lookdev/`.
 - Kit v0.6.0 (CHANGELOG): 2-point stroke bug, LINE_K 2.3, no-punctuation sentences, caption tails, motion_sync clip,
   timeline_cuts.mjs, people/env/shots additions.
-- Opening: 30/30 style_distance, deterministic; scores Same creator 7, Motion 8, Sync 8, Pacing 8, Drawing 7,
-  Captions 9, Phone 9, Polish 7 (review_log.md).
-Next (after OK): optional figure-drawing pass → b02 rest (S06–S09) → b03…b07 → SC24 PROCESSION + animals rig →
+- Opening: 30/30 style_distance, deterministic; after the figure pass: Same creator 8, Motion 8, Sync 8, Pacing 8,
+  Drawing 8, Captions 9, Phone 9, Polish 8 (review_log.md rounds 13–20). Figure look-dev: dev/bridge-lookdev/figures.html.
+Next (after OK): b02 rest (S06–S09) → b03…b07 → SC24 PROCESSION + animals rig →
   assemble, mux, full review → out/final.mp4, poster.png, contact.png.
 How to measure: `node .claude/skills/ink-fable/tools/timeline_cuts.mjs src/timeline.js input/words.json CUTS --to T`,
   then `style_distance.py VIDEO --words input/words.json --cuts CUTS` (needs pip: opencv-python-headless scipy

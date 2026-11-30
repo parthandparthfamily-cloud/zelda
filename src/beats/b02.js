@@ -33,9 +33,9 @@ export function beat(words, { at, cut, q }) {
         const speakA = [[tWh - c5, tWh - c5 + 0.35]], speakB = [[tKing - c5 - 0.25, tKing - c5 + 0.2]];
         castShadow(c, [[RA.x - 100, RA.y], [RB.x + 140, RB.y], [RB.x + 600, RB.y + 260], [RA.x + 200, RA.y + 300]], { color: 'rgba(30,60,150,0.6)' });
         drawPerson(c, rivalA, { ...RA, lean, turn: 0.55, head: { expr: 'smug', look: [0.9, -0.2], lid: blinkLid(t2, [0.3]) ?? 0.62, mouth: mouthAt(lt, speakA, 'smile', 5) },
-          armR: { hand: [-70, 215], grip: 'relaxed' }, armL: { hand: [70, 215], grip: 'relaxed', ring: true } }, 51); // fingers steepled: scheming
-        drawPerson(c, rivalB, { ...RB, lean: lean * 0.8, turn: 0.45, head: { expr: 'grin', look: [0.9, -0.3], mouth: mouthAt(lt, speakB, 'grin', 6) },
-          armR: { hand: [-60, 200], grip: 'relaxed', ring: true }, armL: { hand: [60, 200], grip: 'relaxed' } }, 52);
+          armR: { hand: [-45 + (1 - w) * 30, -62 + (1 - w) * 200], grip: 'relaxed', bend: 1 }, armL: { hand: [70, 215], grip: 'relaxed', ring: true } }, 51); // hand rises to shield the whisper
+        drawPerson(c, rivalB, { ...RB, lean: lean * 0.8, turn: 0.45, head: { expr: 'grin', look: [w > 0.5 ? 0.9 : -0.6, -0.2], mouth: mouthAt(lt, speakB, 'grin', 6) },
+          armR: { hand: [-40 + (1 - w) * 30, -55 + (1 - w) * 200], grip: 'relaxed', bend: 1 }, armL: { hand: [60, 200], grip: 'relaxed', ring: true } }, 52);
         c.save(); c.translate(RB.x + 95 * RB.s, RB.y - 255 * RB.s); purse(c, 0.9, 53); c.restore();
       } },
     { depth: 0.7, fn: (c, lt) => { // the king in near-profile, huge and soft in the foreground right (OTS)

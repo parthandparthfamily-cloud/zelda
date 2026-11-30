@@ -242,13 +242,23 @@ export function drawMouth(ctx, x, y, w, kind, { skin = P.roseDark, seed = 1 } = 
   }
 }
 export function drawMoustache(ctx, x, y, rx, kind, color, seed) {
-  if (kind === 'walrus') { // one bushy mass hiding the mouth, tufted lower edge drooping past the mouth corners
-    const w = rx * 0.72; let poly = smooth([[x, y - 2], [x + w * 0.45, y - 6], [x + w * 0.85, y + 8], [x + w * 1.02, y + 34], [x + w * 0.86, y + 50], [x + w * 0.6, y + 34], [x + w * 0.3, y + 30], [x, y + 36], [x - w * 0.3, y + 30], [x - w * 0.6, y + 34], [x - w * 0.86, y + 50], [x - w * 1.02, y + 34], [x - w * 0.85, y + 8], [x - w * 0.45, y - 6]], true);
-    poly = tufted(poly, { amp: 7, every: 9, seed: hash(seed, 'wt'), from: 0.2, to: 0.85, irregular: true });
-    shape(ctx, poly, color, { poly: true, w: 2.0, gaps: 0.2, seed: hash(seed, 'w'), heavy: 0.8 });
-    ctx.save(); ctx.clip(pathFrom(poly)); ctx.fillStyle = shade(color, 0.78); ctx.fill(pathFrom(smooth([[x - w * 1.1, y + 22], [x, y + 18], [x + w * 1.1, y + 22], [x + w * 1.1, y + 60], [x - w * 1.1, y + 60]], true))); ctx.restore();
-    for (const s of [-1, 1]) hairStrokes(ctx, poly, [x + Math.min(0, s * w * 1.1), y - 14, w * 1.1, 74], { n: 150, len: 26, seed: hash(seed, 'wh', s), dir: Math.PI / 2 + s * 0.6, curl: 0.45, width: 1.0, color: INK, alpha: 0.85 });
-    for (const s of [-1, 1]) hairStrokes(ctx, poly, [x + Math.min(0, s * w), y - 10, w, 40], { n: 30, len: 16, seed: hash(seed, 'wl', s), dir: Math.PI / 2 + s * 0.5, curl: 0.3, width: 1.4, color: '#f4f7f8', alpha: 0.55 });
+  if (kind === 'walrus') { // overlapping tapered LOCKS sweeping down and out from under the nose (strands follow each lock)
+    const w = rx * 0.78, r = mulberry32(hash(seed, 'walrus')), dk = shade(color, 0.72), lt = shade(color, 1.12);
+    { // the mass under the locks: a smooth lobed shape, darker underside
+      const mass = [[x, y - 6], [x + w * 0.5, y - 9], [x + w * 0.92, y + 8], [x + w * 1.08, y + 34], [x + w * 1.0, y + 52, 'c'], [x + w * 0.7, y + 36], [x + w * 0.35, y + 30], [x, y + 34], [x - w * 0.35, y + 30], [x - w * 0.7, y + 36], [x - w * 1.0, y + 52, 'c'], [x - w * 1.08, y + 34], [x - w * 0.92, y + 8], [x - w * 0.5, y - 9]];
+      const mp = shape(ctx, mass, color, { w: 2.0, gaps: 0.3, seed: hash(seed, 'wm'), heavy: 0.9 });
+      ctx.save(); ctx.clip(pathFrom(mp)); ctx.fillStyle = dk; ctx.fill(pathFrom(smooth([[x - w * 1.2, y + 24], [x, y + 20], [x + w * 1.2, y + 24], [x + w * 1.2, y + 80], [x - w * 1.2, y + 80]], true)));
+      for (const sd of [-1, 1]) hairStrokes(ctx, null, [x + Math.min(0, sd * w * 1.05), y - 8, w * 1.05, 60], { n: 70, len: 20, seed: hash(seed, 'wms', sd), dir: Math.PI / 2 + sd * 0.7, curl: 0.4, width: 0.9, color: INK, alpha: 0.7, clip: false }); ctx.restore(); }
+    const locks = [];
+    for (const s of [-1, 1]) for (let k = 0; k < 6; k++) { const u = k / 5; // u 0 = inner/top lock, 1 = outer/lowest
+      locks.push({ s, u, x0: x + s * w * (0.04 + 0.22 * u + r() * 0.05), y0: y - 4 + u * 10, x1: x + s * w * (0.42 + 0.62 * u + r() * 0.08), y1: y + 26 + u * 22 + r() * 6, wd: w * (0.3 + 0.08 * (1 - u)), col: k % 3 === 2 ? lt : k % 3 === 0 ? dk : color }); }
+    locks.sort((a, b) => b.u - a.u); // outer, lower locks first; the top locks overlap them
+    for (const L of locks) {
+      const { s, x0, y0, x1, y1, wd } = L, mx = (x0 + x1) / 2 + s * wd * 0.2, my = Math.min(y0, y1) + (y1 - y0) * 0.25; // belly of the curve bulges outward-up
+      const pts = [[x0 - s * wd * 0.5, y0], [mx - s * wd * 0.1, my - wd * 0.55], [x1 + s * wd * 0.08, y1 - wd * 0.2], [x1, y1, 'c'], [mx - s * wd * 0.35, my + wd * 0.45], [x0 + s * wd * 0.5, y0 + wd * 0.5]];
+      const poly = shape(ctx, pts, L.col, { w: 1.5, gaps: 0.3, seed: hash(seed, 'lk', L.u, s), heavy: 0.6 });
+      for (let q = 0; q < 3; q++) { const o = (q - 1) * wd * 0.22; line(ctx, [[x0 + s * o * 0.4, y0 + 2 + q * 2], [mx + s * o * 0.3, my + o * 0.5 + 4], [x1 - s * wd * 0.15 * (q + 1) * 0.5, y1 - 4 - q * 3]], { w: 0.9, taper: 0.5, seed: hash(seed, 'st', L.u, s, q), color: q === 1 ? '#f4f7f8' : INK, alpha: q === 1 ? 0.6 : 0.75 }); }
+    }
     return;
   }
   const w = rx * (kind === 'curl' ? 1.05 : 0.75);
@@ -315,13 +325,29 @@ export function drawPerson(ctx, spec, pose = {}, seed = 1) {
   clothTexture(ctx, tp, [-b.hem / 2 - 20, neckY, b.hem + 40, hemY - neckY], robe, hash(seed, 'cloth'), tr, Math.PI / 2, 1.4);
   // fold lines (2–4 long thin lines), collar
   const rr = mulberry32(hash(seed, 'folds'));
-  for (let k = 0; k < 7; k++) { const x0 = -b.hem * 0.42 + k * b.hem * 0.14 + (rr() - 0.5) * 20; const top = -300 + rr() * 140; line(ctx, [[x0 * 0.55 + fxs * 0.4, top], [x0 * 0.8 + sw * 0.5 + (rr() - 0.5) * 16, (top + hemY) / 2], [x0 + sw, hemY - 6 - rr() * 40]], { w: 1.6, seed: hash(seed, 'fold', k), taper: 0.4 }); }
-  for (let k = 0; k < 7; k++) { const u = (k + 0.5) / 7, xb = -b.hem / 2 + u * b.hem + (rr() - 0.5) * 14, xt = (-b.sh / 2 + u * b.sh) * 0.9 + fxs * 0.5; const top = shY + 60 + rr() * 200, len = 0.45 + rr() * 0.5;
+  for (let k = 0; k < 4; k++) { const x0 = -b.hem * 0.36 + k * b.hem * 0.24 + (rr() - 0.5) * 20; const top = -300 + rr() * 140; line(ctx, [[x0 * 0.55 + fxs * 0.4, top], [x0 * 0.8 + sw * 0.5 + (rr() - 0.5) * 16, (top + hemY) / 2], [x0 + sw, hemY - 6 - rr() * 40]], { w: 1.6, seed: hash(seed, 'fold', k), taper: 0.4 }); }
+  for (let k = 0; k < 0; k++) { const u = (k + 0.5) / 7, xb = -b.hem / 2 + u * b.hem + (rr() - 0.5) * 14, xt = (-b.sh / 2 + u * b.sh) * 0.9 + fxs * 0.5; const top = shY + 60 + rr() * 200, len = 0.45 + rr() * 0.5;
     line(ctx, [[xt + (xb - xt) * 0.0, top], [xt + (xb - xt) * 0.5 + (rr() - 0.5) * 8, top + (hemY - top) * len * 0.5], [xt + (xb - xt) * len + sw * len, top + (hemY - top) * len]], { w: 1.5, seed: hash(seed, 'tf', k), taper: 0.45 }); }
   { const fc = shade(robe, 0.68); for (let k = 0; k < 6; k++) { const x0 = -b.hem * 0.38 + k * b.hem * 0.15 + (rr() - 0.5) * 30; line(ctx, [[x0 * 0.5 + fxs * 0.4, -330 + rr() * 80], [x0 * 0.85 + sw * 0.5, -150], [x0 + sw * 0.9, hemY - 20]], { w: 2.2, seed: hash(seed, 'sfold', k), color: fc, taper: 0.4 }); }
     // (neckline drawn with the neck, below)
     for (let k = 0; k < 2; k++) dashed(ctx, [[-b.hem / 2 + sw + 8, hemY - 14 - k * 9], [sw, hemY - 10 - k * 9], [b.hem / 2 + sw - 8, hemY - 14 - k * 9]], { seed: hash(seed, 'hem', k), w: 1.1, on: 0.04, off: 0.03 }); }
   line(ctx, [[fxs - 4, neckY + 40], [fxs + 2, -250]], { w: 1.6, seed: hash(seed, 'placket') });
+  { // robe structure (ref k01/k29/k30): chest folds from the collar, armpit pulls, shoulder seams, hem band, coarse weave
+    const sh = shade(robe, 0.74), rw = mulberry32(hash(seed, 'weave'));
+    for (const sd of [-1, 1]) {
+      for (let k = 0; k < 3; k++) line(ctx, [[fxs + sd * (40 + k * 14), neckY + 50 + k * 8], [fxs + sd * (b.sh * 0.3 + k * 8), shY + 96 + k * 18], [fxs * 0.5 + sd * (b.sh * 0.44 - k * 4), shY + 140 + k * 34]], { w: 1.7, seed: hash(seed, 'chf', sd, k), taper: 0.5 }); // drape from the collar toward the armpits
+      for (let k = 0; k < 3; k++) line(ctx, [[sd * (b.sh / 2 - 6) + fxs * 0.8, shY + 96 + k * 18], [sd * (b.sh * 0.36 - k * 6) + fxs * 0.6, shY + 150 + k * 26], [sd * (b.sh * 0.3 - k * 10) + fxs * 0.5, shY + 200 + k * 34]], { w: 1.4, seed: hash(seed, 'pit', sd, k), taper: 0.5 });
+      dashed(ctx, [[fxs + sd * 40, neckY + 18], [fxs + sd * b.sh * 0.3, neckY + 34], [sd * (b.sh / 2 - 4) + fxs, shY + 64]], { seed: hash(seed, 'seam', sd), w: 1.1, on: 0.05, off: 0.05 });
+    }
+    ctx.save(); ctx.clip(pathFrom(tp));
+    ctx.fillStyle = shade(robe, 0.86); ctx.beginPath(); ctx.moveTo(-b.hem, hemY - 40); ctx.quadraticCurveTo(sw, hemY - 30, b.hem, hemY - 40); ctx.lineTo(b.hem, hemY + 10); ctx.lineTo(-b.hem, hemY + 10); ctx.closePath(); ctx.fill();
+    for (let i = 0; i < 60; i++) { const px = -b.hem / 2 + rw() * b.hem, py = neckY + 40 + rw() * (hemY - neckY - 40); line(ctx, [[px, py], [px + 8 + rw() * 8, py + (rw() - 0.5) * 3]], { w: 1.4, seed: hash(seed, 'wv', i), color: sh, taper: 0.4, minPx: 1.8 }); }
+    ctx.restore();
+    dashed(ctx, [[-b.hem / 2 + sw + 10, hemY - 38], [sw, hemY - 30], [b.hem / 2 + sw - 10, hemY - 38]], { seed: hash(seed, 'hemst'), w: 1.2, on: 0.04, off: 0.03 });
+    for (let pi = 0; pi < (spec.body?.patches || 0); pi++) { const rp = mulberry32(hash(seed, 'patch', pi)), px = -b.hem * 0.3 + rp() * b.hem * 0.5, py = -320 + rp() * 200, pw = 40 + rp() * 30, ph = 34 + rp() * 26;
+      shape(ctx, [[px, py, 'c'], [px + pw, py + 3, 'c'], [px + pw - 2, py + ph, 'c'], [px - 3, py + ph - 2, 'c']], shade(robe, pi % 2 ? 1.12 : 0.82), { w: 1.8, seed: hash(seed, 'pt', pi) });
+      dashed(ctx, [[px + 5, py + 5], [px + pw - 5, py + 7], [px + pw - 7, py + ph - 5], [px + 2, py + ph - 6], [px + 5, py + 5]], { seed: hash(seed, 'pst', pi), w: 1, on: 0.03, off: 0.03 }); }
+  }
   if (spec.body?.armor) { stubble(ctx, tp, [-b.sh, shY, b.sh * 2, 300], { n: 260, len: 6, seed: hash(seed, 'mail'), width: 1.4, alpha: 0.7 }); }
   if (spec.body?.sash) { // flat wrapped band with tucked ends + a narrow hanging tail, folds in the sash shade (ref k01)
     const sy = -250, sc = spec.body.sash, sf = shade(sc, 0.72), hw = b.sh / 2 + 4 + bel * 34;
@@ -349,13 +375,18 @@ export function drawPerson(ctx, spec, pose = {}, seed = 1) {
     for (let k = 0; k < 2; k++) line(ctx, [[cx0 - nw * (0.7 - k * 0.1), neckY - 34 + k * 16], [cx0, neckY - 26 + k * 16], [cx0 + nw * (0.7 - k * 0.1), neckY - 34 + k * 16]], { w: 1.2, seed: hash(seed, 'nf', k), taper: 0.5 });
     shape(ctx, [[cx0 - nw * 1.9, neckY - 2], [cx0 - nw * 0.9, neckY + 2], [cx0, neckY + 14], [cx0 + nw * 0.9, neckY + 2], [cx0 + nw * 1.9, neckY - 2], [cx0 + nw * 2.1, neckY + 22], [cx0, neckY + 40], [cx0 - nw * 2.1, neckY + 22]], robe, { w: 2.0, seed: hash(seed, 'collar') }); // robe collar band overlaps the neck base
   }
-  if (spec.body?.mantle) { // shoulder mantle / fur collar: wide band over the shoulders, tufted lower edge when fur
-    const mc = spec.body.mantle, fur = spec.body.mantleFur ?? true, mw = b.sh * 0.62 + bel * 20, cx0 = fxs * 0.6;
-    let mp = smooth([[cx0 - 40, neckY - 4], [cx0 - mw * 0.85, neckY + 14], [cx0 - mw * 1.02, shY + 70], [cx0 - mw * 0.8, shY + 120], [cx0, shY + 140], [cx0 + mw * 0.8, shY + 120], [cx0 + mw * 1.02, shY + 70], [cx0 + mw * 0.85, neckY + 14], [cx0 + 40, neckY - 4], [cx0, neckY + 20]], true);
-    if (fur) mp = tufted(mp, { amp: 9, every: 12, seed: hash(seed, 'mft'), irregular: true });
-    shape(ctx, mp, mc, { poly: true, w: 2.4, seed: hash(seed, 'mantle') });
-    if (fur) { hairStrokes(ctx, mp, [cx0 - mw * 1.1, neckY - 10, mw * 2.2, shY + 150 - neckY], { n: 140, len: 16, seed: hash(seed, 'mfh'), dir: Math.PI / 2, curl: 0.6, width: 1.0, color: shade(mc, 0.55), alpha: 0.9 });
-      const rm = mulberry32(hash(seed, 'ermine')); ctx.fillStyle = INK; for (let k = 0; k < 12; k++) { const a = rm() * Math.PI, rr = mw * (0.35 + rm() * 0.5); ctx.beginPath(); ctx.ellipse(cx0 - Math.cos(a) * rr, neckY + 30 + Math.sin(a) * 60 + rm() * 30, 3, 6, 0, 0, 6.28); ctx.fill(); } }
+  if (spec.body?.mantle) { // shoulder mantle / fur collar: scalloped lobes, a shaded under-band, fur clumps, ermine tails
+    const mc = spec.body.mantle, fur = spec.body.mantleFur ?? true, mw = b.sh * 0.62 + bel * 20, cx0 = fxs * 0.6, rm = mulberry32(hash(seed, 'ermine'));
+    const top = [[cx0 + 40, neckY - 4], [cx0 + mw * 0.85, neckY + 14], [cx0 + mw * 1.04, shY + 70]], bot = [];
+    const nL = 9; for (let k = 0; k <= nL; k++) { const u = k / nL, a = Math.PI * u; bot.push([cx0 + Math.cos(a) * mw * 0.98, shY + 96 + Math.sin(a) * 52]); }
+    const pts = []; top.forEach((p) => pts.push(p));
+    for (let k = 0; k < nL; k++) { const a = bot[k], c = bot[k + 1], m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 + (fur ? 16 + rm() * 8 : 0)]; pts.push(a, m); } // lobes hang between points
+    pts.push(bot[nL], [cx0 - mw * 1.04, shY + 70], [cx0 - mw * 0.85, neckY + 14], [cx0 - 40, neckY - 4], [cx0, neckY + 20]);
+    const mp = shape(ctx, pts, mc, { w: 2.4, seed: hash(seed, 'mantle'), gaps: 0.25 });
+    ctx.save(); ctx.clip(pathFrom(mp)); ctx.fillStyle = shade(mc, 0.84); ctx.beginPath(); for (let k = 0; k <= nL; k++) { const p = bot[k]; k ? ctx.lineTo(p[0], p[1] - 22) : ctx.moveTo(p[0], p[1] - 22); } ctx.lineTo(cx0 - mw * 1.2, shY + 220); ctx.lineTo(cx0 + mw * 1.2, shY + 220); ctx.closePath(); ctx.fill(); ctx.restore();
+    if (fur) { for (let k = 0; k < nL; k++) { const a = bot[k], c = bot[k + 1]; for (let q = 0; q < 4; q++) { const u = (q + 0.5) / 4, px = a[0] + (c[0] - a[0]) * u, py = a[1] + (c[1] - a[1]) * u + 10; line(ctx, [[px, py - 34], [px + (rm() - 0.5) * 8, py - 14], [px + (rm() - 0.5) * 6, py + 8]], { w: 1.1, seed: hash(seed, 'fc', k, q), taper: 0.6, color: shade(mc, 0.5) }); } }
+      for (let k = 0; k < 11; k++) { const a = Math.PI * (0.08 + k * 0.077 + (rm() - 0.5) * 0.04), r0 = mw * (0.5 + rm() * 0.4), tx = cx0 + Math.cos(a) * r0, ty = neckY + 30 + Math.sin(a) * (60 + rm() * 30); // ermine tails: small black teardrops, scattered (never a regular arc: it reads as a face)
+        shape(ctx, [[tx, ty - 6], [tx + 3.5, ty - 1], [tx + 2, ty + 6], [tx, ty + 12, 'c'], [tx - 2, ty + 6], [tx - 3.5, ty - 1]], INK, { line: false }); } }
   }
   ctx.save(); ctx.translate(fxs * 0.6, neckY - 50 * HS - 14); ctx.scale(HS, HS); const hp = { turn: tr, ...(pose.head || {}) }; drawHead(ctx, spec, hp, hash(seed, 'head')); ctx.restore();
   // front arms
@@ -380,13 +411,20 @@ function armAt(ctx, spec, a, sx, sy, side, robe, robeD, seed) {
   const n1 = (x0, y0, x1, y1) => { const g = Math.atan2(y1 - y0, x1 - x0); return [-Math.sin(g), Math.cos(g)]; };
   const [ax, ay] = n1(sx, sy, ex, ey), [bx, by] = n1(ex, ey, hx, hy);
   const cx0 = hx - ux * 10, cy0 = hy - uy * 10; // cuff centre
-  const outline = [[sx + ax * 24, sy + ay * 24], [ex + (ax + bx) * 13, ey + (ay + by) * 13], [cx0 + bx * cuff, cy0 + by * cuff, 'c'], [cx0 - bx * cuff, cy0 - by * cuff, 'c'], [ex - (ax + bx) * 12, ey - (ay + by) * 12], [sx - ax * 24, sy - ay * 24]];
+  const mxu = (sx + ex) / 2, myu = (sy + ey) / 2; // upper sleeve puffs out, pinches a little at the elbow, bells to the cuff
+  const outline = [[sx + ax * 28, sy + ay * 28], [mxu + ax * 36, myu + ay * 36], [ex + (ax + bx) * 15, ey + (ay + by) * 15], [cx0 + bx * cuff, cy0 + by * cuff, 'c'], [cx0 - bx * cuff, cy0 - by * cuff, 'c'], [ex - (ax + bx) * 13, ey - (ay + by) * 13], [mxu - ax * 30, myu - ay * 30], [sx - ax * 26, sy - ay * 26]];
   const slvPoly = shape(ctx, outline, robe, { w: 2.8, seed: hash(seed, 'slv') });
   { const xs = outline.map((p) => p[0]), ys = outline.map((p) => p[1]); const bx0 = Math.min(...xs), by0 = Math.min(...ys);
     clothTexture(ctx, slvPoly, [bx0, by0, Math.max(...xs) - bx0, Math.max(...ys) - by0], robe, hash(seed, 'slvt'), 0, Math.atan2(uy, ux), 0.5); }
   const fold = shade(robe, 0.7);
-  for (let k = 0; k < 3; k++) { const t = 0.3 + k * 0.22; line(ctx, [[ex + (hx - ex) * t + bx * cuff * 0.5 * (k - 1), ey + (hy - ey) * t + by * cuff * 0.5 * (k - 1)], [ex + (hx - ex) * (t + 0.25) + bx * cuff * 0.6 * (k - 1), ey + (hy - ey) * (t + 0.25) + by * cuff * 0.6 * (k - 1)]], { w: 1.6, seed: hash(seed, 'sf', k), color: fold, taper: 0.4 }); }
-  line(ctx, [[ex - (ax + bx) * 8, ey - (ay + by) * 8], [ex + ux * 18 - (ax + bx) * 2, ey + uy * 18 - (ay + by) * 2]], { w: 1.5, seed: hash(seed, 'elb'), taper: 0.5 });
+  for (let k = 0; k < 3; k++) { const t = 0.3 + k * 0.22; line(ctx, [[ex + (hx - ex) * t + bx * cuff * 0.5 * (k - 1), ey + (hy - ey) * t + by * cuff * 0.5 * (k - 1)], [ex + (hx - ex) * (t + 0.25) + bx * cuff * 0.6 * (k - 1), ey + (hy - ey) * (t + 0.25) + by * cuff * 0.6 * (k - 1)]], { w: 1.8, seed: hash(seed, 'sf', k), color: fold, taper: 0.4 }); }
+  // elbow: a fan of 3 ink creases on the inside of the bend + one on the upper sleeve
+  for (let k = 0; k < 3; k++) { const o = (k - 1) * 9; line(ctx, [[ex - (ax + bx) * (4 + k * 3) + ux * o, ey - (ay + by) * (4 + k * 3) + uy * o], [ex + ux * (16 + k * 4) - (ax + bx) * (-2 + k * 2), ey + uy * (16 + k * 4) - (ay + by) * (-2 + k * 2)]], { w: 1.5, seed: hash(seed, 'elb', k), taper: 0.5 }); }
+  line(ctx, [[mxu + ax * 10, myu + ay * 10], [mxu + (ex - sx) * 0.18 - ax * 6, myu + (ey - sy) * 0.18 - ay * 6]], { w: 1.4, seed: hash(seed, 'upf'), taper: 0.5 });
+  { // cuff band: a darker turned-back strip just above the opening, with a stitch line
+    const c1 = [cx0 + bx * cuff * 0.98 - ux * 26, cy0 + by * cuff * 0.98 - uy * 26], c2 = [cx0 - bx * cuff * 0.98 - ux * 26, cy0 - by * cuff * 0.98 - uy * 26];
+    shape(ctx, [[cx0 + bx * cuff, cy0 + by * cuff, 'c'], [cx0 - bx * cuff, cy0 - by * cuff, 'c'], [c2[0], c2[1], 'c'], [c1[0], c1[1], 'c']], shade(robe, 0.8), { w: 2.0, seed: hash(seed, 'cuff') });
+    dashed(ctx, [[c1[0] + ux * 13, c1[1] + uy * 13], [c2[0] + ux * 13, c2[1] + uy * 13]], { seed: hash(seed, 'cst'), w: 1.1, on: 0.07, off: 0.06 }); }
   // dark opening of the cuff
   shape(ctx, ellipsePts(cx0 + ux * 4, cy0 + uy * 4, cuff * 0.85, 11, 12, Math.atan2(by, bx)), '#1a1424', { w: 1.8, seed: hash(seed, 'open') });
   const ang = Math.atan2(uy, ux);
@@ -436,7 +474,7 @@ export function clothTexture(ctx, poly, [x, y, w, h], color, seed, turn = 0, dir
   ctx.save(); ctx.clip(pathFrom(poly));
   ctx.fillStyle = shade(color, 0.8); ctx.beginPath(); const sx = x + w * (0.66 - turn * 0.15);
   ctx.moveTo(sx, y); ctx.bezierCurveTo(sx - w * 0.08, y + h * 0.4, sx + w * 0.05, y + h * 0.7, sx - w * 0.04, y + h); ctx.lineTo(x + w + 50, y + h); ctx.lineTo(x + w + 50, y); ctx.closePath(); ctx.fill();
-  const r = mulberry32(hash('cl', seed)), n = Math.round(15 * density); // v0.6: fewer, bolder folds (ref k01/k29: robes carry a handful of long lines, not hatching)
+  const r = mulberry32(hash('cl', seed)), n = Math.round(8 * density); // v0.6: fewer, bolder folds (ref k01/k29: robes carry a handful of long lines, not hatching)
   for (let i = 0; i < n; i++) {
     // folds in groups: pick a group centre, strokes fan slightly from it; long (35–85% of the garment) and directed
     const g = Math.floor(r() * 7), gx = x + (g + 0.5) / 7 * w, px = gx + (r() - 0.5) * w * 0.09, py = y + r() * h * 0.35, L = h * (0.35 + r() * 0.5),

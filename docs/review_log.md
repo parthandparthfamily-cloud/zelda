@@ -126,3 +126,18 @@ Top problems:
 3. (5.5–7.1 s) the valley's bridges stack in one column — reads as a pattern.
 Not at 8 on Same creator / Drawing / Polish → gate shown to the user with these scores stated.
 General rules learned (in kit 0.6.0): 2-point strokes bug; robes = few bold folds; partial renders need clipped sync.
+
+## Figure pass (user asked for it at the gate) — rounds 13–20, kit v0.6.1
+| round | style_distance | change |
+|---|---|---|
+| 13–15 | 30/30 | walrus moustache: slab → lobed mass + 12 tapered locks with strands; head scale 0.9 for the builder |
+| 16 | 30/30 | sleeves (puff, elbow creases, cuff band), robe structure (collar drape, armpit pulls, seams, hem band, weave, patches) |
+| 17 | 30/30 | robe hatching cut (34+16 strokes → 8 clean folds); flame-like fold fills removed |
+| 18 | 30/30 | whisper staging: upright shielding hand, elbow out; Rival B glances away then in |
+| 19 | 30/30 | fur mantle lobes + scattered ermine tails (the regular arc read as a face); valley bridges zigzag on the bends |
+| 20 | 30/30 | detail: denser ripples + ivy + waterline moss (S02), scaffold pulley + rubble + rooftops (S03), 160 trees (S04): edge 0.063 → 0.069 |
+Determinism: identical in both render orders (9 times). Sheets regenerated in `out/opening_*`.
+
+Scores (round 20): Same creator **8**, Motion 8, Sync 8, Pacing 8, Drawing **8**, Captions 9, Phone 9, Polish 8.
+Why 8 and not more: the ref is still denser at the finest scale (edge density 0.069 vs 0.081; hands and beards carry
+fewer marks); the foreground king in S05 is a soft shape more than a drawing; S02's water is a pattern of dashes.

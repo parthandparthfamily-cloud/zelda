@@ -56,8 +56,12 @@ export function beat(words, { at, cut, q }) {
   const s02 = multiKey(c1, c2, [
     { depth: 4, fn: (c) => { sky(c, { rect: [-4000, -4000, 9000, 7000] }); moon(c, 300, 420, 92, { seed: 5 }); } },
     { depth: 2.4, fn: (c) => { skyline(c, -1500, 760, 4200, 300, { seed: 21, towers: 5, color: P.wallShade }); houses(c, -1500, 900, 4200, { h: 120, seed: 25 }); } },
-    { depth: 1.25, fn: (c, lt) => { water(c, [-2200, 1250, 5600, 2400], { t: lt, seed: 22, color: '#0a3f8c', rows: 26, light: { x: 300, w: 220 } });
+    { depth: 1.25, fn: (c, lt) => { water(c, [-2200, 1250, 5600, 2400], { t: lt, seed: 22, color: '#0a3f8c', rows: 46, lines: 1.7, light: { x: 300, w: 220 } });
         const b = bridge(c, { x: -1700, y: 760, w: 4400, h: 560, arches: 5, seed: 23, torches: 9, t: lt, detail: 1.6 });
+        for (let k = 0; k < 46; k++) { const r = mulberry32(hash(28, k)), x0 = -1700 + r() * 4400, L = 60 + r() * 220; // ivy hanging from the parapet
+          if (b.holes.some((hh) => Math.abs(x0 - hh.cx) < hh.R * 0.8)) continue;
+          for (let q = 0; q < L / 14; q++) { const yy = 760 + q * 14, xx = x0 + Math.sin(q * 0.7 + k) * 6; shape(c, ellipsePts(xx + (q % 2 ? 6 : -6), yy, 7, 4.5, 8, q % 2 ? 0.5 : -0.5), q % 3 ? P.tealDark : P.teal, { w: 1.2, seed: hash(29, k, q) }); } }
+        for (let k = 0; k < 120; k++) { const r = mulberry32(hash(30, k)), x0 = -1700 + r() * 4400; line(c, [[x0, 1318], [x0 + 3, 1290 - r() * 24]], { w: 1.6, seed: 31 + k, color: '#1d4a3a', taper: 0.6 }); } // moss at the waterline
         // arch reflections: dark broken bands under each opening
         c.save(); c.globalAlpha = 0.45; c.fillStyle = '#061a40'; for (const hh of b.holes) for (let k = 0; k < 8; k++) c.fillRect(hh.cx - hh.R * (0.8 - k * 0.07), 1340 + k * 34, hh.R * 2 * (0.8 - k * 0.07), 12); c.restore();
       } },
@@ -75,14 +79,17 @@ export function beat(words, { at, cut, q }) {
   const B3 = { x: 430, y: 1900, s: 1.25 };
   const s03 = multiKey(c2, c3, [
     { depth: 3, fn: (c) => { sky(c, { rect: [-4000, -4000, 9000, 7000], color: '#3b6fc2' }); } },
-    { depth: 2, fn: (c) => { skyline(c, -1200, 1180, 3600, 260, { seed: 31, towers: 3, color: P.wallShade }); } },
+    { depth: 2, fn: (c) => { skyline(c, -1200, 1180, 3600, 260, { seed: 31, towers: 3, color: P.wallShade }); houses(c, -1200, 1180, 3600, { h: 70, seed: 32, colors: [P.wall, P.wallShade, '#4a6fb8'], roof: P.slateDark }); } },
     { depth: 1.3, fn: (c) => { // the arch under construction: timber centering + laid voussoirs on one side
         const cx = 760, cy = 1500, R = 520;
         for (let k = 0; k <= 8; k++) { const a = Math.PI + k / 8 * Math.PI; line(c, [[cx, cy + 300], [cx + Math.cos(a) * R, cy + Math.sin(a) * R * 0.9]], { w: 3, seed: 300 + k, color: '#7a4a30' }); }
         line(c, Array.from({ length: 25 }, (_, k) => { const a = Math.PI + k / 24 * Math.PI; return [cx + Math.cos(a) * R, cy + Math.sin(a) * R * 0.9]; }), { w: 9, seed: 310, color: '#9a6a44', taper: 0.02 });
         for (let k = 0; k < 7; k++) { const a0 = Math.PI + k * 0.2, a1 = a0 + 0.19; shape(c, [[cx + Math.cos(a0) * R, cy + Math.sin(a0) * R * 0.9, 'c'], [cx + Math.cos(a0) * (R + 110), cy + Math.sin(a0) * (R + 110) * 0.9, 'c'], [cx + Math.cos(a1) * (R + 110), cy + Math.sin(a1) * (R + 110) * 0.9, 'c'], [cx + Math.cos(a1) * R, cy + Math.sin(a1) * R * 0.9, 'c']], k % 2 ? P.coral : P.coralLit, { w: 2.4, seed: 320 + k }); }
         for (const px of [cx - R - 60, cx + R - 60]) { shape(c, [[px, cy, 'c'], [px + 120, cy, 'c'], [px + 120, cy + 600, 'c'], [px, cy + 600, 'c']], px < cx ? P.coral : '#c8606e', { w: 2.6, seed: 330 + px }); }
-        floor(c, [-1500, 1880, 4200, 1400], { color: '#b8625e', pebbles: 160, cracks: 12, seed: 34 });
+        floor(c, [-1500, 1880, 4200, 1400], { color: '#b8625e', pebbles: 420, cracks: 24, seed: 34 });
+        line(c, [[1300, 700], [1320, 600], [1100, 560]], { w: 7, seed: 341, color: '#6a3e28' }); shape(c, ellipsePts(1100, 580, 34, 34, 14), '#7a4a30', { w: 2.4, seed: 342 }); // pulley
+        line(c, [[1100, 612], [1080, 1300]], { w: 2.4, seed: 343, color: '#c9a46a' }); c.save(); c.translate(1080, 1400); stoneBlock(c, 110, 90, { seed: 344, color: '#e9a08e', cut: 0.5 }); c.restore();
+        for (let k = 0; k < 60; k++) { const r = mulberry32(hash(345, k)); shape(c, ellipsePts(-300 + r() * 1700, 1900 + r() * 140, 8 + r() * 14, 5 + r() * 8, 8), r() < 0.5 ? '#d88a80' : '#c87266', { w: 1.4, seed: 346 + k }); } // rubble and chips
         for (const px of [-120, 220, 1180, 1460]) { line(c, [[px, 1900], [px + 10, 700]], { w: 6, seed: 340 + px, color: '#6a3e28', taper: 0.02 }); }
         for (const py of [1000, 1350]) line(c, [[-160, py], [1500, py + 20]], { w: 5, seed: 350 + py, color: '#6a3e28', taper: 0.02 });
         for (let k = 0; k < 7; k++) { c.save(); c.translate(-60 + (k % 4) * 110 + Math.floor(k / 4) * 50, 1900 - Math.floor(k / 4) * 90); stoneBlock(c, 120, 80, { seed: 360 + k, color: k % 2 ? '#e9a08e' : '#d88a80', cut: 0.4 }); c.restore(); }
@@ -103,7 +110,7 @@ export function beat(words, { at, cut, q }) {
   { bg: '#3b6fc2', overlay: (ctx, lt) => applyMultiply(ctx, softMul(dayLight(0.05 + lt / 1.5).mul, 0.25)), out: { type: 'whip_v', dir: -1 } });
 
   // ---------- S04 — PULL_REVEAL: a river valley with bridge after bridge into the distance, the city on its hill ----------
-  const rv = [[560, 1060], [760, 1220], [420, 1420], [880, 1700], [300, 2100], [1050, 2600], [420, 3300]]; // river centreline, far → near
+  const rv = [[560, 1060], [880, 1200], [260, 1400], [960, 1680], [160, 2050], [1080, 2560], [380, 3300]]; // river centreline, far → near
   const rvAt = (i) => { const k = Math.min(rv.length - 2, Math.floor(i)), u = i - k; return [lerp(rv[k][0], rv[k + 1][0], u), lerp(rv[k][1], rv[k + 1][1], u)]; };
   const s04 = multiKey(c3, c4, [
     { depth: 5, fn: (c) => { sky(c, { rect: [-6000, -6000, 13000, 9000] }); moon(c, 840, 330, 70, { seed: 7 }); } },
@@ -121,10 +128,10 @@ export function beat(words, { at, cut, q }) {
         shape(c, [...L, ...R.reverse()], '#0a3f8c', { w: 2.6, seed: 63 });
         for (let i = 0; i < 70; i++) { const r = mulberry32(hash(64, i)); const u = r() * 5.6, [x, y] = rvAt(u), ww = 14 + u * 18; line(c, [[x - ww + (r() - 0.5) * ww * 2, y], [x + ww + (r() - 0.5) * ww * 2, y + 2]], { w: 1.4 + u * 0.3, seed: 65 + i, color: r() < 0.6 ? '#5f8fd8' : '#06265e' }); }
         // trees along the banks, bigger toward us
-        for (let k = 0; k < 90; k++) { const r = mulberry32(hash(66, k)); const u = r() * 5.6, [x, y] = rvAt(u), side = r() < 0.5 ? -1 : 1, off = (60 + u * 110) * (1 + r() * 1.6);
+        for (let k = 0; k < 160; k++) { const r = mulberry32(hash(66, k)); const u = r() * 5.6, [x, y] = rvAt(u), side = r() < 0.5 ? -1 : 1, off = (60 + u * 110) * (1 + r() * 1.6);
           treeClump(c, x + side * off, y + (r() - 0.5) * 40, 10 + u * 9 + r() * 8, { seed: 67 + k }); }
         // roads to each bridge, villages, then the bridges themselves (far → near)
-        for (const [u, sc, sd] of [[0.6, 0.12, 1], [1.6, 0.18, 2], [2.5, 0.26, 3], [3.4, 0.38, 4], [4.4, 0.55, 5], [5.25, 0.8, 6]]) { const [x, y] = rvAt(u);
+        for (const [u, sc, sd] of [[1.0, 0.14, 2], [2.0, 0.22, 3], [3.0, 0.34, 4], [4.0, 0.5, 5], [5.0, 0.72, 6]]) { const [x, y] = rvAt(u);
           line(c, [[x - 1200 * sc, y - 150 * sc], [x - 2400 * sc, y + 200 * sc]], { w: 3, seed: 70 + sd, color: P.ochre }); houses(c, x + 600 * sc, y - 80 * sc, 520 * sc, { h: 120 * sc, seed: 71 + sd });
           bridge(c, { x: x - 750 * sc, y: y - 200 * sc, w: 1500 * sc, h: 220 * sc, arches: 3 + (sd % 3), seed: 72 + sd * 10, detail: 0.4 + sc * 0.6, torches: sd > 3 ? 3 : 0, t: lt }); }
       } },

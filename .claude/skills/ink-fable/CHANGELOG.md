@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 0.6.1 — figure pass (after the first style-lock gate)
+- Moustache `walrus` rebuilt: a smooth lobed mass with a darker underside + 12 overlapping tapered locks with strand
+  lines (was a jagged tufted slab that read as a paper cut-out).
+- Sleeves: puffed upper sleeve, a fan of elbow creases, an upper-sleeve fold, a darker turned-back cuff band with
+  stitches (were plain tubes).
+- Robes: drape folds from the collar toward the armpits, armpit pulls, dashed shoulder seams, a hem band with
+  stitches, coarse weave ticks, optional `body.patches` (mends); hair-thin hatching cut to ~8 clean folds.
+- Fur mantle: scalloped hanging lobes, a shaded under-band, fur clumps per lobe, small scattered ermine tails
+  (a regular arc of tails reads as a face).
+- Rule learned: whisper = hand raised upright beside the mouth with the elbow OUT (`bend: 1`, hand ≈ [-45, -62]
+  from the shoulder); a horizontal forearm reads as "holding", a straight-fingered palm reads as waving.
+
 ## 0.6.0 — first real script (word-level, no punctuation, 81 s)
 - **Bug: 2-point strokes rendered invisible.** `inkLine`/`smooth` gave a 2-vertex open line zero width (both ends taper
   to 0). Every straight `line()` — torch poles, wall/block vertical joints, chips, crack branches — was missing. Fixed

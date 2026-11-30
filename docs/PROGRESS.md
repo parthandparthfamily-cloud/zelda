@@ -1,7 +1,10 @@
 # PROGRESS
 
 ## CURRENT PROJECT — new Short "the bridge builder" (81.03 s) — started 2026-11-30
-Phase: GATE (2nd showing) — figure pass done at the user's request (kit v0.6.1); opening re-rendered; WAITING for OK.
+Phase: FULL BUILD (user OK'd the gate). Parallel subagents work from docs/beat_brief.md; I review every beat.
+- Running: kit animals.js + SC24 procession (dev/animals-lookdev), b02 S06–S09, b03 S10–S15, b04 S16–S19, b07 S33–S37.
+- After the animal rig passes review: b05 S20–S27 (procession, elephants), b06 S28–S32 (king on horseback).
+- Timeline loads beats independently (stub on import failure); beat renders go to out/beats/bNN.mp4.
 Done:
 - CLAUDE.md: user's rules for this Short appended.
 - Inputs probed: `input/script.json` word-level (238 words, no punctuation), `input/voiceover.mp3` 81.03 s mono.

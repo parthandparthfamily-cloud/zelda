@@ -12,5 +12,9 @@ for b in $branches; do
     echo "$b -> $(basename "$f")"
   done
 done
-echo "have: $(ls segments | wc -l) / 38"
-for i in $(seq 0 37); do [ -f "$(printf segments/seg%02d.mp4 $i)" ] || echo "missing seg $i"; done
+echo "have: $(ls segments | grep -vc _p) full segments / 38 (+ $(ls segments | grep -c _p) parts)"
+for i in $(seq 0 37); do
+  [ -f "$(printf segments/seg%02d.mp4 $i)" ] && continue
+  p=$(ls $(printf segments/seg%02d_p $i)*.mp4 2>/dev/null | xargs -n1 basename 2>/dev/null | tr '\n' ' ')
+  echo "missing seg $i ${p:+(parts: $p)}"
+done

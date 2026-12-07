@@ -7,8 +7,13 @@ mkdir -p $OUT
 rm -f $OUT/list.txt
 for i in $(seq 0 37); do
   f=$(printf "segments/seg%02d.mp4" $i)
-  [ -f "$f" ] || { echo "missing $f"; exit 1; }
-  echo "file '$(pwd)/$f'" >> $OUT/list.txt
+  if [ -f "$f" ]; then
+    echo "file '$(pwd)/$f'" >> $OUT/list.txt
+  else
+    parts=$(ls $(printf "segments/seg%02d_p" $i)*.mp4 2>/dev/null | sort)
+    [ -n "$parts" ] || { echo "missing $f"; exit 1; }
+    for p in $parts; do echo "file '$(pwd)/$p'" >> $OUT/list.txt; done
+  fi
 done
 ffmpeg -v error -y -f concat -safe 0 -i $OUT/list.txt -c copy $OUT/video_only.mp4
 AUD=data/voiceover.mp3

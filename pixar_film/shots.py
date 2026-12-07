@@ -511,15 +511,13 @@ def s12(ctx):
                 bpy.data.objects.remove(ob, do_unlink=True)
     z0 = gz(wx, wy)
     w = box("monkeywall", (9, 1.0, 3.4), (wx, wy, z0 - 0.5), rot=(0, 0, math.pi / 2), mat=m_stone(), bevel=0.06)
-    mr = merlons("mwmer", 9, 0.5, 0, m_stone(), spacing=1.4)
-    mr.location = (wx + 0.25, wy, z0 + 2.9); mr.rotation_euler = (0, 0, math.pi / 2)
     t = tourist()
     t.place(-3, 28, gz(-3, 28), math.pi)
     t.walk([(1, (-3.2, 27)), (ctx.N + 1, (-2.8, 31.5))], ground=gz)
     t.look_at(ctx.L(45.7), ctx.N + 5, (wx, wy, z0 + 3.5), fade=8)
     finish_char(t, ctx)
     monkeys = []
-    for i, (dy, s, rz) in enumerate([(-2.2, 1.0, -1.6), (0.2, 0.85, -1.2), (2.4, 1.1, -1.9)]):
+    for i, (dy, s, rz) in enumerate([(-1.8, 1.3, -1.6), (0.2, 1.1, -1.2), (2.0, 1.4, -1.9)]):
         m = Monkey(f"monkey{i}", seed=i, scale=s)
         m.root.location = (wx + 0.15, wy + dy, z0 + 2.9)
         m.root.rotation_euler = (0, 0, rz + math.pi / 2 * 0 + (-math.pi / 2))

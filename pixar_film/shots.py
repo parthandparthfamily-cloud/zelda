@@ -517,10 +517,10 @@ def s12(ctx):
     t.look_at(ctx.L(45.7), ctx.N + 5, (wx, wy, z0 + 3.5), fade=8)
     finish_char(t, ctx)
     monkeys = []
-    for i, (dy, s, rz) in enumerate([(-1.8, 1.3, -1.6), (0.2, 1.1, -1.2), (2.0, 1.4, -1.9)]):
+    for i, (dy, s, rz) in enumerate([(-1.8, 1.3, 0.55), (0.2, 1.1, 0.95), (2.0, 1.4, 0.7)]):
         m = Monkey(f"monkey{i}", seed=i, scale=s)
         m.root.location = (wx + 0.15, wy + dy, z0 + 2.9)
-        m.root.rotation_euler = (0, 0, rz + math.pi / 2)
+        m.root.rotation_euler = (0, 0, rz)   # local -y is the face; rz turns it toward the camera
         # heads follow the tourist (turn slightly), staggered
         m.animate(1, ctx.N + 2, look_targets=[(1, 0.0, 0.0), (8 + i * 5, -0.4 + 0.2 * i, 0.25), (ctx.N + 2, -0.6 + 0.2 * i, 0.3)], seed=i)
         monkeys.append(m)
@@ -1024,13 +1024,13 @@ def s26(ctx):
     box("bcounter", (1.6, 1.0, 0.9), (-3.4, y + 0.3, bz - 0.92), mat=m_wood(), bevel=0.03)
     glow = mat_basic("oilglow", "#2f9c86", rough=0.08, coat=1.0, emission="#b06cff", emission_strength=0.0)
     bt.data.materials.clear(); bt.data.materials.append(glow)
-    key_emission(glow, [(1, 0.15), (ctx.L(107.0), 0.6), (ctx.L(108.5), 1.2), (ctx.N + 2, 1.0)])
-    sparkles("hsp", (-3.4, y, bz + 0.1), n=35, spread=0.25, color="#ff8ad8", strength=10, f0=1, f1=ctx.N + 2, rise=0.7, size=0.01)
-    swl = magic_swirl("bsw", (-3.4, y, bz), radius=0.15, height=0.35, turns=3, color="#c08aff", strength=2.5, thick=0.003)
+    key_emission(glow, [(1, 0.05), (ctx.L(107.0), 0.15), (ctx.L(108.5), 0.3), (ctx.N + 2, 0.25)])
+    sparkles("hsp", (-3.4, y, bz + 0.1), n=35, spread=0.25, color="#ff8ad8", strength=5, f0=1, f1=ctx.N + 2, rise=0.7, size=0.01)
+    swl = magic_swirl("bsw", (-3.4, y, bz), radius=0.15, height=0.35, turns=3, color="#c08aff", strength=1.5, thick=0.003)
     swl.rotation_euler = (0, 0, 0); swl.keyframe_insert('rotation_euler', frame=1)
     swl.rotation_euler = (0, 0, 6.0); swl.keyframe_insert('rotation_euler', frame=ctx.N + 2)
-    pl = point_light("bglow", (-3.4, y - 0.45, bz + 0.35), energy=4, color="#b06cff", radius=0.1)
-    pl.data.keyframe_insert('energy', frame=1); pl.data.energy = 9; pl.data.keyframe_insert('energy', frame=ctx.L(108.5))
+    pl = point_light("bglow", (-3.4 - 0.4, y - 0.6, bz + 0.5), energy=1.2, color="#b06cff", radius=0.15)
+    pl.data.keyframe_insert('energy', frame=1); pl.data.energy = 2.5; pl.data.keyframe_insert('energy', frame=ctx.L(108.5))
     cam_anim(ctx, [(1, (-3.4 + 0.25, y - 0.9, bz + 0.18), (-3.4, y, bz + 0.1), 60),
                    (ctx.N + 1, (-3.4 + 0.15, y - 0.65, bz + 0.12), (-3.4, y, bz + 0.1), 65)], fstop=2.0)
 
@@ -1177,7 +1177,7 @@ def s29a(ctx):
             delete(ob)
     mz = gz(mgp.x, mgp.y)
     boulder = rock("boulder", 1.5, seed=7, mat=mat_basic("boulderdim", "#8a7060", rough=0.9, emission="#6a40c0",
-                                                         emission_strength=0.12), loc=(mgp.x, mgp.y - 0.3, mz + 0.7))
+                                                         emission_strength=0.12), loc=(mgp.x + 0.5, mgp.y + 0.55, mz + 0.8))
     mg = magician()
     mg.place(mgp.x, mgp.y - 1.45, mz - 1.0, 0.0)   # pinned: only head, chest & arm emerge, facing camera
     mg.pose(1, ctx.N + 5, {'sp_rx': -0.25, 'nk_rx': -0.15, 'shR_rx': -0.4, 'elR': -0.3, 'brow': -1.0, 'mouth': 0.2}, fade=0)

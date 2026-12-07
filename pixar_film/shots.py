@@ -1413,7 +1413,8 @@ def s33b(ctx):
     cam_anim(ctx, [(1, tuple(head + fwd * 2.2 + Vector((0.7, 0, -0.15))), tuple(head + Vector((0, 0, -0.05))), 38),
                    (ctx.N + 1, tuple(head + fwd * 1.8 + Vector((0.6, 0, -0.1))), tuple(head + Vector((0, 0, -0.05))), 42)], fstop=2.5)
     rim_light(tuple(head), (-1, 0.6, 0.3), energy=500, color="#ff9a5a")
-    fill_light(tuple(head), (1, -0.5, 0.2), energy=60, color="#a8b8ff")
+    fill_light(tuple(head), (fwd.x + 0.5, fwd.y, 0.35), dist=3.0, energy=220, color="#ffc8a0", size=2.0)
+    fill_light(tuple(head), (1, -0.5, 0.2), energy=80, color="#a8b8ff")
 
 
 def s34(ctx):

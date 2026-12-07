@@ -6,9 +6,10 @@ cd "$(dirname "$0")/.."
 mkdir -p segments
 branches=$(git ls-remote origin 'refs/heads/render/*' | awk '{print $2}' | sed 's#refs/heads/##' | sort -V)
 for b in $branches; do
-  git fetch -q origin "$b" || continue
-  for f in $(git ls-tree --full-tree --name-only FETCH_HEAD pixar_film/segments/ 2>/dev/null); do
-    git show "FETCH_HEAD:$f" > "segments/$(basename "$f")"
+  ref="refs/farm/collect/$b"
+  git fetch -q origin "+refs/heads/$b:$ref" || continue
+  for f in $(git ls-tree --full-tree --name-only "$ref" pixar_film/segments/ 2>/dev/null); do
+    git show "$ref:$f" > "segments/$(basename "$f")"
     echo "$b -> $(basename "$f")"
   done
 done

@@ -1177,20 +1177,20 @@ def s29a(ctx):
             delete(ob)
     mz = gz(mgp.x, mgp.y)
     boulder = rock("boulder", 1.5, seed=7, mat=mat_basic("boulderdim", "#8a7060", rough=0.9, emission="#6a40c0",
-                                                         emission_strength=0.12), loc=(mgp.x, mgp.y + 0.6, mz + 1.0))
+                                                         emission_strength=0.12), loc=(mgp.x, mgp.y - 0.3, mz + 0.7))
     mg = magician()
-    mg.place(mgp.x, mgp.y - 1.4, mz - 0.75, 0.0)   # pinned: only head, chest & arm emerge, facing camera
+    mg.place(mgp.x, mgp.y - 1.45, mz - 1.0, 0.0)   # pinned: only head, chest & arm emerge, facing camera
     mg.pose(1, ctx.N + 5, {'sp_rx': -0.25, 'nk_rx': -0.15, 'shR_rx': -0.4, 'elR': -0.3, 'brow': -1.0, 'mouth': 0.2}, fade=0)
     mg.pose(ctx.L(118.2), ctx.N + 5, {'sp_rx': -0.25, 'nk_rx': -0.3, 'shR_rx': -2.6, 'elR': -0.1, 'brow': -1.0, 'mouth': 0.6}, fade=8)
     mg.talk(ctx.L(118.3), ctx.N + 2, intensity=0.7, words=ctx.words(118.3, 119.3))
     finish_char(mg, ctx)
     for k in range(2):
-        sw = magic_swirl(f"csw{k}", (mgp.x, mgp.y - 1.3, mz), radius=0.9 + 0.2 * k, height=2.4, turns=3, seed=k * 3, strength=5,
-                         thick=0.015)
+        sw = magic_swirl(f"csw{k}", (mgp.x, mgp.y - 1.3, mz), radius=0.9 + 0.2 * k, height=2.4, turns=3, seed=k * 3, strength=3,
+                         thick=0.008)
         sw.data.bevel_factor_end = 0.0; sw.data.keyframe_insert('bevel_factor_end', frame=ctx.L(118.3))
         sw.data.bevel_factor_end = 1.0; sw.data.keyframe_insert('bevel_factor_end', frame=ctx.N + 2)
     sparkles("csp", (mgp.x, mgp.y - 1.3, mz + 0.5), n=50, spread=1.0, color="#b98cff", strength=16, f0=ctx.L(118.0), f1=ctx.N + 2, rise=2.5)
-    head = Vector((mgp.x, mgp.y - 1.4, mz + 0.85))
+    head = Vector((mgp.x, mgp.y - 1.45, mz + 0.6))
     cam_anim(ctx, [(1, tuple(head + Vector((0.7, -3.4, -0.1))), tuple(head + Vector((0, 0, 0.15))), 35),
                    (ctx.N + 1, tuple(head + Vector((0.45, -2.4, -0.15))), tuple(head + Vector((0, 0, 0.1))), 40)], fstop=2.8)
     point_light("cglow", tuple(head + Vector((0.3, -0.8, 0.5))), energy=120, color="#a060ff", radius=0.3)

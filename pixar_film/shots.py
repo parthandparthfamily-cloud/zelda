@@ -720,12 +720,16 @@ def s19(ctx):
     N = ctx.N
     starts = [ctx.L(72.5), ctx.L(73.1), ctx.L(73.7)]
     for (fl, z), st in zip(p.floor_objs[3:], starts):
+        fl.hide_render = True; fl.keyframe_insert('hide_render', frame=1); fl.keyframe_insert('hide_render', frame=st)
+        fl.hide_render = False; fl.keyframe_insert('hide_render', frame=st + 1)
         fl.scale = (1, 1, 0.001); fl.keyframe_insert('scale', frame=1); fl.keyframe_insert('scale', frame=st)
         fl.scale = (1.0, 1.0, 1.08); fl.keyframe_insert('scale', frame=st + 9)
         fl.scale = (1, 1, 1); fl.keyframe_insert('scale', frame=st + 13)
         dust_puff(f"pd{st}", (PALACE.x, PALACE.y - 4, pz + z), st, size=2.5, n=6, seed=st, life=30, color="#f1d7b0")
     dome = lathe("bigdome", dome_profile(3.5, 4.4), segs=40, mat=m_plaster_white())
     dome.location = (PALACE.x, PALACE.y, pz + sum(f[2] for f in floors) + 0.2)
+    dome.hide_render = True; dome.keyframe_insert('hide_render', frame=1); dome.keyframe_insert('hide_render', frame=ctx.L(74.3))
+    dome.hide_render = False; dome.keyframe_insert('hide_render', frame=ctx.L(74.3) + 1)
     dome.scale = (0.001, 0.001, 0.001); dome.keyframe_insert('scale', frame=1); dome.keyframe_insert('scale', frame=ctx.L(74.3))
     dome.scale = (1, 1, 1); dome.keyframe_insert('scale', frame=ctx.L(74.3) + 10)
     hz = gz(HUT.x, HUT.y)

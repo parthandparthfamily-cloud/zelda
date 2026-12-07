@@ -946,8 +946,9 @@ def s24(ctx):
     side = Vector((toward.y, -toward.x, 0))
     cam_anim(ctx, [
              (1, tuple(head - toward * 6.5 - side * 2.0 + Vector((0, 0, 0.6))), tuple(head + toward * 40 + Vector((0, 0, 4))), 28),
-             (ctx.L(100.0), tuple(head - toward * 3.5 - side * 1.4 + Vector((0, 0, 0.2))), tuple(head + toward * 10), 32),
-             (ctx.N + 1, tuple(head + toward * 2.0 - side * 1.3 + Vector((0, 0, -0.1))), tuple(head), 45)], fstop=2.8)
+             (ctx.L(99.6), tuple(head - toward * 3.8 - side * 1.6 + Vector((0, 0, 0.3))), tuple(head + toward * 10), 32),
+             (ctx.L(100.6), tuple(head - toward * 0.6 - side * 2.8 + Vector((0, 0, 0.1))), tuple(head), 38),
+             (ctx.N + 1, tuple(head + toward * 2.0 - side * 1.5 + Vector((0, 0, -0.1))), tuple(head), 42)], fstop=2.8)
     rim_light(tuple(head), (toward.x, toward.y, 0.4), energy=500, color="#b48cff")
 
 

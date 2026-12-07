@@ -1022,15 +1022,15 @@ def s26(ctx):
     # bottle stands on a brass tray on the stall counter
     cylinder("btray", r=0.2, depth=0.02, loc=(-3.4, y, bz - 0.012), mat=mat_basic("brass", "#d6a23d", rough=0.3, metal=1))
     box("bcounter", (1.6, 1.0, 0.9), (-3.4, y + 0.3, bz - 0.92), mat=m_wood(), bevel=0.03)
-    glow = mat_basic("oilglow", "#7bd0c0", rough=0.05, coat=1.0, emission="#b06cff", emission_strength=0.0)
+    glow = mat_basic("oilglow", "#2f9c86", rough=0.08, coat=1.0, emission="#b06cff", emission_strength=0.0)
     bt.data.materials.clear(); bt.data.materials.append(glow)
     key_emission(glow, [(1, 0.15), (ctx.L(107.0), 0.6), (ctx.L(108.5), 1.2), (ctx.N + 2, 1.0)])
     sparkles("hsp", (-3.4, y, bz + 0.1), n=35, spread=0.25, color="#ff8ad8", strength=10, f0=1, f1=ctx.N + 2, rise=0.7, size=0.01)
     swl = magic_swirl("bsw", (-3.4, y, bz), radius=0.15, height=0.35, turns=3, color="#c08aff", strength=2.5, thick=0.003)
     swl.rotation_euler = (0, 0, 0); swl.keyframe_insert('rotation_euler', frame=1)
     swl.rotation_euler = (0, 0, 6.0); swl.keyframe_insert('rotation_euler', frame=ctx.N + 2)
-    pl = point_light("bglow", (-3.4, y - 0.2, bz + 0.15), energy=10, color="#b06cff", radius=0.05)
-    pl.data.keyframe_insert('energy', frame=1); pl.data.energy = 18; pl.data.keyframe_insert('energy', frame=ctx.L(108.5))
+    pl = point_light("bglow", (-3.4, y - 0.45, bz + 0.35), energy=4, color="#b06cff", radius=0.1)
+    pl.data.keyframe_insert('energy', frame=1); pl.data.energy = 9; pl.data.keyframe_insert('energy', frame=ctx.L(108.5))
     cam_anim(ctx, [(1, (-3.4 + 0.25, y - 0.9, bz + 0.18), (-3.4, y, bz + 0.1), 60),
                    (ctx.N + 1, (-3.4 + 0.15, y - 0.65, bz + 0.12), (-3.4, y, bz + 0.1), 65)], fstop=2.0)
 

@@ -4,3 +4,4 @@ final/
 data/mix_raw.wav
 data/mix.wav
 *.blend1
+segments/

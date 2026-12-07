@@ -1,0 +1,16 @@
+#!/bin/bash
+# Gather rendered segments from every render/wNN branch into pixar_film/segments/.
+# Later workers win (w16 re-renders shot 0 with the final dusk lighting, etc.).
+set -u
+cd "$(dirname "$0")/.."
+mkdir -p segments
+branches=$(git ls-remote origin 'refs/heads/render/*' | awk '{print $2}' | sed 's#refs/heads/##' | sort -V)
+for b in $branches; do
+  git fetch -q origin "$b" || continue
+  for f in $(git ls-tree --name-only FETCH_HEAD pixar_film/segments/ 2>/dev/null); do
+    git show "FETCH_HEAD:$f" > "segments/$(basename "$f")"
+    echo "$b -> $(basename "$f")"
+  done
+done
+echo "have: $(ls segments | wc -l) / 38"
+for i in $(seq 0 37); do [ -f "$(printf segments/seg%02d.mp4 $i)" ] || echo "missing seg $i"; done

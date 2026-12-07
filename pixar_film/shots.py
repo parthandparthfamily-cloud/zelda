@@ -1323,10 +1323,10 @@ def s31(ctx):
     phone_loc = tuple(Vector(cam_loc) + d * 0.42 + Vector((0.03, 0, -0.07)))
     rig, ph, texts = phone_shot(ctx, [(1, 1)], "5:40", 'sunset', None, cam_loc, phone_loc,
                                 focus_rack=[(1, 'phone'), (ctx.L(131.0), 'phone'), (ctx.L(131.8), 'far')], az=sun_az, el=1.2)
-    key_light(rig, [(1, 1.6, sun_az, 3.0, "#ff9452"), (ctx.N + 1, 0.9, sun_az, 2.6, "#ff8a4a")])
+    key_light(rig, [(1, 4.6, sun_az, 3.0, "#ffa266"), (ctx.N + 1, 3.8, sun_az, 2.6, "#ff9a5a")])
     cam = bpy.context.scene.camera
     cam.rotation_euler = look_at_rot(cam_loc, phone_loc)
-    tgt2 = Vector(cam_loc) + d * 50 + Vector((0, 0, 3.0))
+    tgt2 = Vector(cam_loc) + d * 50 + Vector((0, 0, 3.2))
     e1 = look_at_rot(cam_loc, tuple(tgt2))
     cam.keyframe_insert('rotation_euler', frame=ctx.L(130.9))
     cam.rotation_euler = e1; cam.keyframe_insert('rotation_euler', frame=ctx.L(131.9))

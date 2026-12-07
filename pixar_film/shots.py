@@ -72,8 +72,8 @@ LIGHT = {
                   grade=dict(warmth=(0.95, 0.95, 1.1), saturation=1.05, bloom=0.9, vignette=0.55, haze=0.45,
                              haze_color="#3a3070")),
     'war': dict(el=3, az=252, energy=2.6, color="#ff6a30", sky=0.2,
-                cam_sky=("#ff5a20", "#c23a20", "#3a1a2a", "#ff7a30"), glow=1.4, disc=3,
-                grade=dict(warmth=(1.15, 0.92, 0.8), saturation=1.2, bloom=0.9, vignette=0.55, haze=0.9,
+                cam_sky=("#ff7a3a", "#b8483a", "#3a2236", "#ff8a40"), glow=1.4, disc=3,
+                grade=dict(warmth=(1.08, 0.95, 0.88), saturation=1.0, bloom=0.9, vignette=0.55, haze=0.7,
                            haze_color="#8a3a22")),
 }
 

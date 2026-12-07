@@ -267,7 +267,7 @@ class Character:
             eo = sphere(n + "_eye", r=er, mat=eye_m, seg=40, rings=20)
             eo.parent = piv
             eyes.append(eo)
-            cl = sphere(n + "_catch", r=er * 0.11, mat=mat_emit("catchlight", "#ffffff", 6.0), seg=12, rings=6)
+            cl = sphere(n + "_catch", r=er * 0.11, mat=mat_emit("catchlight", "#ffffff", 1.6), seg=12, rings=6)
             cl.parent = piv; cl.location = (er * 0.32, -er * 0.94, er * 0.30)
             # upper lid shell
             bm = bmesh.new()

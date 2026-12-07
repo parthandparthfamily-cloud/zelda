@@ -68,6 +68,10 @@ class City:
             fort_wall("wallP", pw, height=4.5, thick=1.6, ground=G, bastions=True)
         if terrain:
             self.road = road("road", road_x, G, y0=-900, y1=-16)
+            if past:   # no asphalt in the 1600s: a packed-earth track
+                dirt = mat_basic("dirt_track", "#b88c5c", rough=0.95, noise=0.35, noise_scale=4, color2="#9c7448",
+                                 bump=0.3, bump_scale=30)
+                self.road.data.materials.clear(); self.road.data.materials.append(dirt)
             pv0 = mat_stone("forecourt", base="#cfae84", dark="#a4835e", mortar="#8e6e4e", scale=2.2, bump=0.5)
             fc = road("forecourt", lambda yy: 0.0, G, y0=-24, y1=-3, width=18, step=1.0)
             fc.data.materials.clear(); fc.data.materials.append(pv0)

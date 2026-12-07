@@ -48,13 +48,13 @@ LIGHT = {
                    cam_sky=("#ffc589", "#f1cfb4", "#5d86c8", "#ffb460"), glow=1.0,
                    grade=dict(warmth=(1.1, 1.0, 0.86), saturation=1.15, bloom=0.5, vignette=0.35, haze=0.7,
                               haze_color="#f6c48e")),
-    'sunset': dict(el=1.5, az=252, energy=3.0, color="#ff9452", sky=0.22,
+    'sunset': dict(el=1.5, az=252, energy=3.0, color="#ffa266", sky=0.22,
                    cam_sky=("#ff8f4a", "#f2a27e", "#6a69a8", "#ffa850"), glow=1.6, disc=6.0,
-                   grade=dict(warmth=(1.12, 0.98, 0.86), saturation=1.18, bloom=0.7, vignette=0.4, haze=0.8,
+                   grade=dict(warmth=(1.08, 0.99, 0.9), saturation=1.06, bloom=0.7, vignette=0.4, haze=0.8,
                               haze_color="#f7a878")),
     'dusk': dict(el=-4, az=252, energy=0.0, color="#ff8a50", sky=0.18,
                  cam_sky=("#e9805a", "#8e6a9c", "#1f2a5e", "#ff9a60"), glow=1.0,
-                 moon=dict(el=35, az=110, energy=0.9, color="#a9bcff"), ambient=("#7a6aa0", 0.45),
+                 moon=dict(el=35, az=110, energy=1.3, color="#a9bcff"), ambient=("#7a6aa0", 0.8),
                  grade=dict(warmth=(0.98, 0.97, 1.06), saturation=1.1, bloom=0.8, vignette=0.45, haze=0.6,
                             haze_color="#7c6a9a")),
     'night': dict(el=-20, az=252, energy=0.0, color="#000000", sky=0.12, night=True,
@@ -1168,26 +1168,28 @@ def s29a(ctx):
     rig = lighting('magic')
     pz, edge_y, bp = palace_boulder()
     mgp = Vector((bp.x + 11.2, bp.y - 33.5))
-    for hh in list(c.houses):
-        if (Vector((hh.location.x, hh.location.y)) - mgp).length < 9:
-            delete(hh)
+    for ob in list(bpy.data.objects):
+        if ob.name.startswith(("house_", "hf_", "vin_", "vout_")) and "_src" not in ob.name and \
+                (Vector((ob.location.x, ob.location.y)) - mgp).length < 12:
+            delete(ob)
     mz = gz(mgp.x, mgp.y)
     boulder = rock("boulder", 1.5, seed=7, mat=mat_basic("boulderdim", "#8a7060", rough=0.9, emission="#6a40c0",
-                                                         emission_strength=0.6), loc=(mgp.x, mgp.y + 0.6, mz + 1.0))
+                                                         emission_strength=0.12), loc=(mgp.x, mgp.y + 0.6, mz + 1.0))
     mg = magician()
-    mg.place(mgp.x, mgp.y - 1.0, mz - 1.05, math.pi)   # only head & arm emerge
-    mg.pose(1, ctx.N + 5, {'sp_rx': -0.9, 'nk_rx': -0.5, 'shR_rx': -0.4, 'elR': -0.3, 'brow': -1.0, 'mouth': 0.2}, fade=0)
-    mg.pose(ctx.L(118.2), ctx.N + 5, {'sp_rx': -0.9, 'nk_rx': -0.7, 'shR_rx': -2.6, 'elR': -0.1, 'brow': -1.0, 'mouth': 0.6}, fade=8)
+    mg.place(mgp.x, mgp.y - 1.4, mz - 0.75, 0.0)   # pinned: only head, chest & arm emerge, facing camera
+    mg.pose(1, ctx.N + 5, {'sp_rx': -0.25, 'nk_rx': -0.15, 'shR_rx': -0.4, 'elR': -0.3, 'brow': -1.0, 'mouth': 0.2}, fade=0)
+    mg.pose(ctx.L(118.2), ctx.N + 5, {'sp_rx': -0.25, 'nk_rx': -0.3, 'shR_rx': -2.6, 'elR': -0.1, 'brow': -1.0, 'mouth': 0.6}, fade=8)
     mg.talk(ctx.L(118.3), ctx.N + 2, intensity=0.7, words=ctx.words(118.3, 119.3))
     finish_char(mg, ctx)
     for k in range(2):
-        sw = magic_swirl(f"csw{k}", (mgp.x, mgp.y - 1.3, mz), radius=0.6, height=2.4, turns=3, seed=k * 3, strength=16)
+        sw = magic_swirl(f"csw{k}", (mgp.x, mgp.y - 1.3, mz), radius=0.9 + 0.2 * k, height=2.4, turns=3, seed=k * 3, strength=5,
+                         thick=0.015)
         sw.data.bevel_factor_end = 0.0; sw.data.keyframe_insert('bevel_factor_end', frame=ctx.L(118.3))
         sw.data.bevel_factor_end = 1.0; sw.data.keyframe_insert('bevel_factor_end', frame=ctx.N + 2)
     sparkles("csp", (mgp.x, mgp.y - 1.3, mz + 0.5), n=50, spread=1.0, color="#b98cff", strength=16, f0=ctx.L(118.0), f1=ctx.N + 2, rise=2.5)
-    head = Vector((mgp.x, mgp.y - 1.3, mz + 0.55))
-    cam_anim(ctx, [(1, tuple(head + Vector((0.6, -3.0, 0.1))), tuple(head + Vector((0, 0, 0.2))), 40),
-                   (ctx.N + 1, tuple(head + Vector((0.4, -2.0, -0.05))), tuple(head + Vector((0, 0, 0.35))), 45)], fstop=2.8)
+    head = Vector((mgp.x, mgp.y - 1.4, mz + 0.85))
+    cam_anim(ctx, [(1, tuple(head + Vector((0.7, -3.4, -0.1))), tuple(head + Vector((0, 0, 0.15))), 35),
+                   (ctx.N + 1, tuple(head + Vector((0.45, -2.4, -0.15))), tuple(head + Vector((0, 0, 0.1))), 40)], fstop=2.8)
     point_light("cglow", tuple(head + Vector((0.3, -0.8, 0.5))), energy=120, color="#a060ff", radius=0.3)
 
 
@@ -1198,6 +1200,14 @@ def s29b(ctx):
     pz, edge_y, bp = palace_boulder()
     mgp = Vector((bp.x + 11.2, bp.y - 33.5, 0))
     mgp.z = gz(mgp.x, mgp.y) + 0.5
+    cam0 = mgp + Vector((8, -10, 5))
+    for ob in list(bpy.data.objects):
+        if ob.name.startswith(("house_", "hf_", "vin_", "vout_", "shop", "stall")) and "_src" not in ob.name and \
+                any((Vector((ob.location.x, ob.location.y)) - Vector((p.x, p.y))).length < 10 for p in (mgp, cam0, (mgp + cam0) / 2)):
+            delete(ob)
+    rock("boulder", 1.5, seed=7, mat=mat_basic("boulderdim", "#8a7060", rough=0.9, emission="#6a40c0", emission_strength=0.12),
+         loc=(mgp.x, mgp.y + 0.6, mgp.z + 0.5))
+    point_light("curseglow", tuple(mgp + Vector((0, -2, 2))), energy=400, color="#a060ff", radius=0.5)
     ring_wave("curse", tuple(mgp), ctx.L(119.4), ctx.L(121.6), r0=1, r1=160)
     ring_wave("curse2", tuple(mgp + Vector((0, 0, 3))), ctx.L(119.9), ctx.L(122.2), r0=1, r1=140, color="#c79aff")
     r = random.Random(8)
@@ -1214,37 +1224,60 @@ def s29b(ctx):
 
 def s30(ctx):
     """Not long after, the story goes, war came."""
-    c = City(era="past", board=False, tomb=False)
+    c = City(era="past", region=(-70, 70, -10, 120), board=False, tomb=False)
     rig = lighting('war', az=250, el=3)
     r = random.Random(4)
-    # army silhouettes on the southern ridge with banners & spears
-    dark = mat_basic("silhouette", "#2a1612", rough=0.8)
-    flagm = mat_cloth("#b0201c", name="flagred")
-    for i in range(70):
-        x = -110 + i * 3.2 + r.uniform(-1, 1)
-        y = -150 + 12 * math.sin(i / 7.0) + r.uniform(-3, 3)
-        z = gz(x, y)
-        body = capsule(f"sol{i}", r=0.35, length=0.9, mat=dark, anchor='bottom', loc=(x, y, z))
-        hd = sphere(f"solh{i}", r=0.3, mat=dark, loc=(x, y, z + 1.85))
-        sp = cylinder(f"spear{i}", r=0.04, depth=3.2, mat=dark, loc=(x + 0.4, y, z + 0.2))
-        if i % 6 == 0:
-            pole = cylinder(f"pole{i}", r=0.06, depth=5.5, mat=dark, loc=(x - 0.5, y, z))
-            fl = box(f"flag{i}", (1.6, 0.05, 1.0), (x - 0.5 + 0.8, y, z + 4.4), mat=flagm, bevel=0.02)
-            for f in range(1, ctx.N + 3, 4):
-                fl.rotation_euler = (0, 0, 0.25 * math.sin(f / 3.0 + i))
-                fl.keyframe_insert('rotation_euler', frame=f)
-    embers("emb", (-40, 40, -20, 60, 2), n=120, f0=1, f1=ctx.N + 2, seed=3)
-    smoke = mat_fade_diffuse("smoke", "#3a2a2a", alpha=0.85)
-    for k in range(6):
-        x, y = r.uniform(-50, 50), r.uniform(20, 110)
-        for j in range(6):
-            s = sphere(f"smk{k}{j}", r=4 + j * 1.6, mat=smoke, loc=(x + j * 1.5, y + j * 0.8, gz(x, y) + 4 + j * 6), seg=20, rings=10)
-            s.keyframe_insert('location', frame=1)
-            s.location.z += 6; s.location.x += 5
-            s.keyframe_insert('location', frame=ctx.N + 2)
-        point_light(f"fire{k}", (x, y, gz(x, y) + 3), energy=3000, color="#ff6a20", radius=2)
     N = ctx.N
-    cam_anim(ctx, [(1, (-6, 30, 16), (0, -120, 6), 30), (N + 1, (-3, 18, 13), (0, -130, 6), 32)], fstop=11, shake=0.004)
+    dark = mat_basic("silhouette", "#3a2018", rough=0.8)
+    metal = mat_basic("helm", "#6a5a50", rough=0.35, metal=0.8)
+    flagm = mat_cloth("#b0201c", name="flagred")
+    torchm = mat_emit("torchfire", "#ffa040", 25)
+    # one soldier mesh, instanced across the ranks
+    parts = [capsule("solT_b", r=0.33, length=0.9, mat=dark, anchor='bottom', loc=(0, 0, 0)),
+             sphere("solT_h", r=0.27, mat=dark, loc=(0, 0, 1.78)),
+             sphere("solT_helm", r=0.29, mat=metal, loc=(0, 0, 1.86), scale=(1, 1, 0.75)),
+             cylinder("solT_sp", r=0.035, depth=3.0, mat=dark, loc=(0.38, 0, 0.3)),
+             box("solT_shield", (0.08, 0.7, 0.9), (-0.36, 0, 0.7), mat=metal, bevel=0.03)]
+    sol = join(parts, "soldierT")
+    sol.location = (0, 0, -3000); sol.hide_render = True
+    for blk, x0 in enumerate((-22, 6)):
+        for row in range(8):
+            for col in range(12):
+                x = x0 + col * 1.4 + r.uniform(-0.2, 0.2)
+                y = -78 + row * 1.8 + r.uniform(-0.2, 0.2)
+                ob = instance(sol, f"sol{blk}_{row}_{col}", (x, y, gz(x, y)), r.uniform(-0.1, 0.1))
+                ob.keyframe_insert('location', frame=1)
+                step = 7.0
+                ob.location = (x, y + step, gz(x, y + step))
+                ob.keyframe_insert('location', frame=N + 2)
+                if (row * 12 + col) % 9 == 0:
+                    t = sphere(f"torch{blk}{row}{col}", r=0.16, mat=torchm, loc=(0.45, 0, 2.6), seg=8, rings=6)
+                    t.parent = ob
+                if row == 7 and col % 4 == 1:
+                    pole = cylinder(f"pole{blk}{col}", r=0.05, depth=4.8, mat=dark, loc=(-0.5, 0, 0))
+                    pole.parent = ob
+                    fl = box(f"flag{blk}{col}", (1.5, 0.05, 0.9), (0.25, 0, 4.0), mat=flagm, bevel=0.02)
+                    fl.parent = pole
+                    for f in range(1, N + 3, 4):
+                        fl.rotation_euler = (0, 0, 0.3 * math.sin(f / 3.0 + col))
+                        fl.keyframe_insert('rotation_euler', frame=f)
+    # war drums of smoke from burning fields beyond the army
+    smoke = mat_fade_diffuse("smoke", "#3a2a2a", alpha=0.8)
+    for k, (x, y) in enumerate([(-40, -110), (25, -120), (60, -95)]):
+        for j in range(4):
+            s_ = sphere(f"smk{k}{j}", r=5 + j * 2.0, mat=smoke, loc=(x + j * 2, y + j, gz(x, y) + 4 + j * 7), seg=16, rings=8)
+            s_.keyframe_insert('location', frame=1)
+            s_.location.z += 5; s_.location.x += 4
+            s_.keyframe_insert('location', frame=N + 2)
+        fl_ = point_light(f"fire{k}", (x, y, gz(x, y) + 3), energy=6000, color="#ff6a20", radius=2)
+        fl_.data.use_shadow = False
+    embers("emb", (-30, 30, -70, -20, 2), n=80, f0=1, f1=N + 2, seed=3)
+    for ob in list(bpy.data.objects):   # keep the view from the gate open
+        if ob.name.startswith(("vout_", "gsc", "banyan")) and "_src" not in ob.name and abs(ob.location.x) < 30 and -90 < ob.location.y < 0:
+            delete(ob)
+    gz0 = gz(0, 0)
+    cam_anim(ctx, [(1, (3.0, 2.0, gz0 + 17.0), (0, -62, gz(0, -62) + 1.0), 30),
+                   (N + 1, (2.2, 0.5, gz0 + 16.2), (0, -64, gz(0, -64) + 1.5), 35)], fstop=11, shake=0.003)
 
 
 def s30b(ctx):
@@ -1299,6 +1332,8 @@ def s31(ctx):
     # phone lowers out of frame during the tilt
     ph.keyframe_insert('location', frame=ctx.L(130.9))
     ph.location = Vector(phone_loc) + Vector((0, 0, -0.35)); ph.keyframe_insert('location', frame=ctx.L(131.8))
+    # warm bounce fill so the hand isn't a silhouette against the sunset
+    fill = point_light("handfill", tuple(Vector(cam_loc) + d * 0.15 + Vector((0.25, 0, -0.25))), energy=6, color="#ffc890", radius=0.15)
 
 
 def s32(ctx):
@@ -1317,15 +1352,17 @@ def s32(ctx):
     gd.pose(1, ctx.N + 5, {'smile': -0.2, 'mouth': 0.0, 'brow': -0.3}, fade=0)
     finish_char(gd, ctx)
     # tourists in the background heading out
-    for i in range(4):
+    for i, x0 in enumerate((-2.7, -1.5, 3.9, 4.7)):
         v = villager(f"bgv{i}", seed=60 + i)
-        x0, y0 = -2.5 + i * 1.6, 38 - i * 2.5
+        y0 = 53.5 + i * 1.7
         v.place(x0, y0, gz(x0, y0), 0)
-        v.walk([(1, (x0, y0)), (ctx.N + 1, (x0 - 0.5, y0 - 5.0))], ground=gz)
+        v.walk([(1, (x0, y0)), (ctx.N + 1, (x0 + 0.2, y0 - 6.5))], ground=gz)
         finish_char(v, ctx)
-    head = Vector((0.7, 45.5, gz(0.7, 45.5) + 1.55))
-    cam_anim(ctx, [(1, (2.6, 40.5, gz(2.6, 40.5) + 1.2), tuple(head + Vector((0, 3, 0.4))), 30),
-                   (ctx.N + 1, (2.2, 39.0, gz(2.2, 39) + 1.2), tuple(head + Vector((0, -1.5, 0.2))), 32)], fstop=2.8)
+    h0 = Vector((1.2, 50.0, gz(1.2, 50.0) + 1.55))
+    h1 = Vector((0.4, 43.5, gz(0.4, 43.5) + 1.55))
+    cam_anim(ctx, [(1, (2.3, 44.6, gz(2.3, 44.6) + 1.45), tuple(h0), 35),
+                   (ctx.N + 1, (2.0, 40.0, gz(2.0, 40.0) + 1.45), tuple(h1), 32)], fstop=2.8)
+    head = h1
     rim_light(tuple(head), (-1, 0.4, 0.3), energy=500, color="#ffa060")
 
 
@@ -1337,15 +1374,16 @@ def s33(ctx):
              villager("aunt", 84, female=True), villager("uncle", 85, female=False), kid("kid2", 86)]
     offs = [(-1.2, 0), (0.0, 0.4), (-0.6, -0.6), (2.0, 3.5), (3.0, 3.8), (2.5, 2.6)]
     for ch, (ox, oy) in zip(group, offs):
-        x0, y0 = ox, 52 + oy
+        x0, y0 = ox - 0.6, 44 + oy
         ch.place(x0, y0, gz(x0, y0), 0)
-        ch.walk([(1, (x0, y0)), (ctx.N + 1, (x0 + 0.3, y0 - 11.0))], ground=gz, stride=0.95)
+        ch.walk([(1, (x0, y0)), (ctx.N + 1, (x0 + 0.3, y0 - 9.0))], ground=gz, stride=0.95)
         ch.pose(1, ctx.N + 5, {'smile': 0.2, 'brow': 0.3}, fade=0)
         finish_char(ch, ctx)
     # the dad glances back over his shoulder at the darkening fort
     group[0].look_at(ctx.L(138.6), ctx.L(139.8), (0, 90, 20), fade=6)
     N = ctx.N
-    cam_anim(ctx, [(1, pos(1.0, 35, 1.0), pos(0.6, 50, 1.5), 30), (N + 1, pos(1.0, 31, 1.0), pos(0.6, 42, 1.5), 32)], fstop=4)
+    cam_anim(ctx, [(1, pos(1.0, 31.5, 1.2), pos(0.4, 45.0, 1.1), 35), (N + 1, pos(1.0, 28.0, 1.2), pos(0.4, 36.5, 1.0), 35)], fstop=4)
+    fill_light(pos(0.5, 40, 1.0), (0.2, -1, 0.3), dist=9, energy=900, color="#ffc49a", size=6)
 
 
 def s33b(ctx):

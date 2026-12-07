@@ -649,9 +649,9 @@ def s16(ctx):
     side = Vector((fwd.y, -fwd.x, 0))
     mid = (Vector((HUT.x, HUT.y, hz)) + Vector((kp.x, kp.y, gz(kp.x, kp.y)))) / 2 + Vector((0, 0, 1.1))
     cam_anim(ctx, [
-             (1, tuple(mid + side * 5.2 + Vector((0, 0, 0.2))), tuple(mid), 30),
-             (ctx.N + 1, tuple(mid + side * 4.2 + fwd * -0.8 + Vector((0, 0, 0.1))), tuple(mid + fwd * -0.3), 32)], fstop=3.5)
-    rim_light(tuple(mid), (-side.x, -side.y, 0.6), energy=400, color="#ffd9a0")
+             (1, tuple(mid - side * 5.6 + Vector((0, 0, 0.3))), tuple(mid), 28),
+             (ctx.N + 1, tuple(mid - side * 4.8 - fwd * 0.3 + Vector((0, 0, 0.15))), tuple(mid - fwd * 0.1), 29)], fstop=4)
+    rim_light(tuple(mid), (side.x, side.y, 0.6), energy=400, color="#ffd9a0")
 
 
 def s17(ctx):

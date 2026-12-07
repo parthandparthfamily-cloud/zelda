@@ -3,6 +3,7 @@ import bpy, math, random
 from mathutils import Vector
 from core import *
 from sets import *
+from chars import mat_cloth
 
 G = city_ground
 GATE = Vector((0, 0, 0))
@@ -63,7 +64,7 @@ class City:
             fort_wall("wallE", east, ground=G)
             fort_wall("wallW", west, ground=G)
             # inner palace enclosure wall
-            pw = [(-40, 112), (40, 112), (42, 168), (-42, 168), (-40, 112)]
+            pw = [(1, 120), (-40, 120), (-42, 168), (42, 168), (40, 120), (13, 120)]  # gap = palace gateway
             fort_wall("wallP", pw, height=4.5, thick=1.6, ground=G, bastions=True)
         if terrain:
             self.road = road("road", road_x, G, y0=-900, y1=-16)
@@ -192,8 +193,9 @@ class City:
             yy = y0 + 1.6 + i * 3.2
             x = side * 6.3
             # awning
+            cc = r.choice(cloth)
             aw = box(f"{name}_aw{i}", (1.6, 3.0, 0.06), (x - side * 0.3, yy, z + 2.9 - 0.5), rot=(0, side * 0.3, 0),
-                     mat=mat_cloth(r.choice(cloth), name=f"awn{r.choice(cloth)}"), bevel=0.02)
+                     mat=mat_cloth(cc, name=f"awn{cc}"), bevel=0.02)
             # spice heaps / silver pots
             for j in range(3):
                 c = r.choice(cols)

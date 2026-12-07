@@ -656,11 +656,16 @@ def s17(ctx):
     """...the shadow of the palace must never touch his home. Never."""
     c = City(era="past", region=(-60, 60, 90, 180), houses=True, street=False, gate=False, board=False, tomb=False)
     rig = lighting('story', az=95, el=30)
-    hz = hermit_set()
+    hz = hermit_set(banyan_pos=(4.0, -6.5))
     h = hermit()
-    hd = math.radians(235)
+    toward = (Vector((PALACE.x, PALACE.y, 0)) - Vector((HUT.x, HUT.y, 0))).normalized()
+    hd = math.atan2(toward.x, -toward.y)
     h.place(HUT.x, HUT.y, hz + 0.02, hd)
     h.sit_cross_legged(1, ctx.N + 5)
+    head = Vector((HUT.x, HUT.y, hz + 1.05))
+    fwd = Vector((math.sin(hd), -math.cos(hd), 0))
+    side = -Vector((fwd.y, -fwd.x, 0))   # away from the hut
+    cam_end = head + fwd * 1.8 + side * 0.45 + Vector((0, 0, -0.05))
     h.pose(1, ctx.N + 5, {'shL_rx': -0.55, 'elL': -0.7, 'shL_ry': -0.45}, fade=0)
     # point at palace, then wag finger on "Never"
     h.pose(1, ctx.L(66.8), {'shR_rx': -2.2, 'elR': -0.2, 'shR_ry': -0.1, 'brow': -0.5, 'smile': 0.0}, fade=0)
@@ -668,16 +673,15 @@ def s17(ctx):
                                     'mouth': 0.3}, fade=4)
     h.add(ctx.L(66.9), ctx.N + 5, lambda f: {'elR_z': 0.35 * math.sin((f - ctx.L(66.9)) / 1.6)})
     h.look_at(1, ctx.L(66.6), (PALACE.x, PALACE.y, gz(PALACE.x, PALACE.y) + 15), fade=0)
-    h.look_at(ctx.L(66.6), ctx.N + 5, (HUT.x + 5, HUT.y - 6, hz + 1.2), fade=5)
+    h.look_at(ctx.L(66.6), ctx.N + 5, tuple(cam_end), fade=5)
     h.talk(ctx.L(66.9), ctx.L(67.2), words=ctx.words(66.9, 67.2))
     finish_char(h, ctx)
-    head = Vector((HUT.x, HUT.y, hz + 1.05))
-    fwd = Vector((math.sin(hd), -math.cos(hd), 0))
-    side = Vector((fwd.y, -fwd.x, 0))
+    pal = Vector((PALACE.x, PALACE.y, gz(PALACE.x, PALACE.y) + 12))
     cam_anim(ctx, [
-             (1, tuple(head + fwd * 3.4 - side * 2.2 + Vector((0, 0, -0.55))), tuple(head + Vector((-3, 6, 3.5))), 26),
-             (ctx.L(66.7), tuple(head + fwd * 2.8 - side * 1.6 + Vector((0, 0, -0.45))), tuple(head + Vector((-1.5, 3, 1.5))), 30),
-             (ctx.N + 1, tuple(head + fwd * 1.6 - side * 0.5 + Vector((0, 0, -0.1))), tuple(head), 42)], fstop=2.8)
+             (1, tuple(head - fwd * 2.3 + side * 0.8 + Vector((0, 0, 0.35))), tuple(pal), 30),
+             (ctx.L(66.0), tuple(head - fwd * 2.0 + side * 1.1 + Vector((0, 0, 0.3))), tuple(pal), 32),
+             (ctx.L(66.7), tuple(head + side * 2.2 + Vector((0, 0, 0.1))), tuple(head + fwd * 0.6), 36),
+             (ctx.N + 1, tuple(cam_end), tuple(head + Vector((0, 0, 0.05))), 40)], fstop=2.8)
     rim_light(tuple(head), (-fwd.x, -fwd.y, 0.6), energy=350, color="#ffd9a0")
 
 

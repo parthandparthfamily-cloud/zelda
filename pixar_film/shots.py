@@ -68,9 +68,9 @@ LIGHT = {
                              haze_color="#f6d6a8", lift=(1.03, 1.0, 0.95))),
     'magic': dict(el=-10, az=252, energy=0.0, color="#000000", sky=0.14,
                   cam_sky=("#6a3a8a", "#3a2466", "#120c2e", "#a060ff"), glow=0.4,
-                  moon=dict(el=30, az=200, energy=1.5, color="#b59cff"), ambient=("#6a4a9a", 0.6),
-                  grade=dict(warmth=(1.0, 0.93, 1.12), saturation=1.15, bloom=1.0, vignette=0.55, haze=0.5,
-                             haze_color="#4a3070")),
+                  moon=dict(el=30, az=200, energy=1.5, color="#a9b4ff"), ambient=("#4a4a9a", 0.6),
+                  grade=dict(warmth=(0.95, 0.95, 1.1), saturation=1.05, bloom=0.9, vignette=0.55, haze=0.45,
+                             haze_color="#3a3070")),
     'war': dict(el=3, az=252, energy=2.6, color="#ff6a30", sky=0.2,
                 cam_sky=("#ff5a20", "#c23a20", "#3a1a2a", "#ff7a30"), glow=1.4, disc=3,
                 grade=dict(warmth=(1.15, 0.92, 0.8), saturation=1.2, bloom=0.9, vignette=0.55, haze=0.9,
@@ -901,9 +901,17 @@ def magician_hill():
     """Rocky outcrop west of the city where Singhia lives."""
     mx, my = -70, 118
     mzz = gz(mx, my)
+    # clear city houses off the outcrop
+    for ob in list(bpy.data.objects):
+        if ob.name.startswith(("house_", "hf_", "vin_", "vout_", "gsc")) and "_src" not in ob.name and \
+                (ob.location.x - mx) ** 2 + (ob.location.y - my) ** 2 < 16 ** 2:
+            bpy.data.objects.remove(ob, do_unlink=True)
     for i in range(9):
         r = random.Random(i)
-        rock(f"mrock{i}", r.uniform(0.8, 2.2), seed=50 + i, loc=(mx + r.uniform(-6, 6), my + r.uniform(-4, 6), mzz + 0.3))
+        ox, oy = r.uniform(-6, 6), r.uniform(-4, 6)
+        if ox * ox + oy * oy < 3.5 ** 2:
+            ox, oy = ox * 2.2 + 3, oy * 2.2 + 3
+        rock(f"mrock{i}", r.uniform(0.8, 2.2), seed=50 + i, loc=(mx + ox, my + oy, mzz + 0.3))
     dt = tree("deadtree", seed=13, height=6, canopy=0.01, mat_leaf=m_bark())
     dt.location = (mx + 3, my + 3, mzz)
     return Vector((mx, my, mzz))
@@ -923,7 +931,8 @@ def s24(ctx):
     mg.pose(ctx.L(100.2), ctx.N + 5, {'brow': -1.0, 'smile': -0.6, 'nk_rx': 0.1}, fade=8)
     finish_char(mg, ctx)
     for k in range(3):
-        sw = magic_swirl(f"msw{k}", (mp.x, mp.y, mp.z + 0.2), radius=1.2 + 0.2 * k, height=2.6, turns=2.5, seed=k * 2)
+        sw = magic_swirl(f"msw{k}", (mp.x, mp.y, mp.z + 0.2), radius=1.2 + 0.2 * k, height=2.6, turns=2.5, seed=k * 2,
+                         strength=5, thick=0.02)
         sw.data.bevel_factor_end = 0.0; sw.data.keyframe_insert('bevel_factor_end', frame=1 + k * 10)
         sw.data.bevel_factor_end = 1.0; sw.data.keyframe_insert('bevel_factor_end', frame=40 + k * 10)
         sw.rotation_euler = (0, 0, 0); sw.keyframe_insert('rotation_euler', frame=1)
@@ -982,10 +991,22 @@ def s25(ctx):
     cu.bevel_factor_end = 1.0; cu.keyframe_insert('bevel_factor_end', frame=ctx.L(106.0))
     sparkles("spsp", tuple(btl), n=25, spread=0.3, color="#c89aff", strength=15, f0=ctx.L(105.9), f1=ctx.N + 2, rise=0.5)
     N = ctx.N
-    mid2 = Vector(((mx_ + gx_) / 2, (my_ + gy_) / 2, gz(mx_, my_) + 1.4))
-    cam_anim(ctx, [(1, (mx_ + 5.0, my_ - 6.5, gz(mx_, my_) + 1.6), (mx_ - 0.5, my_ + 0.5, gz(mx_, my_) + 1.2), 32),
-                   (ctx.L(104.2), (mx_ + 5.5, my_ - 6.0, gz(mx_, my_) + 1.8), tuple(mid2), 28),
-                   (N + 1, (mx_ + 4.5, my_ - 5.0, gz(mx_, my_) + 1.7), tuple(mid2 + Vector((-0.5, -0.5, -0.2))), 28)], fstop=4)
+    # bustling market: villagers strolling in the background
+    for i in range(8):
+        v = villager(f"mkv{i}", seed=140 + i)
+        up = i % 2 == 0
+        x0 = -1.2 + (i % 4) * 0.9
+        y0 = (y + 9 + i * 2.6) if up else (y + 30 - i * 1.5)
+        y1 = y0 + (6.0 if up else -6.0)
+        v.place(x0, y0, gz(x0, y0), 0)
+        v.walk([(1, (x0, y0)), (N + 1, (x0 + 0.2, y1))], ground=gz)
+        finish_char(v, ctx)
+    gh = Vector((gx_, gy_, gz(gx_, gy_) + 1.5))
+    mh = Vector((mx_, my_, gz(mx_, my_) + 1.25))
+    cam_anim(ctx, [(1, (mx_ + 3.2, my_ - 4.6, gz(mx_, my_) + 1.55), tuple(mh + Vector((-0.6, 0.4, -0.1))), 32),
+                   (ctx.L(104.0), (mx_ + 2.9, my_ - 4.0, gz(mx_, my_) + 1.55), tuple(mh + Vector((-0.6, 0.4, -0.1))), 34),
+                   (ctx.L(104.9), (mx_ + 4.0, my_ + 1.2, gz(mx_, my_) + 1.6), tuple(gh), 34),
+                   (N + 1, (mx_ + 4.7, my_ + 2.0, gz(mx_, my_) + 1.6), tuple(gh + Vector((0, 0, -0.15))), 36)], fstop=3.5)
 
 
 def s26(ctx):
@@ -995,15 +1016,14 @@ def s26(ctx):
     y = 40.0
     bz = gz(-3.4, y) + 1.15
     bt = oil_bottle("oil", (-3.4, y, bz))
-    # maid's hands cupping (simple skin spheres)
-    sk = mat_skin("#a8765a")
-    for sx in (1, -1):
-        hd_ = sphere(f"mhand{sx}", r=0.06, mat=sk, scale=(0.8, 1.1, 0.6), loc=(-3.4 + sx * 0.07, y - 0.02, bz + 0.03))
+    # bottle stands on a brass tray on the stall counter
+    cylinder("btray", r=0.2, depth=0.02, loc=(-3.4, y, bz - 0.012), mat=mat_basic("brass", "#d6a23d", rough=0.3, metal=1))
+    box("bcounter", (1.6, 1.0, 0.9), (-3.4, y + 0.3, bz - 0.92), mat=m_wood(), bevel=0.03)
     glow = mat_basic("oilglow", "#7bd0c0", rough=0.05, coat=1.0, emission="#b06cff", emission_strength=0.0)
     bt.data.materials.clear(); bt.data.materials.append(glow)
     key_emission(glow, [(1, 0.5), (ctx.L(107.0), 4.0), (ctx.L(108.5), 8.0), (ctx.N + 2, 6.0)])
-    sparkles("hsp", (-3.4, y, bz + 0.1), n=45, spread=0.25, color="#ff8ad8", strength=18, f0=1, f1=ctx.N + 2, rise=0.7, size=0.012)
-    swl = magic_swirl("bsw", (-3.4, y, bz), radius=0.14, height=0.35, turns=3, color="#c08aff", strength=15, thick=0.006)
+    sparkles("hsp", (-3.4, y, bz + 0.1), n=35, spread=0.25, color="#ff8ad8", strength=10, f0=1, f1=ctx.N + 2, rise=0.7, size=0.01)
+    swl = magic_swirl("bsw", (-3.4, y, bz), radius=0.15, height=0.35, turns=3, color="#c08aff", strength=5, thick=0.0035)
     swl.rotation_euler = (0, 0, 0); swl.keyframe_insert('rotation_euler', frame=1)
     swl.rotation_euler = (0, 0, 6.0); swl.keyframe_insert('rotation_euler', frame=ctx.N + 2)
     pl = point_light("bglow", (-3.4, y - 0.2, bz + 0.15), energy=10, color="#b06cff", radius=0.05)
@@ -1027,7 +1047,7 @@ def s27(ctx):
     pz, edge_y, bp = palace_boulder()
     pr = princess()
     px, py = bp.x - 1.2, edge_y + 0.9
-    pr.place(px, py, pz, math.radians(200))
+    pr.place(px, py, pz, math.atan2(bp.x - px, -(bp.y - py)))
     pr.pose(1, ctx.L(110.8), {'brow': -0.6, 'smile': 0.0, 'lid': 0.3}, fade=0)  # narrowed eyes
     pr.pose(ctx.L(110.8), ctx.L(113.0), {'shR_rx': -1.5, 'elR': -0.3, 'shR_ry': -0.15, 'sp_rx': 0.2, 'brow': -0.3}, fade=6)
     pr.look_at(1, ctx.N + 5, tuple(bp + Vector((0, 0, 0.8))), fade=0)
@@ -1049,7 +1069,10 @@ def s27(ctx):
     bm_ = mat_basic("boulderglow", "#b08a66", rough=0.9, emission="#a060ff", emission_strength=0.0, noise=0.4, noise_scale=3,
                     color2="#7a5c44", bump=0.5, bump_scale=6)
     boulder.data.materials.clear(); boulder.data.materials.append(bm_)
-    key_emission(bm_, [(ctx.L(112.3), 0.0), (ctx.L(113.0), 2.5), (ctx.N + 2, 4.0)])
+    key_emission(bm_, [(ctx.L(112.3), 0.0), (ctx.L(113.0), 0.3), (ctx.N + 2, 0.5)])
+    bgl = point_light("boulderlight", tuple(bp + Vector((0.8, -1.8, 1.6))), energy=0, color="#a060ff", radius=0.4)
+    bgl.data.keyframe_insert('energy', frame=ctx.L(112.3))
+    bgl.data.energy = 250; bgl.data.keyframe_insert('energy', frame=ctx.L(113.2))
     b0 = boulder.location.copy()
     for f in range(ctx.L(113.3), ctx.N + 3):
         k = (f - ctx.L(113.3))
@@ -1059,9 +1082,10 @@ def s27(ctx):
     sparkles("bsp", tuple(bp + Vector((0, 0, 1.0))), n=40, spread=1.2, color="#c08aff", strength=14, f0=ctx.L(112.2), f1=ctx.N + 2, rise=1.5)
     N = ctx.N
     head = Vector((px, py, pz + 1.45))
-    cam_anim(ctx, [(1, tuple(head + Vector((1.6, -2.6, 0.1))), tuple(head), 40),
-                   (ctx.L(111.0), tuple(head + Vector((3.5, -4.5, 0.4))), tuple((head + bp) / 2 + Vector((0, 0, 0.6))), 30),
-                   (N + 1, tuple(bp + Vector((3.5, -5.5, 1.4))), tuple(bp + Vector((0, 0, 1.0))), 32)], fstop=4)
+    cam_anim(ctx, [(1, tuple(head + Vector((1.5, -3.6, 0.35))), tuple(head + Vector((0, 0, -0.1))), 42),
+                   (ctx.L(110.9), tuple(head + Vector((1.7, -3.9, 0.25))), tuple(head + Vector((0, 0, -0.2))), 40),
+                   (ctx.L(111.8), tuple(head + Vector((3.6, -6.0, -0.6))), tuple((head + bp) / 2 + Vector((0, 0, 0.5))), 30),
+                   (N + 1, tuple(bp + Vector((3.0, -5.6, 1.5))), tuple(bp + Vector((0, 0, 1.1))), 30)], fstop=4)
     rim_light(tuple(head), (-0.3, 1, 0.5), energy=400, color="#ffc890")
 
 
@@ -1073,17 +1097,27 @@ def s28(ctx):
     # path down the slope toward magician standing on open ground
     path = [Vector((bp.x, bp.y)), Vector((bp.x + 4, bp.y - 14)), Vector((bp.x + 10, bp.y - 30))]
     mgp = path[-1] + Vector((1.2, -3.5))
-    for hh in list(c.houses):
-        if any((Vector((hh.location.x, hh.location.y)) - p).length < 9 for p in path + [mgp]):
-            delete(hh)
+    dvec = (path[1] - mgp).normalized()
+    perp = Vector((dvec.y, -dvec.x))
+    cam_end = mgp + perp * 7.0 + dvec * 3.0
+    mv = (mgp - path[0]).normalized()
+    sv = Vector((-mv.y, mv.x)) if -mv.y > 0 else Vector((mv.y, -mv.x))
+    keep_clear = path + [mgp, (path[1] + mgp) / 2] + [path[0].lerp(mgp, k / 6) + sv * 3.5 - mv * 7 for k in range(7)]
+    for ob in list(bpy.data.objects):
+        if ob.name.startswith(("house_", "hf_", "vin_", "vout_")) and "_src" not in ob.name and \
+                any((Vector((ob.location.x, ob.location.y)) - p).length < 9 for p in keep_clear):
+            delete(ob)
     mg = magician()
-    mg.place(mgp.x, mgp.y, gz(mgp.x, mgp.y), math.radians(160) + math.pi)
+    mg.place(mgp.x, mgp.y, gz(mgp.x, mgp.y), math.atan2(dvec.x, -dvec.y))
     mg.look_at(1, ctx.N + 5, (bp.x, bp.y, gz(bp.x, bp.y) + 1), fade=0, eyes=False)
     mg.pose(ctx.L(115.9), ctx.N + 5, {'shL_rx': -1.8, 'shR_rx': -1.8, 'elL': -0.5, 'elR': -0.5, 'brow': 1.0,
                                        'mouth': 1.0, 'sp_rx': -0.25}, fade=4)
     finish_char(mg, ctx)
     boulder = rock("boulder", 1.5, seed=7, mat=mat_basic("boulderglow2", "#b08a66", rough=0.9, emission="#a060ff",
-                                                         emission_strength=3.0, noise=0.4, noise_scale=3, color2="#7a5c44"))
+                                                         emission_strength=0.22, noise=0.4, noise_scale=3, color2="#7a5c44"))
+    bl = point_light("boulderlight2", (0, 0, 0), energy=300, color="#a060ff", radius=0.5)
+    bl.parent = boulder; bl.location = (0, 0, 0)
+    bl.data.use_shadow = False
     N = ctx.N
     hit = ctx.L(116.7)
     dist = 0.0
@@ -1109,10 +1143,23 @@ def s28(ctx):
     sparkles("isp", (mgp.x, mgp.y, gz(mgp.x, mgp.y) + 1.0), n=40, spread=1.5, color="#b98cff", strength=14, f0=hit, f1=N + 2, rise=2)
     mid = (path[1].to_3d() + mgp.to_3d()) / 2
     mid.z = gz(mid.x, mid.y) + 1.5
-    cam_anim(ctx, [(1, (bp.x + 14, bp.y - 6, gz(bp.x, bp.y) + 4), (bp.x, bp.y, gz(bp.x, bp.y) + 1.5), 30),
-                   (ctx.L(115.7), (mgp.x + 13, mgp.y + 6, gz(mgp.x, mgp.y) + 3.2), tuple(mid), 28),
-                   (N + 1, (mgp.x + 9, mgp.y - 3, gz(mgp.x, mgp.y) + 2.2), (mgp.x, mgp.y, gz(mgp.x, mgp.y) + 1.2), 32)],
-             fstop=5.6, shake=0.004)
+    # tracking camera: rides alongside the boulder, framing the magician as it closes in
+    sc = bpy.context.scene
+    mhead = Vector((mgp.x, mgp.y, gz(mgp.x, mgp.y) + 1.3))
+    motion = (mgp - path[0]).normalized().to_3d()
+    sidev = Vector((-motion.y, motion.x, 0))
+    if sidev.x < 0:
+        sidev = -sidev
+    keys = []
+    for f in [1, 10, 20, 30, 40, 50, hit, N + 1]:
+        sc.frame_set(f)
+        bpos = boulder.matrix_world.translation.copy()
+        w = min(1.0, max(0.0, (f - 20) / (hit - 20))) * 0.5
+        tgt = bpos.lerp(mhead, w)
+        cp = bpos - motion * 7.0 + sidev * 3.5
+        cp.z = max(gz(cp.x, cp.y) + 2.0, bpos.z + 2.2 + 1.5 * (1 - w * 2))
+        keys.append((f, tuple(cp), tuple(tgt), 30))
+    cam_anim(ctx, keys, fstop=5.6, shake=0.004)
 
 
 def s29a(ctx):

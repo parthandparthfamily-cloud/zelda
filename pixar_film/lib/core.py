@@ -316,14 +316,26 @@ def mat_fade_diffuse(name, color, alpha=1.0, rough=0.9):
     if name in _MATS:
         return _MATS[name]
     m, n, l = _new_mat(name)
-    p = n["Principled BSDF"]
-    p.inputs["Base Color"].default_value = hexcol(color) if isinstance(color, str) else color
-    p.inputs["Roughness"].default_value = rough
-    p.inputs["Specular IOR Level"].default_value = 0.1
+    n.remove(n["Principled BSDF"])
+    col = hexcol(color) if isinstance(color, str) else color
+    p = n.new("ShaderNodeBsdfDiffuse")
+    p.inputs["Color"].default_value = col
+    # a little self-light so puffs read as soft, airy cartoon dust rather than solid balls
+    em = n.new("ShaderNodeEmission"); em.inputs[0].default_value = col; em.inputs[1].default_value = 0.25
+    add = n.new("ShaderNodeAddShader"); l.new(p.outputs[0], add.inputs[0]); l.new(em.outputs[0], add.inputs[1])
+    # soft edges: opacity falls off toward the silhouette
+    lw = n.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = 0.5
+    inv = n.new("ShaderNodeMath"); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0
+    l.new(lw.outputs["Facing"], inv.inputs[1])
+    pw = n.new("ShaderNodeMath"); pw.operation = 'POWER'; pw.inputs[1].default_value = 1.5
+    l.new(inv.outputs[0], pw.inputs[0])
+    fd = n.new("ShaderNodeMath"); fd.operation = 'MULTIPLY'; fd.name = "Fade"
+    fd.inputs[0].default_value = alpha
+    l.new(pw.outputs[0], fd.inputs[1])
     t = n.new("ShaderNodeBsdfTransparent")
-    mx = n.new("ShaderNodeMixShader"); mx.name = "Fade"
-    mx.inputs[0].default_value = alpha
-    l.new(t.outputs[0], mx.inputs[1]); l.new(p.outputs[0], mx.inputs[2])
+    mx = n.new("ShaderNodeMixShader")
+    l.new(fd.outputs[0], mx.inputs[0])
+    l.new(t.outputs[0], mx.inputs[1]); l.new(add.outputs[0], mx.inputs[2])
     l.new(mx.outputs[0], n["Material Output"].inputs[0])
     if hasattr(m, 'surface_render_method'):
         m.surface_render_method = 'BLENDED'

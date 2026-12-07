@@ -736,7 +736,7 @@ def tourist(name="tourist"):
 
 
 def guide(name="guide"):
-    ch = Character(name, height=1.66, head=0.21, skin="#9c6a4c", top="#f4ecdc", bottom="#efe6d2", shoes="#6a3f22",
+    ch = Character(name, height=1.66, head=0.21, skin="#9c6a4c", top="#86afcf", bottom="#e6dcc6", shoes="#6a3f22",
                    hair="#d8d3cb", hair_style="short", iris="#3d2410", headwear="turban", mustache="#cfc9c0",
                    robe=None, seed=5, sleeves="long", belly=1.25, brow_col="#cfc9c0")
     return ch

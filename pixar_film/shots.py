@@ -499,9 +499,16 @@ def s11(ctx):
 
 def s12(ctx):
     """Monkeys watch you from the walls."""
-    City(era="present", region=(-40, 40, -10, 90))
+    c = City(era="present", region=(-40, 40, -10, 90))
     rig = lighting('afternoon', az=238)
-    wx, wy = -10.5, 34
+    wx, wy = -7.0, 34
+    # clear the west shop rows around the monkey wall so the camera has room
+    for ob in list(bpy.data.objects):
+        if ob.name.startswith("shop") and ob.type == 'MESH':
+            bb = [ob.matrix_world @ Vector(cc) for cc in ob.bound_box]
+            xs = [v.x for v in bb]; ys = [v.y for v in bb]
+            if max(xs) < -3 and min(ys) < wy + 10 and max(ys) > wy - 10:
+                bpy.data.objects.remove(ob, do_unlink=True)
     z0 = gz(wx, wy)
     w = box("monkeywall", (9, 1.0, 3.4), (wx, wy, z0 - 0.5), rot=(0, 0, math.pi / 2), mat=m_stone(), bevel=0.06)
     mr = merlons("mwmer", 9, 0.5, 0, m_stone(), spacing=1.4)
@@ -550,8 +557,8 @@ def s14(ctx):
     finish_char(t, ctx); finish_char(gd, ctx)
     sc = bpy.context.scene
     mid = Vector((1.2, 46.5, gz(1.2, 46.5) + 1.4))
-    cam_anim(ctx, [(1, tuple(mid + Vector((2.4, -4.3, 0.1))), tuple(mid + Vector((-1.5, 0, -0.1))), 32),
-                   (ctx.N + 1, tuple(mid + Vector((1.6, -3.1, 0.15))), tuple(mid), 36)], fstop=3.2)
+    cam_anim(ctx, [(1, tuple(mid + Vector((3.9, -4.1, 0.1))), tuple(mid + Vector((-1.4, 0, -0.1))), 30),
+                   (ctx.N + 1, tuple(mid + Vector((3.1, -3.3, 0.15))), tuple(mid + Vector((-0.1, 0, 0))), 31)], fstop=3.5)
     rim_light(tuple(mid), (-0.6, 1, 0.5), energy=400)
     add_fade(sc, [(ctx.N - 6, 0.0), (ctx.N + 1, 1.0)], color="#fff4e0")
 

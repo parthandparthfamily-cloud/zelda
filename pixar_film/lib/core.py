@@ -194,15 +194,15 @@ def mat_stone(name="sandstone", base="#d9a46c", dark="#a8703f", brick=True, scal
     bmp = n.new("ShaderNodeBump"); bmp.inputs["Strength"].default_value = bump; bmp.inputs["Distance"].default_value = 0.05
     if brick:
         br = n.new("ShaderNodeTexBrick")
-        br.inputs["Scale"].default_value = 1.6
-        br.inputs["Mortar Size"].default_value = 0.025
+        br.inputs["Scale"].default_value = 0.85
+        br.inputs["Mortar Size"].default_value = 0.03
         br.inputs["Mortar Smooth"].default_value = 0.6
         br.inputs["Bias"].default_value = 0.0
         br.inputs["Brick Width"].default_value = 0.9
-        br.inputs["Row Height"].default_value = 0.32
+        br.inputs["Row Height"].default_value = 0.42
         br.offset = 0.5
         br.inputs["Color1"].default_value = (1, 1, 1, 1)
-        br.inputs["Color2"].default_value = (0.82, 0.82, 0.82, 1)
+        br.inputs["Color2"].default_value = (0.9, 0.88, 0.86, 1)
         br.inputs["Mortar"].default_value = hexcol(mortar)
         # use a mix of xz and yz projections: blend via geometry normal
         sep = n.new("ShaderNodeSeparateXYZ"); l.new(mp.outputs["Vector"], sep.inputs[0])
@@ -214,8 +214,15 @@ def mat_stone(name="sandstone", base="#d9a46c", dark="#a8703f", brick=True, scal
         hmix = n.new("ShaderNodeMix"); hmix.data_type = 'FLOAT'
         l.new(gt.outputs[0], hmix.inputs["Factor"])
         l.new(sep.outputs[0], hmix.inputs[2]); l.new(sep.outputs[1], hmix.inputs[3])
+        # floors / tops (normal mostly Z): use (x, y) instead of (h, z)
+        absz = n.new("ShaderNodeMath"); absz.operation = 'ABSOLUTE'; l.new(nsep.outputs[2], absz.inputs[0])
+        gtz = n.new("ShaderNodeMath"); gtz.operation = 'GREATER_THAN'; gtz.inputs[1].default_value = 0.7; l.new(absz.outputs[0], gtz.inputs[0])
+        hmix2 = n.new("ShaderNodeMix"); hmix2.data_type = 'FLOAT'
+        l.new(gtz.outputs[0], hmix2.inputs["Factor"]); l.new(hmix.outputs[0], hmix2.inputs[2]); l.new(sep.outputs[0], hmix2.inputs[3])
+        vmix = n.new("ShaderNodeMix"); vmix.data_type = 'FLOAT'
+        l.new(gtz.outputs[0], vmix.inputs["Factor"]); l.new(sep.outputs[2], vmix.inputs[2]); l.new(sep.outputs[1], vmix.inputs[3])
         comb = n.new("ShaderNodeCombineXYZ")
-        l.new(hmix.outputs[0], comb.inputs[0]); l.new(sep.outputs[2], comb.inputs[1])
+        l.new(hmix2.outputs[0], comb.inputs[0]); l.new(vmix.outputs[0], comb.inputs[1])
         l.new(comb.outputs[0], br.inputs["Vector"])
         mix2 = n.new("ShaderNodeMix"); mix2.data_type = 'RGBA'; mix2.blend_type = 'MULTIPLY'
         mix2.inputs["Factor"].default_value = 1.0

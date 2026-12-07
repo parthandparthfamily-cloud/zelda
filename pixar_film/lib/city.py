@@ -55,7 +55,8 @@ class City:
         # ---------------- gate & walls
         if gate:
             self.gate = Gate("gate", (0, 0, gz(0, 0)))
-            foundation("gate_found", 26, 10, 0, 0)
+            gf = foundation("gate_found", 26, 10, 0, 0)
+            gf.location.z -= 0.3
         if walls:
             east = [(13, 0), (45, -3), (80, 6), (112, 30), (130, 80), (138, 140)]
             west = [(-13, 0), (-48, -2), (-82, 8), (-110, 35), (-128, 85), (-136, 140)]
@@ -113,11 +114,12 @@ class City:
                 variants.append(hm)
             self.house_variants = variants
             self.houses = []
-            for gx in range(-104, 105, 12):
-                for gy in range(8, 132, 11):
-                    x = gx + r.uniform(-2.5, 2.5)
-                    y = gy + r.uniform(-2.5, 2.5)
-                    if r.random() < 0.18:
+            for gx in range(-104, 105, 10):
+                for gyi in range(0, 14):
+                    gy = 8 + gyi * 9.0
+                    x = gx + r.uniform(-1.5, 1.5)
+                    y = gy + r.uniform(-1.5, 1.5)
+                    if r.random() < 0.1:
                         continue
                     if in_street(x, y) or near(x, y, TEMPLE1, 17) or near(x, y, TEMPLE2, 15) or near(x, y, TOMB, 10):
                         continue
@@ -133,8 +135,8 @@ class City:
                         continue
                     v = r.choice(variants)
                     rot = r.choice([0, math.pi / 2, math.pi, -math.pi / 2]) + r.uniform(-0.08, 0.08)
-                    h = instance(v, f"house_{gx}_{gy}", (x, y, gz(x, y) + 0.15), rot)
-                    foundation(f"hf_{gx}_{gy}", 7.5, 7.5, x, y, rot, depth=5)
+                    h = instance(v, f"house_{gx}_{gyi}", (x, y, gz(x, y) + 0.15), rot)
+                    foundation(f"hf_{gx}_{gyi}", 7.0, 7.0, x, y, rot, depth=5)
                     self.houses.append(h)
         # ---------------- temples
         if temples:

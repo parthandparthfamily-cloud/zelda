@@ -5,7 +5,7 @@ from core import *
 from core import _MATS
 
 # ------------------------------------------------------------------ palette
-STONE = dict(base="#d7a571", dark="#a0714a", mortar="#b98a5e")
+STONE = dict(base="#d6ab7f", dark="#a27b57", mortar="#c29a72")
 STONE_GREY = dict(base="#c2a588", dark="#8d7560", mortar="#a88d72")
 
 
@@ -466,9 +466,15 @@ class Gate:
         mr2 = merlons(name + "_mer2", W, 0.8, H - 0.55, mat, spacing=1.4)
         mr2.location = (0, D / 2 - 0.4, 0)
         parts.append(mr2)
-        # bands
-        for z in (3.0, 7.0 + 2.5):
-            parts.append(box(name + "_band", (W + 0.25, D + 0.25, 0.25), (0, 0, z), mat=mat, bevel=0.06))
+        # bands (cut where they cross the passage)
+        for z in (3.0, 9.5):
+            bd = box(name + "_band", (W + 0.25, D + 0.25, 0.25), (0, 0, z), mat=mat, bevel=0)
+            cc = arch_cutter(name + "_bcut", aw, ah + 1.0, D * 2, (0, 0, -1.5), pointed=True)
+            boolean_cut(bd, cc); delete(cc)
+            cc2 = arch_cutter(name + "_bcut2", aw + 2.2, ah + 3.0, 1.6, (0, -D / 2, -1.5), pointed=True)
+            boolean_cut(bd, cc2); delete(cc2)
+            add_bevel(bd, 0.06, 2)
+            parts.append(bd)
         # small jharokha window above arch
         jh = box(name + "_jh", (2.6, 1.2, 1.6), (0, -D / 2 - 0.5, 9.8), mat=mat, bevel=0.1)
         parts.append(jh)

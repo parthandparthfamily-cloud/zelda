@@ -1,0 +1,6 @@
+__pycache__/
+out/
+final/
+data/mix_raw.wav
+data/mix.wav
+*.blend1

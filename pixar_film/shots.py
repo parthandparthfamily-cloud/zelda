@@ -520,7 +520,7 @@ def s12(ctx):
     for i, (dy, s, rz) in enumerate([(-1.8, 1.3, -1.6), (0.2, 1.1, -1.2), (2.0, 1.4, -1.9)]):
         m = Monkey(f"monkey{i}", seed=i, scale=s)
         m.root.location = (wx + 0.15, wy + dy, z0 + 2.9)
-        m.root.rotation_euler = (0, 0, rz + math.pi / 2 * 0 + (-math.pi / 2))
+        m.root.rotation_euler = (0, 0, rz + math.pi / 2)
         # heads follow the tourist (turn slightly), staggered
         m.animate(1, ctx.N + 2, look_targets=[(1, 0.0, 0.0), (8 + i * 5, -0.4 + 0.2 * i, 0.25), (ctx.N + 2, -0.6 + 0.2 * i, 0.3)], seed=i)
         monkeys.append(m)
@@ -662,10 +662,10 @@ def s17(ctx):
     hd = math.atan2(toward.x, -toward.y)
     h.place(HUT.x, HUT.y, hz + 0.02, hd)
     h.sit_cross_legged(1, ctx.N + 5)
-    head = Vector((HUT.x, HUT.y, hz + 1.05))
+    head = Vector((HUT.x, HUT.y, hz + 0.88))
     fwd = Vector((math.sin(hd), -math.cos(hd), 0))
     side = -Vector((fwd.y, -fwd.x, 0))   # away from the hut
-    cam_end = head + fwd * 1.8 + side * 0.45 + Vector((0, 0, -0.05))
+    cam_end = head + fwd * 2.1 + side * 0.25 + Vector((0, 0, 0.0))
     h.pose(1, ctx.N + 5, {'shL_rx': -0.55, 'elL': -0.7, 'shL_ry': -0.45}, fade=0)
     # point at palace, then wag finger on "Never"
     h.pose(1, ctx.L(66.8), {'shR_rx': -2.2, 'elR': -0.2, 'shR_ry': -0.1, 'brow': -0.5, 'smile': 0.0}, fade=0)
@@ -676,10 +676,10 @@ def s17(ctx):
     h.look_at(ctx.L(66.6), ctx.N + 5, tuple(cam_end), fade=5)
     h.talk(ctx.L(66.9), ctx.L(67.2), words=ctx.words(66.9, 67.2))
     finish_char(h, ctx)
-    pal = Vector((PALACE.x, PALACE.y, gz(PALACE.x, PALACE.y) + 12))
+    pal = Vector((PALACE.x, PALACE.y, gz(PALACE.x, PALACE.y) + 7))
     cam_anim(ctx, [
-             (1, tuple(head - fwd * 2.3 + side * 0.8 + Vector((0, 0, 0.35))), tuple(pal), 30),
-             (ctx.L(66.0), tuple(head - fwd * 2.0 + side * 1.1 + Vector((0, 0, 0.3))), tuple(pal), 32),
+             (1, tuple(head - fwd * 2.4 + side * 0.35 + Vector((0, 0, 0.55))), tuple(pal), 28),
+             (ctx.L(66.0), tuple(head - fwd * 2.1 + side * 0.45 + Vector((0, 0, 0.5))), tuple(pal), 30),
              (ctx.L(66.7), tuple(head + side * 2.2 + Vector((0, 0, 0.1))), tuple(head + fwd * 0.6), 36),
              (ctx.N + 1, tuple(cam_end), tuple(head + Vector((0, 0, 0.05))), 40)], fstop=2.8)
     rim_light(tuple(head), (-fwd.x, -fwd.y, 0.6), energy=350, color="#ffd9a0")

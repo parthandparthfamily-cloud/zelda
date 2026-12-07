@@ -598,7 +598,7 @@ def s15(ctx):
     """Long before any of this was built, a holy man named Guru Balu Nath meditated on this hill."""
     hill_only()
     rig = lighting('story', az=95, el=16)
-    hz = hermit_set()
+    hz = hermit_set(banyan_pos=(4.0, -6.5))
     h = hermit()
     h.place(HUT.x, HUT.y, hz + 0.02, math.radians(200))
     h.sit_cross_legged(1, ctx.N + 5)
@@ -607,9 +607,10 @@ def s15(ctx):
     h.idle(1, ctx.N + 5, amt=0.6)
     h.bake(1, ctx.N + 2)
     # aura
-    au = torus("aura", R=1.1, r=0.04, mat=mat_glow_fade("aura_m", "#ffe7a0", 6.0, 0.6),
-               loc=(HUT.x, HUT.y, hz + 1.2), rot=(math.radians(90), 0, math.radians(200)))
-    au.location.y += 0.35
+    fwd0 = Vector((math.sin(math.radians(200)), -math.cos(math.radians(200)), 0))
+    au = torus("aura", R=0.3, r=0.012, mat=mat_glow_fade("aura_m", "#ffe7a0", 4.0, 0.5),
+               loc=tuple(Vector((HUT.x, HUT.y, hz + 1.12)) - fwd0 * 0.22), rot=(math.radians(90), 0, math.radians(200)))
+    key_fade(_MATS["aura_m"], [(1, 0.0), (ctx.L(56.5), 0.0), (ctx.L(58.5), 0.5)])
     sparkles("glow", (HUT.x, HUT.y, hz + 0.3), n=70, spread=2.2, color="#ffe9a8", strength=10, f0=1, f1=ctx.N + 2, rise=2.5)
     sc = bpy.context.scene
     head = Vector((HUT.x, HUT.y, hz + 1.0))

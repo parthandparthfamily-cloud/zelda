@@ -7,7 +7,7 @@ mkdir -p segments
 branches=$(git ls-remote origin 'refs/heads/render/*' | awk '{print $2}' | sed 's#refs/heads/##' | sort -V)
 for b in $branches; do
   git fetch -q origin "$b" || continue
-  for f in $(git ls-tree --name-only FETCH_HEAD pixar_film/segments/ 2>/dev/null); do
+  for f in $(git ls-tree --full-tree --name-only FETCH_HEAD pixar_film/segments/ 2>/dev/null); do
     git show "FETCH_HEAD:$f" > "segments/$(basename "$f")"
     echo "$b -> $(basename "$f")"
   done

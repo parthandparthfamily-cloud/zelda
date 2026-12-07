@@ -843,7 +843,8 @@ def point_light(name, loc, energy=100, color="#ffb060", radius=0.1):
 
 def world_sky(elevation=25, azimuth=200, strength=1.0, tint=None, air=1.0, dust=1.5, ozone=1.0, sun_disc=True,
               sun_size=2.0, sun_intensity=0.6, night=False, night_color="#1a2340",
-              cam_sky=("#f6d7ae", "#bcd6ea", "#4f8fd6", "#ffd49a"), cam_strength=1.0, glow_amt=0.6, disc_strength=0.0):
+              cam_sky=("#f6d7ae", "#bcd6ea", "#4f8fd6", "#ffd49a"), cam_strength=1.0, glow_amt=0.6, disc_strength=0.0,
+              ambient=None):
     sc = bpy.context.scene
     w = bpy.data.worlds.new("World")
     sc.world = w
@@ -887,6 +888,13 @@ def world_sky(elevation=25, azimuth=200, strength=1.0, tint=None, air=1.0, dust=
         l.new(sky.outputs[0], mix.inputs[6]); l.new(mix.outputs[2], bg.inputs[0])
     else:
         l.new(sky.outputs[0], bg.inputs[0])
+    if ambient:
+        # constant ambient fill (night / dusk), independent of the physical sky
+        src = bg.inputs[0].links[0].from_socket
+        am = n.new("ShaderNodeMix"); am.data_type = 'RGBA'; am.blend_type = 'ADD'
+        am.inputs["Factor"].default_value = ambient[1] / max(strength, 1e-4)
+        l.new(src, am.inputs[6]); am.inputs[7].default_value = hexcol(ambient[0])
+        l.new(am.outputs[2], bg.inputs[0])
     bg.inputs[1].default_value = strength
     bg.name = "BG"
     if cam_sky:

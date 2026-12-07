@@ -54,12 +54,12 @@ LIGHT = {
                               haze_color="#f7a878")),
     'dusk': dict(el=-4, az=252, energy=0.0, color="#ff8a50", sky=0.18,
                  cam_sky=("#e9805a", "#8e6a9c", "#1f2a5e", "#ff9a60"), glow=1.0,
-                 moon=dict(el=35, az=110, energy=0.55, color="#a9bcff"),
+                 moon=dict(el=35, az=110, energy=0.9, color="#a9bcff"), ambient=("#7a6aa0", 0.45),
                  grade=dict(warmth=(0.98, 0.97, 1.06), saturation=1.1, bloom=0.8, vignette=0.45, haze=0.6,
                             haze_color="#7c6a9a")),
     'night': dict(el=-20, az=252, energy=0.0, color="#000000", sky=0.12, night=True,
                   cam_sky=("#2a3a70", "#1c2654", "#0a1030"),
-                  moon=dict(el=38, az=120, energy=0.9, color="#9fb6ff"),
+                  moon=dict(el=38, az=120, energy=1.9, color="#9fb6ff"), ambient=("#4a64a8", 0.7),
                   grade=dict(warmth=(0.92, 0.97, 1.12), saturation=1.05, bloom=0.9, vignette=0.5, haze=0.5,
                              haze_color="#2c3a6a")),
     'story': dict(el=18, az=100, energy=4.3, color="#ffd39a", sky=0.3,
@@ -68,7 +68,7 @@ LIGHT = {
                              haze_color="#f6d6a8", lift=(1.03, 1.0, 0.95))),
     'magic': dict(el=-10, az=252, energy=0.0, color="#000000", sky=0.14,
                   cam_sky=("#6a3a8a", "#3a2466", "#120c2e", "#a060ff"), glow=0.4,
-                  moon=dict(el=30, az=200, energy=0.8, color="#b59cff"),
+                  moon=dict(el=30, az=200, energy=1.5, color="#b59cff"), ambient=("#6a4a9a", 0.6),
                   grade=dict(warmth=(1.0, 0.93, 1.12), saturation=1.15, bloom=1.0, vignette=0.55, haze=0.5,
                              haze_color="#4a3070")),
     'war': dict(el=3, az=252, energy=2.6, color="#ff6a30", sky=0.2,
@@ -98,7 +98,7 @@ def lighting(kind, az=None, el=None, preview=False, disc=None):
         m = P['moon']
         rig.moon = sun("Moon", m['el'], m['az'], m['energy'], m['color'], angle=1.0)
     rig.world = world_sky(max(e, -6), a, strength=P['sky'], cam_sky=P['cam_sky'], glow_amt=P.get('glow', 0.5),
-                          disc_strength=P.get('disc', 0.0), sun_size=2.5)
+                          disc_strength=P.get('disc', 0.0), sun_size=2.5, ambient=P.get('ambient'))
     if P.get('night'):
         stars()
     sc = bpy.context.scene
@@ -752,12 +752,12 @@ def s19(ctx):
 
 def s20(ctx):
     """That night, the guide says, the city was cursed and every roof fell."""
-    c = City(era="present", region=(-70, 20, 20, 120), tomb=False, board=False)
+    c = City(era="present", region=(-100, 10, 20, 130), tomb=False, board=False)
     rig = lighting('night')
     moon((-700, 1500, 900), r=70)
     N = ctx.N
     r = random.Random(5)
-    cam_target = Vector((-30, 70, gz(-30, 70)))
+    cam_target = Vector((-52, 80, gz(-52, 80)))
     slabs = 0
     for h in c.houses:
         x, y = h.location.x, h.location.y
@@ -783,6 +783,7 @@ def s20(ctx):
         # warm window light inside before the curse
         if r.random() < 0.35:
             pl = point_light(f"win{slabs}", (x, y, h.location.z + 1.5), energy=180, color="#ffae5a", radius=0.5)
+            pl.data.use_shadow = False
             pl.data.keyframe_insert('energy', frame=t0)
             pl.data.energy = 0; pl.data.keyframe_insert('energy', frame=t0 + 6)
         slabs += 1
@@ -1207,6 +1208,7 @@ def s30b(ctx):
     pls = []
     for i, h in enumerate(c.houses[::3]):
         pl = point_light(f"hl{i}", (h.location.x, h.location.y - 3.2, h.location.z + 1.6), energy=250, color="#ffab55", radius=0.4)
+        pl.data.use_shadow = False
         pls.append(pl)
     t0, t1 = ctx.L(126.6), ctx.L(128.4)
     for pl in pls:

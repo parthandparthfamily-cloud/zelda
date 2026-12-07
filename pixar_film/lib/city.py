@@ -160,6 +160,7 @@ class City:
         # ---------------- tomb
         if tomb and not past:
             self.tomb = tomb_obj = globals()['tomb']("tomb", (TOMB.x, TOMB.y, gz(TOMB.x, TOMB.y) + 0.1))
+            foundation("tombf", 4.9, 4.9, TOMB.x, TOMB.y, depth=4)
         # ---------------- vegetation
         if vegetation:
             def excl(x, y):

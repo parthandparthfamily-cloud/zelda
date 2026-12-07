@@ -849,10 +849,12 @@ def s22(ctx):
     # marigolds & a diya on the samadhi
     point_light("diya", (TOMB.x, TOMB.y - 0.5, tz + 1.9), energy=25, color="#ffa040", radius=0.05)
     N = ctx.N
-    cam_anim(ctx, [(1, (TOMB.x - 3.2, TOMB.y - 12.5, tz + 1.4), (TOMB.x, TOMB.y, tz + 2.4), 32),
-                   (ctx.L(88.9), (TOMB.x - 2.6, TOMB.y - 10.6, tz + 1.5), (TOMB.x - 0.4, TOMB.y - 2, tz + 2.0), 34),
-                   (N + 1, (TOMB.x - 2.0, TOMB.y - 9.6, tz + 1.55), (TOMB.x - 0.9, TOMB.y - 6.3, gz(*gp) + 1.5), 40)],
-             fstop=3.2)
+    def G1(x, y, h):
+        return (x, y, gz(x, y) + h)
+    cam_anim(ctx, [(1, G1(TOMB.x - 1.4, TOMB.y - 11.5, 1.75), (TOMB.x - 0.5, TOMB.y, tz + 1.5), 30),
+                   (ctx.L(88.9), G1(TOMB.x - 2.6, TOMB.y - 10.4, 1.7), (TOMB.x - 0.6, TOMB.y - 3, tz + 1.4), 32),
+                   (N + 1, G1(TOMB.x - 4.6, TOMB.y - 8.6, 1.6), (TOMB.x - 0.5, TOMB.y - 6.2, gz(*gp) + 1.45), 36)],
+             fstop=3.5)
     rim_light((TOMB.x - 1, TOMB.y - 6.3, tz + 1.5), (0.3, 1, 0.4), energy=350)
 
 

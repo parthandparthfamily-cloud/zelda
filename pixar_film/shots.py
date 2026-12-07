@@ -855,7 +855,7 @@ def s22(ctx):
         return (x, y, gz(x, y) + h)
     cam_anim(ctx, [(1, G1(TOMB.x - 1.4, TOMB.y - 11.5, 1.75), (TOMB.x - 0.5, TOMB.y, tz + 1.5), 30),
                    (ctx.L(88.9), G1(TOMB.x - 2.6, TOMB.y - 10.4, 1.7), (TOMB.x - 0.6, TOMB.y - 3, tz + 1.4), 32),
-                   (N + 1, G1(TOMB.x - 4.6, TOMB.y - 8.6, 1.6), (TOMB.x - 0.5, TOMB.y - 6.2, gz(*gp) + 1.45), 36)],
+                   (N + 1, G1(TOMB.x - 3.2, TOMB.y - 11.6, 1.65), (TOMB.x - 0.85, TOMB.y - 6.3, gz(*gp) + 1.35), 32)],
              fstop=3.5)
     rim_light((TOMB.x - 1, TOMB.y - 6.3, tz + 1.5), (0.3, 1, 0.4), energy=350)
 
